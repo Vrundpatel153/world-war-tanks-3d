@@ -15,7 +15,7 @@ import{a as e,i as t}from"./BW6YWG0R.js";import{a as n,r,t as i}from"./CozVMRND.
               <source src="${s}" type="video/mp4" />
             </video>
           </div>
-        `}else{let i=encodeURIComponent(t.filename),o=`/assets/work/${e.folder}/${i}`,s=`/assets/work/${e.folder}/mobile/${i}`;r+=`
+        `}else{let i=encodeURIComponent(t.filename),o=`/assets/work/${e.folder}/${i}`,s=`/assets/work/${e.folder}/${i}`;r+=`
           <div class="case-study-page__image-wrapper" id="${a}">
             <picture class="case-study-page__picture">
               <source media="(max-width: 63.99em)" srcset="${s}" />

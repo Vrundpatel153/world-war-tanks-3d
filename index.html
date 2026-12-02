@@ -7,6 +7,7 @@
     <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
+      window.__useProMobileHUD = true;
       window.__errors = [];
       window.addEventListener('error', function (e) {
         console.error('[CAPTURE-ERROR]', e.message, e.filename, e.lineno, e.error);
@@ -422,7 +423,7 @@
     }
   </script>
   <!-- End Cloudflare Web Analytics -->
-  <script type="module" crossorigin src="/assets/vYUQZzfX.js?v=3.4.0"></script>
+  <script type="module" crossorigin src="/assets/vYUQZzfX.js?v=4.0.0"></script>
   <link rel="modulepreload" crossorigin href="/assets/C0xwqhbh.js">
   <link rel="modulepreload" crossorigin href="/assets/DrDnj3Lb.js">
   <link rel="modulepreload" crossorigin href="/assets/BW6YWG0R.js">
@@ -433,6 +434,11 @@
   <link rel="modulepreload" crossorigin href="/assets/DADMk73e.js">
   <link rel="stylesheet" crossorigin href="/assets/BcJjgNcx.css">
 
+  
+  <link rel="stylesheet" href="/src/ui/game-ui.css?v=5.0.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Rajdhani:wght@600;700;800&display=swap" rel="stylesheet" />
   <style id="tank-game-hud-style">
     /* Hide portfolio banners and promotional artifacts */
     [aria-label*="Skip gameplay"],
@@ -722,991 +728,60 @@
       font-weight: 700;
     }
   
-            /* =========================================================
-       PHYSICAL IN-GAME TACTICAL HARDWARE CURSOR
-       ========================================================= */
-    /* AUTHENTIC HARDWARE-ACCELERATED IN-GAME TACTICAL CURSOR */
-    body.in-menu-mode,
-    body.in-menu-mode *,
-    #game-home-screen,
-    #game-home-screen *,
-    .menu-modal-overlay,
-    .menu-modal-overlay * {
-      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpolygon points='1,1 1,22 7,16 11,26 15,24 11,15 19,15' fill='%23c7ff72' stroke='%23000' stroke-width='1.5' stroke-linejoin='round' filter='drop-shadow(0 2px 4px rgba(0,0,0,0.8))'/%3E%3Cpolygon points='3,4 3,17 7,13 10,21 12,20 9,13 15,13' fill='%2300ffaa' opacity='0.7'/%3E%3Ccircle cx='2' cy='2' r='1.5' fill='%23ffffff'/%3E%3C/svg%3E") 1 1, default !important;
-    }
+            
+  </style>
 
-    body.in-menu-mode button,
-    body.in-menu-mode a,
-    body.in-menu-mode input,
-    body.in-menu-mode select,
-    body.in-menu-mode .btn-deck-deploy,
-    body.in-menu-mode .btn-deck-action,
-    body.in-menu-mode .preset-card,
-    body.in-menu-mode .settings-tab-btn,
-    body.in-menu-mode .opt-btn,
-    body.in-menu-mode .menu-modal-close,
-    body.in-menu-mode [role="button"],
-    #game-home-screen button,
-    #game-home-screen [role="button"],
-    .menu-modal-overlay button,
-    .menu-modal-overlay [role="button"],
-    .menu-modal-overlay input,
-    .menu-modal-overlay select {
-      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpolygon points='1,1 1,22 7,16 11,26 15,24 11,15 19,15' fill='%2300ffaa' stroke='%23000' stroke-width='1.5' stroke-linejoin='round' filter='drop-shadow(0 2px 4px rgba(0,0,0,0.8))'/%3E%3Cpolygon points='3,4 3,17 7,13 10,21 12,20 9,13 15,13' fill='%23ffffff' opacity='0.8'/%3E%3Ccircle cx='2' cy='2' r='1.5' fill='%23ffffff'/%3E%3C/svg%3E") 1 1, pointer !important;
-    }
-
-/* =========================================================
-       CUSTOM TACTICAL IN-GAME CURSOR & SETTINGS SYSTEM
-       ========================================================= */
-    
-
-    
-
-    /* In-game Live FPS Badge */
-    #live-fps-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      background: #11121a;
-      border: 1px solid #272935;
-      border-radius: 999px;
-      color: #c7ff72;
-      font-family: monospace;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-    }
-
-    /* Pause Menu Header Return Button */
-    #btn-return-menu {
-      position: fixed;
-      top: 18px;
-      left: 18px;
-      z-index: 999;
-      background: #11121a;
-      border: 1px solid #272935;
-      color: #c7ff72;
-      padding: 8px 16px;
-      font-family: "Rajdhani", "Barlow Condensed", -apple-system, sans-serif;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    #btn-return-menu:hover {
-      background: #191b24;
-      border-color: #c7ff72;
-      box-shadow: 0 0 12px rgba(199, 255, 114, 0.25);
-    }
-
-    /* Settings Modal Navigation Tabs */
-    .settings-tabs-bar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      border-bottom: 2px solid #272935;
-      padding-bottom: 12px;
-      margin-bottom: 16px;
-      overflow: visible;
-    }
-
-    .settings-tab-btn {
-      background: #11121a;
-      border: 1px solid #272935;
-      color: #8f93a5;
-      font-family: "Rajdhani", "Barlow Condensed", sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      padding: 10px 6px;
-      border-radius: 6px;
-      transition: all 0.15s ease;
-      white-space: nowrap;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-sizing: border-box;
-      width: 100%;
-    }
-
-    .settings-tab-btn:hover {
-      color: #ffffff;
-      border-color: #393b49;
-    }
-
-    .settings-tab-btn.active {
-      background: #191b24;
-      border-color: #c7ff72;
-      color: #c7ff72;
-      box-shadow: 0 0 12px rgba(199, 255, 114, 0.15);
-    }
-
-    .settings-tab-pane {
-      display: none;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .settings-tab-pane.active {
-      display: flex;
-    }
-
-    /* Settings Rows & Pill Buttons */
-    .setting-row {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 12px 14px;
-      background: #11121a;
-      border: 1px solid #202330;
-      border-radius: 8px;
-    }
-
-    .setting-label-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .setting-title {
-      font-family: "Rajdhani", "Barlow Condensed", sans-serif;
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: #dfdfe2;
-      text-transform: uppercase;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .setting-current-val {
-      font-size: 11px;
-      font-weight: 800;
-      color: #c7ff72;
-      letter-spacing: 0.06em;
-    }
-
-    .setting-desc {
-      font-size: 11px;
-      color: #686a77;
-      margin: 0;
-      line-height: 1.4;
-    }
-
-    .opt-btn-group {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 4px;
-    }
-
-    .opt-btn {
-      padding: 6px 14px;
-      background: #191b24;
-      border: 1px solid #272935;
-      color: #8f93a5;
-      border-radius: 6px;
-      font-family: "Rajdhani", "Barlow Condensed", sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      transition: all 0.12s ease;
-    }
-
-    .opt-btn:hover {
-      border-color: #393b49;
-      color: #dfdfe2;
-    }
-
-    .opt-btn.active {
-      background: rgba(199, 255, 114, 0.12);
-      border-color: #c7ff72;
-      color: #c7ff72;
-      box-shadow: 0 0 10px rgba(199, 255, 114, 0.2);
-    }
-
-    .preset-card-group {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-top: 4px;
-    }
-
-    .preset-card {
-      background: #11121a;
-      border: 2px solid #272935;
-      border-radius: 8px;
-      padding: 10px 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      text-align: center;
-    }
-
-    .preset-card:hover {
-      border-color: #393b49;
-      transform: translateY(-2px);
-    }
-
-    .preset-card.active {
-      border-color: #c7ff72;
-      background: rgba(199, 255, 114, 0.08);
-      box-shadow: 0 0 16px rgba(199, 255, 114, 0.2);
-    }
-
-    .preset-name {
-      font-family: "Rajdhani", "Barlow Condensed", sans-serif !important;
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #ffffff;
-    }
-
-    .preset-card.active .preset-name {
-      color: #c7ff72;
-    }
-
-    .preset-sub {
-      font-size: 10px;
-      color: #686a77;
-      font-weight: 700;
-    }
-
-    /* Sliders */
-    .setting-slider {
-      width: 100%;
-      height: 6px;
-      background: #272935;
-      border-radius: 3px;
-      outline: none;
-      -webkit-appearance: none;
-      margin-top: 6px;
-    }
-
-    .setting-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 18px;
-      height: 18px;
-      background: #c7ff72;
-      border: 2px solid #11121a;
-      border-radius: 50%;
-      cursor: pointer;
-      box-shadow: 0 0 8px rgba(199, 255, 114, 0.4);
-    }
-
-/* =========================================================
-       WORLD WAR TANKS: 3D ARMORED WARFARE - AUTHENTIC HOME SCREEN
-       ========================================================= */
-    /* =========================================================
-       AUTHENTIC AAA VIDEO GAME COMMAND DECK & HOME SCREEN
-       ========================================================= */
-    #game-home-screen {
-      position: fixed !important;
-      inset: 0 !important;
-      z-index: 100000 !important;
-      display: flex !important;
-      flex-direction: column !important;
-      justify-content: space-between !important;
-      align-items: center !important;
-      padding: 36px 48px 24px 48px !important;
-      box-sizing: border-box !important;
-      pointer-events: auto !important;
-      /* Genuine AAA Military Dark Slate Steel & Tactical Vignette */
-      background: 
-        radial-gradient(circle at 50% 25%, rgba(28, 36, 54, 0.85) 0%, rgba(13, 16, 24, 0.98) 65%, #080a0f 100%),
-        linear-gradient(rgba(199, 255, 114, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(199, 255, 114, 0.03) 1px, #080a0f 1px) !important;
-      background-size: 100% 100%, 40px 40px, 40px 40px !important;
-      opacity: 1;
-      visibility: visible;
-      transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s ease;
-      font-family: "Rajdhani", "Barlow Condensed", sans-serif;
-      user-select: none;
-      overflow: hidden;
-    }
-
-    #game-home-screen.menu-hidden {
-      opacity: 0 !important;
-      visibility: hidden !important;
-      pointer-events: none !important;
-    }
-
-    /* Top Command Header */
-    .deck-top-bar {
-      width: 100%;
-      max-width: 1320px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid rgba(199, 255, 114, 0.25);
-      padding-bottom: 14px;
-      box-sizing: border-box;
-    }
-
-    .deck-brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .deck-badge {
-      padding: 4px 12px;
-      background: #c7ff72;
-      color: #080a0f;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      border-radius: 3px;
-    }
-
-    .deck-sector {
-      font-size: 13px;
-      font-weight: 700;
-      color: #8f9bb3;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
-
-    .deck-telemetry {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      color: #68758d;
-    }
-
-    .deck-status-active {
-      color: #00ffaa;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .deck-status-active::before {
-      content: "";
-      width: 8px;
-      height: 8px;
-      background: #00ffaa;
-      border-radius: 50%;
-      box-shadow: 0 0 8px #00ffaa;
-      animation: status-blink 2s infinite ease-in-out;
-    }
-
-    @keyframes status-blink {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.85); }
-    }
-
-    /* Main Deck Layout: 2 High-Tech Columns */
-    .deck-body {
-      width: 100%;
-      max-width: 1320px;
-      display: grid;
-      grid-template-columns: 460px 1fr;
-      gap: 48px;
-      align-items: center;
-      margin: auto 0;
-    }
-
-    /* Left Column: Command & Deploy */
-    .deck-left-col {
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-    }
-
-    .deck-hero-title {
-      font-family: "Rajdhani", "Barlow Condensed", sans-serif;
-      font-size: 58px;
-      font-weight: 900;
-      line-height: 0.95;
-      letter-spacing: 0.05em;
-      color: #ffffff;
-      text-transform: uppercase;
-      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.9);
-      margin: 0;
-    }
-
-    .deck-hero-title span {
-      color: #c7ff72;
-      text-shadow: 0 0 24px rgba(199, 255, 114, 0.45);
-    }
-
-    .deck-hero-sub {
-      font-size: 14px;
-      font-weight: 700;
-      color: #8f9bb3;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      margin-top: 6px;
-    }
-
-    /* Massive Primary DEPLOY CTA Button */
-    .btn-deck-deploy {
-      position: relative;
-      width: 100%;
-      padding: 20px 32px;
-      background: linear-gradient(135deg, #c7ff72 0%, #a2e846 100%);
-      color: #080a0f;
-      border: none;
-      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
-      font-family: "Rajdhani", "Barlow Condensed", sans-serif;
-      font-size: 26px;
-      font-weight: 900;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 4px;
-      box-shadow: 0 8px 32px rgba(199, 255, 114, 0.3), inset 0 2px 0 rgba(255, 255, 255, 0.6);
-      transition: all 0.15s ease;
-      overflow: hidden;
-    }
-
-    .btn-deck-deploy:hover {
-      background: linear-gradient(135deg, #d8ff8a 0%, #b4f757 100%);
-      transform: translateY(-2px);
-      box-shadow: 0 12px 40px rgba(199, 255, 114, 0.5), inset 0 2px 0 rgba(255, 255, 255, 0.8);
-    }
-
-    .btn-deck-deploy:active {
-      transform: translateY(2px);
-      box-shadow: 0 4px 16px rgba(199, 255, 114, 0.3);
-    }
-
-    .btn-deploy-main {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 28px;
-      line-height: 1;
-    }
-
-    .btn-deploy-sub {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.18em;
-      color: #1e3302;
-      opacity: 0.85;
-    }
-
-    /* Tactical Action Buttons */
-    .deck-actions-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 4px;
-    }
-
-    .btn-deck-action {
-      width: 100%;
-      padding: 14px 20px;
-      background: rgba(19, 23, 34, 0.85);
-      border: 1px solid #272f42;
-      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
-      color: #d1d5db;
-      font-family: "Rajdhani", "Barlow Condensed", sans-serif;
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      transition: all 0.12s ease;
-    }
-
-    .btn-deck-action:hover {
-      background: #1b2130;
-      border-color: #c7ff72;
-      color: #ffffff;
-      transform: translateX(4px);
-      box-shadow: 0 0 16px rgba(199, 255, 114, 0.15);
-    }
-
-    .action-num {
-      color: #c7ff72;
-      font-weight: 800;
-      margin-right: 12px;
-    }
-
-    .action-arrow {
-      color: #8f9bb3;
-      font-size: 16px;
-      transition: transform 0.12s ease;
-    }
-
-    .btn-deck-action:hover .action-arrow {
-      color: #c7ff72;
-      transform: translateX(4px);
-    }
-
-    /* Right Column: Tactical Armor Spec Sheet & Hologram */
-    .deck-right-col {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .tactical-spec-card {
-      background: rgba(14, 18, 27, 0.92);
-      border: 1px solid #242c3d;
-      border-top: 3px solid #c7ff72;
-      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
-      padding: 24px 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7);
-    }
-
-    .spec-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      border-bottom: 1px solid #242c3d;
-      padding-bottom: 14px;
-    }
-
-    .spec-asset-tag {
-      font-size: 11px;
-      font-weight: 800;
-      color: #c7ff72;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-    }
-
-    .spec-asset-name {
-      font-size: 28px;
-      font-weight: 900;
-      color: #ffffff;
-      letter-spacing: 0.08em;
-      margin-top: 2px;
-    }
-
-    .spec-status-pill {
-      padding: 4px 10px;
-      background: rgba(0, 255, 170, 0.12);
-      border: 1px solid #00ffaa;
-      border-radius: 4px;
-      color: #00ffaa;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-    }
-
-    /* Telemetry Grid */
-    .spec-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px 20px;
-    }
-
-    .spec-item {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      background: rgba(8, 10, 15, 0.55);
-      border-left: 2px solid #363e52;
-      padding: 8px 12px;
-      border-radius: 0 4px 4px 0;
-      min-width: 0;
-    }
-
-    .spec-label {
-      font-size: 11px;
-      font-weight: 800;
-      color: #727e96;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
-
-    .spec-value {
-      font-size: 13px;
-      font-weight: 700;
-      color: #e2e8f0;
-      letter-spacing: 0.04em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .spec-value.highlight {
-      color: #c7ff72;
-    }
-
-    .spec-footer-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(199, 255, 114, 0.06);
-      border: 1px solid rgba(199, 255, 114, 0.15);
-      padding: 10px 14px;
-      border-radius: 4px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #c7ff72;
-      letter-spacing: 0.1em;
-    }
-
-        @media (max-width: 1200px) {
-      .deck-body {
-        grid-template-columns: 380px 1fr !important;
-        gap: 24px !important;
-      }
-      .deck-hero-title {
-        font-size: 44px !important;
-      }
-      .spec-asset-name {
-        font-size: 22px !important;
-      }
-      .spec-grid {
-        gap: 10px 14px !important;
-      }
-    }
-
-    @media (max-height: 800px) {
-      #game-home-screen {
-        padding: 18px 36px 14px 36px !important;
-      }
-      .deck-hero-title {
-        font-size: 40px !important;
-      }
-      .btn-deck-deploy {
-        padding: 14px 24px !important;
-      }
-      .btn-deck-action {
-        padding: 10px 16px !important;
-      }
-      .tactical-spec-card {
-        padding: 16px 20px !important;
-        gap: 12px !important;
-      }
-    }
-
-    /* Bottom Command Deck Footer */
-    .deck-footer {
-      width: 100%;
-      max-width: 1320px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 18px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      padding-top: 14px;
-      font-size: 12px;
-      color: #717d96;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      box-sizing: border-box;
-      flex-wrap: wrap;
-    }
-
-    .deck-footer span {
-      color: #c7ff72;
-      font-weight: 800;
-      background: rgba(199, 255, 114, 0.1);
-      border: 1px solid rgba(199, 255, 114, 0.25);
-      padding: 2px 6px;
-      border-radius: 3px;
-      margin-right: 4px;
-    }
-
-    /* In-game return to menu button */
-    #btn-return-menu {
-      position: fixed;
-      top: 18px;
-      left: 20px;
-      z-index: 9999;
-      background: rgba(25, 27, 36, 0.85);
-      border: 1px solid #272935;
-      color: #dfdfe2;
-      font-family: "Rajdhani", "Barlow Condensed", sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      letter-spacing: 0.12em;
-      padding: 8px 14px;
-      border-radius: 6px;
-      cursor: pointer;
-      display: none;
-      /* backdrop-filter optimized */
-      transition: border-color 0.15s ease, color 0.15s ease;
-    }
-
-    #btn-return-menu:hover {
-      border-color: #c7ff72;
-      color: #c7ff72;
-    }
-
-    /* Modal Styling */
-    .menu-modal-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 1000000;
-      background: rgba(10, 12, 18, 0.82);
-      /* backdrop-filter optimized */
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition: opacity 0.25s ease, visibility 0.25s ease;
-    }
-
-    .menu-modal-overlay.active {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-    }
-
-    .menu-modal {
-      background: #191b24;
-      border: 2px solid #272935;
-      border-radius: 12px;
-      width: 100%;
-      max-width: 560px;
-      padding: 28px 32px;
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.75);
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      color: #dfdfe2;
-      font-family: "Rajdhani", "Barlow Condensed", -apple-system, sans-serif;
-      box-sizing: border-box;
-      scrollbar-width: thin;
-      scrollbar-color: #272935 #11121a;
-    }
-
-    .menu-modal::-webkit-scrollbar {
-      width: 6px;
-    }
-    .menu-modal::-webkit-scrollbar-track {
-      background: #11121a;
-      border-radius: 4px;
-    }
-    .menu-modal::-webkit-scrollbar-thumb {
-      background: #272935;
-      border-radius: 4px;
-    }
-    .menu-modal::-webkit-scrollbar-thumb:hover {
-      background: #c7ff72;
-    }
-
-    .menu-modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #272935;
-      padding-bottom: 14px;
-    }
-
-    .menu-modal-title {
-      font-family: "Rajdhani", "Barlow Condensed", "Trebuchet MS", sans-serif !important; letter-spacing: 0.08em; text-transform: uppercase;
-      font-size: 22px;
-      letter-spacing: 0.04em;
-      color: #c7ff72;
-      margin: 0;
-    }
-
-    .menu-modal-close {
-      background: none;
-      border: none;
-      color: #8f93a5;
-      font-size: 22px;
-      cursor: pointer;
-      padding: 4px 8px;
-      line-height: 1;
-    }
-
-    .menu-modal-close:hover {
-      color: #ffffff;
-    }
-
-    .modal-controls-grid {
-      display: grid;
-      grid-template-columns: 140px 1fr;
-      gap: 12px 18px;
-      align-items: center;
-      font-size: 13px;
-    }
-
-    .modal-controls-grid strong {
-      color: #c7ff72;
-      font-family: "Rajdhani", "Barlow Condensed", -apple-system, sans-serif;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-    }
-
-    .modal-controls-grid div:nth-child(even) {
-      color: #dfdfe2;
-    }
-    
-
-    /* Hide combat HUD elements while on Menu Screen */
-    body.in-menu-mode .tank-top-bar,
-    body.in-menu-mode .tank-status-panel,
-    body.in-menu-mode .tank-weapon-panel,
-    body.in-menu-mode .tank-controls-bar,
-    body.in-menu-mode #aim-circle,
-    body.in-menu-mode #fps-mode-badge,
-    body.in-menu-mode #aim-required-alert { display: none !important; opacity: 0 !important; pointer-events: none !important; 
-      display: none !important;
-    }
-
-    </style>
-
-  <!-- Military & Tactical AAA Game Typography (Rajdhani, Barlow Condensed, Inter) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,700&family=Rajdhani:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 </head>
 
-<body>
-  <div class="js-fonts-loader fonts-loader">
-    <div class="font rajdhani" data-font="700 20px Rajdhani">&nbsp;</div>
-    <div class="font barlow" data-font="400 20px Barlow">&nbsp;</div>
-  </div>
+<body class="in-menu-mode">
+  <!-- Clean Boot & Engine Initialization Screen -->
   <div id="startup-intro" class="startup-intro" data-state="LOADING">
-    <div class="startup-intro__title" role="img" aria-label="WORLD WAR TANKS 3D"></div>
-    <div class="startup-intro__stage startup-intro__stage--loading">
-      <div class="startup-intro__loader-shell">
-        <div class="startup-intro__label-row">
-          <p id="startup-loader-label" class="startup-intro__label" aria-live="polite">PREPARING RENDERER...</p>
-          <div class="startup-intro__spinner">
-            <img class="startup-intro__spinner-icon startup-intro__spinner-icon--left"
-              src="/assets/elements/icons/secondary-settings.svg" alt="" aria-hidden="true" width="24" height="24" />
-            <img class="startup-intro__spinner-icon startup-intro__spinner-icon--right"
-              src="/assets/elements/icons/secondary-settings.svg" alt="" aria-hidden="true" width="24" height="24" />
-          </div>
+    <div class="ww-boot-shell">
+      <div class="ww-boot-emblem" aria-hidden="true">
+        <svg width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="19" cy="19" r="14" stroke="#fbbf24" stroke-width="2" />
+          <line x1="19" y1="2" x2="19" y2="10" stroke="#fbbf24" stroke-width="2" />
+          <line x1="19" y1="28" x2="19" y2="36" stroke="#fbbf24" stroke-width="2" />
+          <line x1="2" y1="19" x2="10" y2="19" stroke="#fbbf24" stroke-width="2" />
+          <line x1="28" y1="19" x2="36" y2="19" stroke="#fbbf24" stroke-width="2" />
+          <circle cx="19" cy="19" r="3" fill="#fbbf24" />
+        </svg>
+      </div>
+      <h1 class="ww-boot-title">WORLD WAR <span>TANKS</span></h1>
+      <div class="ww-boot-sub">3D ARMORED ARENA</div>
+      <div class="ww-boot-progress-wrap">
+        <div class="ww-boot-status-row">
+          <span id="ww-boot-status-text">INITIALIZING ENGINE...</span>
+          <span id="ww-boot-pct" class="ww-boot-pct">8%</span>
         </div>
-        <div class="startup-intro__progress" role="progressbar" aria-labelledby="startup-loader-label" aria-valuemin="0"
-          aria-valuemax="100" aria-valuenow="0">
-          <svg width="350" height="31" viewBox="0 0 350 31" fill="none" xmlns="http://www.w3.org/2000/svg"
-            class="startup-intro__progress-svg">
-            <g id="progress_bar">
-              <use href="/assets/elements/hud/progress-bar.svg#overlay" />
-              <use id="bar_1" href="/assets/elements/hud/progress-bar.svg#bar_1" style="display: none;" />
-              <use id="bar_2" href="/assets/elements/hud/progress-bar.svg#bar_2" style="display: none;" />
-              <use id="bar_3" href="/assets/elements/hud/progress-bar.svg#bar_3" style="display: none;" />
-              <use id="bar_4" href="/assets/elements/hud/progress-bar.svg#bar_4" style="display: none;" />
-              <use id="bar_5" href="/assets/elements/hud/progress-bar.svg#bar_5" style="display: none;" />
-            </g>
-          </svg>
+        <div class="ww-boot-bar-track">
+          <div id="ww-boot-bar-fill" class="ww-boot-bar-fill"></div>
         </div>
       </div>
     </div>
   </div>
+
   <main id="app-root" role="main" aria-label="World War Tanks 3D Game">
-    <h1 class="u-visually-hidden">World War Tanks: 3D Armored Warfare</h1>
-
-    <!-- Crawlable Static Semantic Outline for Search Engines -->
-    <section class="u-visually-hidden" aria-label="Game Overview and Field Manual">
-      <header>
-        <h2>World War Tanks: 3D Armored Warfare</h2>
-        <p>
-          Command heavy armor in an authentic 3D World War tank simulator. Featuring realistic track dynamics, neutral
-          pivot steering, independent turret traverse, ballistic cannon trajectories, and tactical battlefield
-          destruction.
-        </p>
-      </header>
-      <section aria-label="Armored Combat Systems">
-        <h3>Combat Specifications</h3>
-        <ul>
-          <li><strong>Chassis:</strong> Heavy Combat Track System with dual-sprocket independent track physics</li>
-          <li><strong>Main Armament:</strong> 88mm KwK High-Velocity Cannon with APCR and HE shell complement</li>
-          <li><strong>Turret Drive:</strong> 360-degree precision hydraulic turret with gyroscopic stabilization</li>
-          <li><strong>Controls:</strong> WASD track steering, Mouse turret look & aim, Left Click / Space to fire</li>
-        </ul>
-      </section>
-      <section aria-label="Combat Sectors">
-        <h3>Combat Operations</h3>
-        <p>
-          Navigate hazardous industrial conflict zones, engage hostile armor detachments, eliminate enemy
-          fortifications, and secure allied supply depots across open battlegrounds.
-        </p>
-      </section>
-    </section>
-
-
-
-
-
-      <section class="u-visually-hidden" aria-label="Core Technology">
-        <h2>Core Technology Stack & Principles</h2>
-        <p>Engineered with Three.js, Rapier 3D physics, procedural track dynamics, and WebGL rendering.</p>
-      </section>
-
-    <canvas id="webgl" role="img" tabindex="0"
-      aria-label="3D Interactive Portfolio World featuring interactive projects, characters, and environment">
-      <p>Your browser does not support WebGL. Please enable WebGL or access the portfolio details in text mode.</p>
-    </canvas>
+    <canvas id="webgl" role="img" tabindex="0" aria-label="World War Tanks 3D Arena"></canvas>
   </main>
-  <noscript>
-    <div
-      style="padding: 2rem; color: #ffffff; background: #0c1118; font-family: sans-serif; max-width: 800px; margin: 0 auto;">
-      <h1>World War Tanks: 3D Armored Warfare</h1>
-      <p>A WebGL-enabled browser is required to play World War Tanks 3D.</p>
-      <h2>Combat Controls</h2>
-      <ul>
-        <li><strong>W / S:</strong> Hull Treads Forward / Reverse</li>
-        <li><strong>A / D:</strong> Neutral Pivot Steering Left / Right</li>
-        <li><strong>Mouse:</strong> Turret Traverse & Camera Orbit</li>
-        <li><strong>Space / Click:</strong> Fire Main Cannon</li>
-        <li><strong>Shift:</strong> Boost Overdrive</li>
-      </ul>
-    </div>
-  </noscript>
 
-  <!-- World War Tanks Game Tactical HUD -->
+  <!-- In-Game Tactical Combat HUD -->
   <div id="tank-hud">
-    <!-- Aim Required Alert Prompt -->
-    <!-- Free Combat Fire Active -->
-
-    <!-- FPS Sniper Mode Indicator Badge -->
     <div id="fps-mode-badge"
-      style="display: none; position: absolute; top: 64px; left: 50%; transform: translateX(-50%); background: rgba(10, 20, 28, 0.85); border: 1.5px solid #00ffaa; color: #00ffaa; font-size: 11px; font-weight: 800; padding: 4px 16px; border-radius: 4px; letter-spacing: 0.12em; box-shadow: 0 0 16px rgba(0, 255, 170, 0.4); /* backdrop-filter optimized */ pointer-events: none;">
-      ● FPS TURRET GUNNER &middot; FREE AIM ACTIVE
+      style="display: none; position: absolute; top: 56px; left: 50%; transform: translateX(-50%); background: rgba(16, 20, 26, 0.88); border: 1px solid #fbbf24; color: #fbbf24; font-size: 11px; font-weight: 800; padding: 4px 14px; border-radius: 4px; letter-spacing: 0.12em; pointer-events: none;">
+      ● OPTICAL SCOPE ACTIVE
     </div>
 
-    <!-- Reticle -->
-
-
-    <!-- Top Combat Header -->
     <div class="tank-top-bar">
       <span class="badge">WW TANKS</span>
-      <span>SECTOR: COMBAT ZONE ALPHA</span>
-      <span style="color: #00ffaa;">● ONLINE</span>
-    
-      <div id="live-fps-badge" style="display: none;">FPS: <span id="live-fps-val">60</span></div></div>
+      <span>COMBAT ZONE ALPHA</span>
+      <span style="color: #34d399;">● LIVE</span>
+      <div id="live-fps-badge" style="display: none;">FPS: <span id="live-fps-val">60</span></div>
+    </div>
 
-    <!-- Bottom Left Status Widget -->
     <div class="tank-status-panel">
       <div class="tank-status-title">
-        <span>T-84 COMBAT TANK</span>
+        <span>T-84 TANK</span>
         <span id="tank-armor-txt">ARMOR: 100%</span>
       </div>
       <div class="tank-hp-bar-shell">
@@ -1719,406 +794,323 @@
         </div>
         <div>
           <div>GEAR</div>
-          <div id="tank-gear-val" class="tank-telemetry-value" style="color: #00ffaa;">1ST</div>
+          <div id="tank-gear-val" class="tank-telemetry-value" style="color: #34d399;">NEUT</div>
         </div>
         <div>
-          <div>HULL HEADING</div>
-          <div id="tank-heading-val" class="tank-telemetry-value">035°</div>
+          <div>HEADING</div>
+          <div id="tank-heading-val" class="tank-telemetry-value">000°</div>
         </div>
       </div>
     </div>
 
-    <!-- Bottom Right Weapon Widget -->
     <div class="tank-weapon-panel">
-      <div class="tank-weapon-name">88mm KwK HIGH-VELOCITY CANNON</div>
-      <div id="tank-reload-status" class="tank-status-ready">● LOADED & READY</div>
+      <div class="tank-weapon-name">88mm KwK CANNON</div>
+      <div id="tank-reload-status" class="tank-status-ready">● LOADED &amp; READY</div>
       <div class="tank-ammo-counts">
         <div>APCR: <strong id="tank-ap-count" style="color: #ffffff;">38</strong></div>
-        <div>HE SHELL: <strong id="tank-he-count" style="color: #ffffff;">14</strong></div>
+        <div>HE: <strong id="tank-he-count" style="color: #ffffff;">14</strong></div>
       </div>
     </div>
 
-    <!-- Controls hint -->
-        <div class="tank-controls-bar">
-      <span>WASD</span> DRIVE TANK &middot; <span>MOUSE</span> 360° TURRET AIM &middot; <span>L-CLICK / SPACE</span> FIRE CANNON &middot; <span>HOLD R-CLICK</span> OPTICAL SNIPER ZOOM &middot; <span>ESC</span> PAUSE MENU
+    <div class="tank-controls-bar">
+      <span>WASD</span> DRIVE &middot; <span>MOUSE</span> TURRET &amp; LOOK &middot; <span>L-CLICK / SPACE</span> FIRE &middot; <span>R-CLICK</span> SCOPE &middot; <span>SHIFT</span> BOOST &middot; <span>ESC</span> MENU
     </div>
   </div>
 
-  <!-- HUD Telemetry & Key Update Script -->
-  <script>
-    (function () {
-      let reloadTimer = 0;
-      let isBoosting = false;
+  <!-- Pause / Menu Return Button -->
+  <button id="btn-return-menu" onclick="window.openGameMenu()">MENU</button>
 
-      // Auto dismiss intro overlay upon click or keypress
-      document.addEventListener('click', function (e) {
-        const intro = document.querySelector('.startup-intro');
-        if (intro && intro.style.display !== 'none' && !intro.classList.contains('startup-intro--dismissed')) {
-          const btn = document.querySelector('.startup-intro__enter');
-          if (btn) btn.click();
-          intro.classList.add('startup-intro--dismissed');
-          intro.style.display = 'none';
-          // Ensure Home Screen Menu is visible
-          window.openGameMenu();
-        }
-      });
+  <!-- Mobile Portrait Rotate Gate (Hidden automatically in Landscape) -->
+  <div id="mobile-rotate-gate" role="alertdialog" aria-modal="true" aria-label="Rotate device to landscape">
+    <div class="rotate-phone-anim" aria-hidden="true"></div>
+    <h2 class="rotate-gate-title">ROTATE YOUR DEVICE</h2>
+    <p class="rotate-gate-desc">Landscape orientation is required for tactical tank driving, 360&deg; turret aiming, and combat HUD controls.</p>
+    <button id="btn-lock-landscape" class="rotate-gate-btn" type="button">FULLSCREEN LANDSCAPE</button>
+  </div>
 
-      window.addEventListener('keydown', function (e) {
-        const intro = document.querySelector('.startup-intro');
-        if (intro && intro.style.display !== 'none' && !intro.classList.contains('startup-intro--dismissed')) {
-          if (['Space', 'Enter', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) {
-            const btn = document.querySelector('.startup-intro__enter');
-            if (btn) btn.click();
-            intro.classList.add('startup-intro--dismissed');
-            intro.style.display = 'none';
-          }
-        }
-      });
+  <!-- Pro Mobile Landscape Touch Controls -->
+  <div id="mobile-controls" aria-label="Mobile Tank Touch Controls">
+    <!-- Top-Center Drive Mode Switcher Pill (1-Tap Live Switch) -->
+    <div id="mob-drive-mode-bar" role="group" aria-label="Mobile Drive Mode">
+      <button type="button" class="mob-mode-btn active" data-mob-mode="dpad" onclick="window.setMobileDriveMode('dpad')">D-PAD</button>
+      <button type="button" class="mob-mode-btn" data-mob-mode="buttons" onclick="window.setMobileDriveMode('buttons')">L / R</button>
+      <button type="button" class="mob-mode-btn" data-mob-mode="stick" onclick="window.setMobileDriveMode('stick')">STICK</button>
+    </div>
 
-      // Pointer Lock on Canvas Click
-      const canvas = document.querySelector('#webgl');
-      if (canvas) {
-        canvas.addEventListener('click', function () {
-          if (window.isGameMenuOpen) return;
-          if (!document.pointerLockElement) {
-            canvas.requestPointerLock?.();
-          }
-        });
-      }
-
-      // Space key cannon firing
-      window.addEventListener('keydown', function (e) {
-        if (e.code === 'Space' && reloadTimer <= 0) {
-          triggerShoot();
-        }
-        if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
-          isBoosting = true;
-        }
-      });
-
-      window.addEventListener('keyup', function (e) {
-        if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
-          isBoosting = false;
-        }
-      });
-
-      // Strict Canvas click lock for seamless PC mouse look (DISABLED IN MENUS)
-      window.addEventListener('pointerdown', function (e) {
-        if (window.isGameMenuOpen) return;
-        if (!e.target || e.target.closest('button, a, input, textarea, select, .game-home-screen, .menu-modal-overlay, .game-command-deck, .tactical-spec-card')) return;
-        const canvas = document.querySelector('canvas');
-        if (canvas && document.pointerLockElement !== canvas) {
-          canvas.requestPointerLock?.();
-        }
-      }, true);
-
-      // Failsafe: Automatically release pointerLock if engaged while menu is open
-      document.addEventListener('pointerlockchange', function () {
-        if (window.isGameMenuOpen && document.pointerLockElement) {
-          try { document.exitPointerLock?.(); } catch (err) {}
-        }
-      });
-
-      function triggerShoot() {
-        if (reloadTimer > 0) return;
-        reloadTimer = 0.25;
-
-        // FIRE 3D TANK HIGH-VELOCITY CANNON
-        try {
-          const bs = window._app && window._app.world ? window._app.world.bulletSystem : null;
-          if (bs && typeof bs.handleBurstShot === 'function') {
-            bs.handleBurstShot();
-          }
-        } catch(e) {}
-
-        const reloadIndicatorEl = document.querySelector('.tactical-hud__reload-indicator');
-        if (reloadIndicatorEl) {
-          reloadIndicatorEl.textContent = '● RECHARGING BREECH...';
-          reloadIndicatorEl.style.color = '#ffaa00';
-        }
-
-        const tankReloadEl = document.querySelector('#tank-reload-status');
-        if (tankReloadEl) {
-          tankReloadEl.textContent = '○ RELOADING...';
-          tankReloadEl.style.color = '#ffaa00';
-        }
-
-        // Decrement ammo count
-        const apEl = document.querySelector('#tank-ap-count');
-        if (apEl) {
-          let cur = parseInt(apEl.textContent, 10);
-          if (!isNaN(cur) && cur > 0) apEl.textContent = cur - 1;
-        }
-
-        // Screen recoil kick
-        const ch = document.querySelector('#aim-circle');
-        if (ch) {
-          ch.style.transform = 'translate(-50%, -54%) scale(1.2)';
-          setTimeout(() => {
-            ch.style.transform = 'translate(-50%, -50%) scale(1.0)';
-          }, 100);
-        }
-      }
-
-      // High frequency 60fps real-time physics HUD telemetry sync
-      // High performance cached HUD telemetry
-      let _cachedSpeedEl = null, _cachedGearEl = null, _cachedHeadingEl = null, _cachedBarEl = null, _cachedArmorEl = null, _cachedReloadEl = null;
-      let _lastKmh = -1, _lastGear = '', _lastDeg = -1, _lastPct = -1, _lastReloadReady = false;
-
-      window.addEventListener('mousedown', function (e) {
-        if (window.isGameMenuOpen) return;
-        if (e.button === 0) {
-          if (reloadTimer <= 0) {
-            triggerShoot();
-          }
-        }
-      });
-
-      // Auto-enable input and dynamic physics body immediately
-      function ensureGameActive() {
-        if (window.isGameMenuOpen) return;
-        if (window._app && window._app.world) {
-          const ctrl = window._app.world.controller;
-          if (ctrl) ctrl.inputEnabled = true;
-          const pw = window._app.world.physicsWorld;
-          if (pw && pw.robotRigidBody && pw.robotRigidBody.bodyType && pw.robotRigidBody.bodyType() !== 0) {
-            pw.robotRigidBody.setBodyType(0, true);
-            pw.robotRigidBody.wakeUp();
-          }
-          const cam = window._app.world.camera;
-          if (cam && cam.introCamera && cam.introCamera.active) {
-            cam.introCamera.active = false;
-            cam.introCamera.zoomScale = 1;
-            cam.introCamera.targetZoomScale = 1;
-            cam.introCenterOffset.set(0, 0, 0);
-            cam.introPan.set(0, 0, 0);
-            cam.canFollowMouse = true;
-          }
-        }
-      }
-      setInterval(ensureGameActive, 500);
-
-      function updateHudTelemetry() {
-        requestAnimationFrame(updateHudTelemetry);
-
-        if (!_cachedReloadEl) _cachedReloadEl = document.querySelector('#tank-reload-status');
-        if (!_cachedSpeedEl) _cachedSpeedEl = document.querySelector('#tank-speed-val');
-        if (!_cachedGearEl) _cachedGearEl = document.querySelector('#tank-gear-val');
-        if (!_cachedHeadingEl) _cachedHeadingEl = document.querySelector('#tank-heading-val');
-        if (!_cachedBarEl) _cachedBarEl = document.querySelector('#tank-hp-bar');
-        if (!_cachedArmorEl) _cachedArmorEl = document.querySelector('#tank-armor-txt');
-
-        if (reloadTimer > 0) {
-          reloadTimer -= 0.016;
-          if (reloadTimer <= 0) {
-            reloadTimer = 0;
-            if (_cachedReloadEl && !_lastReloadReady) {
-              _cachedReloadEl.textContent = '● LOADED & READY';
-              _cachedReloadEl.style.color = '#00ffaa';
-              _lastReloadReady = true;
-            }
-          }
-        }
-
-        try {
-          const app = window._app;
-          if (!app || !app.world || !app.world.physicsWorld || !app.world.physicsWorld.robotRigidBody) return;
-
-          const body = app.world.physicsWorld.robotRigidBody;
-          const linvel = body.linvel();
-          const rawSpeed = Math.hypot(linvel.x, linvel.z);
-          const kmh = Math.round(rawSpeed * 3.6);
-
-          if (kmh !== _lastKmh && _cachedSpeedEl) {
-            _lastKmh = kmh;
-            _cachedSpeedEl.textContent = kmh + ' ';
-          }
-
-          // Gear determination
-          let gearText = '1ST', gearColor = '#00ffaa';
-          if (kmh < 2) {
-            gearText = 'NEUT';
-          } else if (isBoosting || kmh > 65) {
-            gearText = 'BOOST';
-            gearColor = '#ff3366';
-          } else if (kmh < 20) {
-            gearText = '1ST';
-          } else if (kmh < 45) {
-            gearText = '2ND';
-          } else {
-            gearText = '3RD';
-          }
-
-          if (gearText !== _lastGear && _cachedGearEl) {
-            _lastGear = gearText;
-            _cachedGearEl.textContent = gearText;
-            _cachedGearEl.style.color = gearColor;
-          }
-
-          // Heading calculation from tank rotation
-          const rot = body.rotation();
-          const siny_cosp = 2 * (rot.w * rot.y + rot.x * rot.z);
-          const cosy_cosp = 1 - 2 * (rot.y * rot.y + rot.z * rot.z);
-          let yaw = Math.atan2(siny_cosp, cosy_cosp);
-          let deg = Math.round((yaw * 180 / Math.PI + 360) % 360);
-          if (deg !== _lastDeg && _cachedHeadingEl) {
-            _lastDeg = deg;
-            _cachedHeadingEl.textContent = String(deg).padStart(3, '0') + '°';
-          }
-
-          // Armor integrity from robot health
-          const robot = app.world.robot;
-          if (robot) {
-            const hp = typeof robot.health === 'number' ? robot.health : 100;
-            const maxHp = typeof robot.maxHealth === 'number' ? robot.maxHealth : 100;
-            const pct = Math.max(0, Math.min(100, Math.round(hp / maxHp * 100)));
-            if (pct !== _lastPct) {
-              _lastPct = pct;
-              if (_cachedBarEl) _cachedBarEl.style.width = pct + '%';
-              if (_cachedArmorEl) _cachedArmorEl.textContent = pct + '%';
-            }
-          }
-        } catch (e) { }
-      }
-
-      requestAnimationFrame(updateHudTelemetry);
-    })();
-  </script>
-
-  <!-- Left click fire unblocked -->
-
-    <!-- In-Game Return to Menu Button -->
-    <button id="btn-return-menu" onclick="window.openGameMenu()">MENU [ESC]</button>
-
-    <!-- World War Tanks: Authentic Video Game Home Screen -->
-        <!-- AAA Video Game Tactical Command Deck & Home Screen -->
-    <div id="game-home-screen">
-      <!-- Top Tactical Header Bar -->
-      <div class="deck-top-bar">
-        <div class="deck-brand">
-          <span class="deck-badge">WW TANKS</span>
-          <span class="deck-sector">COMBAT ZONE ALPHA // SIMULATOR BUILD V2.5</span>
-        </div>
-        <div class="deck-telemetry">
-          <span id="deck-simulation-status" class="deck-status-active">SIMULATION ONLINE</span>
-          <span>●</span>
-          <span>FREE ROAM TESTING SANDBOX</span>
-        </div>
-      </div>
-
-      <!-- Main Command Deck Body: 2 High-Tech Columns -->
-      <div class="deck-body">
-        <!-- Left Column: Combat Command & Deployment -->
-        <div class="deck-left-col">
-          <div>
-            <h1 class="deck-hero-title">WORLD WAR <span>TANKS</span></h1>
-            <div class="deck-hero-sub">3D Armored Tactical Combat Simulator</div>
-          </div>
-
-          <!-- Massive Primary DEPLOY CTA Button -->
-          <button class="btn-deck-deploy" onclick="window.startGameFromMenu()">
-            <div class="btn-deploy-main">
-              <span>▶</span>
-              <span id="btn-deck-play-txt">DEPLOY TO BATTLE</span>
-            </div>
-            <div class="btn-deploy-sub">ENTER OPEN WORLD BATTLEFIELD // FREE ROAM [ENTER]</div>
-          </button>
-
-          <!-- Tactical Actions Menu -->
-          <div class="deck-actions-list">
-            <button class="btn-deck-action" onclick="window.openMenuModal('modal-controls')">
-              <div><span class="action-num">[01]</span><span>FIELD MANUAL &amp; CONTROLS</span></div>
-              <span class="action-arrow">&rarr;</span>
-            </button>
-            <button class="btn-deck-action" onclick="window.openMenuModal('modal-options')">
-              <div><span class="action-num">[02]</span><span>GRAPHICS &amp; SYSTEM SETTINGS</span></div>
-              <span class="action-arrow">&rarr;</span>
-            </button>
-            <button class="btn-deck-action" onclick="window.openMenuModal('modal-map')">
-              <div><span class="action-num">[03]</span><span>SECTOR ALPHA MAP &amp; RECON</span></div>
-              <span class="action-arrow">&rarr;</span>
-            </button>
-            <button id="btn-home-audio" class="btn-deck-action" onclick="window.toggleMenuAudio()">
-              <div><span class="action-num">[04]</span><span id="txt-home-audio">AUDIO SFX: ENABLED</span></div>
-              <span class="action-arrow">&rarr;</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Right Column: Combat Vehicle Specs & Tactical Blueprint -->
-        <div class="deck-right-col">
-          <div class="tactical-spec-card">
-            <div class="spec-header">
-              <div>
-                <div class="spec-asset-tag">ACTIVE COMBAT ASSET SPECIFICATIONS</div>
-                <div class="spec-asset-name">T-84 COMBAT TANK</div>
-              </div>
-              <div class="spec-status-pill">COMBAT READY</div>
-            </div>
-
-            <div class="spec-grid">
-              <div class="spec-item">
-                <span class="spec-label">PRIMARY ARMAMENT</span>
-                <span class="spec-value highlight">88mm KwK L/71 High-Velocity</span>
-              </div>
-              <div class="spec-item">
-                <span class="spec-label">AMMUNITION TYPE</span>
-                <span class="spec-value">APCR Kinetic Penetrator</span>
-              </div>
-              <div class="spec-item">
-                <span class="spec-label">CHASSIS &amp; DRIVE</span>
-                <span class="spec-value">Heavy Caterpillar Treads</span>
-              </div>
-              <div class="spec-item">
-                <span class="spec-label">MAX VELOCITY</span>
-                <span class="spec-value highlight">68 km/h (Boost Turbine)</span>
-              </div>
-              <div class="spec-item">
-                <span class="spec-label">ARMOR INTEGRITY</span>
-                <span class="spec-value">100% Sloped Composite Steel</span>
-              </div>
-              <div class="spec-item">
-                <span class="spec-label">TURRET MECHANISM</span>
-                <span class="spec-value highlight">360&deg; Independent Traverse</span>
-              </div>
-              <div class="spec-item">
-                <span class="spec-label">TARGETING OPTICS</span>
-                <span class="spec-value">Combat Direct-Fire Zoom [R-Click]</span>
-              </div>
-              <div class="spec-item">
-                <span class="spec-label">BALLISTICS ACCURACY</span>
-                <span class="spec-value highlight">Zero-Convergence Reticle Lock</span>
-              </div>
-            </div>
-
-            <div class="spec-footer-bar">
-              <span>RAPID COMBAT DEPLOYMENT // SECTOR ALPHA</span>
-              <span>100% OPERATIONAL</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bottom Tactical Keystrip -->
-      <div class="deck-footer">
-        <div><span>WASD</span> DRIVE TANK</div>
-        <div>&middot;</div>
-        <div><span>HOLD R-CLICK</span> COMBAT AIM ZOOM</div>
-        <div>&middot;</div>
-        <div><span>L-CLICK</span> FIRE 88mm CANNON</div>
-        <div>&middot;</div>
-        <div><span>Q / E</span> TURRET OVERRIDE</div>
-        <div>&middot;</div>
-        <div><span>SHIFT</span> TURBO BOOST</div>
-        <div>&middot;</div>
-        <div><span>ESC</span> SYSTEM PAUSE</div>
+    <!-- MODE 1: 8-Way Tactical WASD Cross D-Pad -->
+    <div id="mob-dpad-zone" aria-label="Tactical WASD D-Pad">
+      <div id="mob-dpad" class="mob-dpad">
+        <div class="mob-dpad-ring"></div>
+        <button id="mob-dpad-up" class="mob-dpad-arm mob-dpad-arm--up" data-dir="up" type="button" aria-label="Drive Forward (W)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 5l7 9H5z"/></svg>
+          <span>W</span>
+        </button>
+        <button id="mob-dpad-down" class="mob-dpad-arm mob-dpad-arm--down" data-dir="down" type="button" aria-label="Reverse (S)">
+          <span>S</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 19l7-9H5z"/></svg>
+        </button>
+        <button id="mob-dpad-left" class="mob-dpad-arm mob-dpad-arm--left" data-dir="left" type="button" aria-label="Steer Left (A)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M5 12l9-7v14z"/></svg>
+          <span>A</span>
+        </button>
+        <button id="mob-dpad-right" class="mob-dpad-arm mob-dpad-arm--right" data-dir="right" type="button" aria-label="Steer Right (D)">
+          <span>D</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 12l-9-7v14z"/></svg>
+        </button>
+        <div class="mob-dpad-hub"></div>
       </div>
     </div>
 
+    <!-- MODE 2: Dedicated Car Left / Right Steer Paddles (Left) + Gas / Rev Pedals (Right) -->
+    <div id="mob-car-steer" aria-label="Car Steering Paddles">
+      <button id="mob-btn-left" class="mob-steer-btn mob-steer-btn--left" type="button" aria-label="Steer Left">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        <span>LEFT</span>
+      </button>
+      <button id="mob-btn-right" class="mob-steer-btn mob-steer-btn--right" type="button" aria-label="Steer Right">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        <span>RIGHT</span>
+      </button>
+    </div>
 
-    <!-- Modals: Controls & Settings -->
-    <!-- Comprehensive Game Options & Settings Modal -->
-    <div id="modal-options" class="menu-modal-overlay">
+    <div id="mob-car-pedals" aria-label="Accelerator and Reverse Pedals">
+      <button id="mob-btn-gas" class="mob-pedal-btn mob-pedal-btn--gas" type="button" aria-label="Drive Forward (Gas)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l8 10H4z"/></svg>
+        <span>GAS</span>
+      </button>
+      <button id="mob-btn-rev" class="mob-pedal-btn mob-pedal-btn--rev" type="button" aria-label="Brake / Reverse">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20l8-10H4z"/></svg>
+        <span>REV</span>
+      </button>
+    </div>
+
+    <!-- MODE 3: Pro Car Analog Joystick -->
+    <div id="mob-move-zone">
+      <div id="mob-stick-base" class="mob-stick-base">
+        <div class="mob-stick-ticks"></div>
+        <span class="mob-stick-glyph mob-stick-glyph--n">▲</span>
+        <span class="mob-stick-glyph mob-stick-glyph--s">▼</span>
+        <span class="mob-stick-glyph mob-stick-glyph--w">◄</span>
+        <span class="mob-stick-glyph mob-stick-glyph--e">►</span>
+        <div id="mob-stick-knob" class="mob-stick-knob"></div>
+      </div>
+    </div>
+
+    <div id="mob-look-zone" aria-label="Touch drag to aim turret 360"></div>
+
+    <div class="mob-actions-cluster">
+      <button id="mob-btn-center-turret" class="mob-btn mob-btn--sync" type="button" aria-label="Align Turret Forward">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>
+          <circle cx="12" cy="12" r="3.5"/>
+        </svg>
+        <span>ALIGN</span>
+      </button>
+
+      <button id="mob-btn-scope" class="mob-btn mob-btn--scope" type="button" aria-label="Toggle Optical Zoom">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="7" />
+          <line x1="12" y1="2" x2="12" y2="7" />
+          <line x1="12" y1="17" x2="12" y2="22" />
+          <line x1="2" y1="12" x2="7" y2="12" />
+          <line x1="17" y1="12" x2="22" y2="12" />
+        </svg>
+        <span>ZOOM</span>
+      </button>
+
+      <button id="mob-btn-boost" class="mob-btn mob-btn--boost" type="button" aria-label="Turbo Boost">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="13,2 4,14 11,14 10,22 20,10 13,10" />
+        </svg>
+        <span>BOOST</span>
+      </button>
+
+      <button id="mob-btn-fire" class="mob-btn mob-btn--fire" type="button" aria-label="Fire Cannon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="12" cy="12" r="8" />
+          <circle cx="12" cy="12" r="2.5" fill="currentColor" />
+          <line x1="12" y1="1" x2="12" y2="5" />
+          <line x1="12" y1="19" x2="12" y2="23" />
+          <line x1="1" y1="12" x2="5" y2="12" />
+          <line x1="19" y1="12" x2="23" y2="12" />
+        </svg>
+        <span>FIRE</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Live 3D Hangar Lobby Menu -->
+  <div id="game-home-screen">
+    <div class="lobby-header">
+      <div class="lobby-brand">
+        <h1 class="lobby-title">WORLD WAR <span>TANKS</span></h1>
+        <div class="lobby-subtitle">
+          <span class="lobby-subtitle-dot"></span>
+          <span id="deck-simulation-status">READY</span>
+          <span>&middot;</span>
+          <span>COMBAT ZONE ALPHA</span>
+        </div>
+      </div>
+
+      <div class="lobby-top-actions">
+        <button id="lobby-audio-btn" class="lobby-icon-btn" onclick="window.toggleMenuAudio()">SFX: ON</button>
+        <button class="lobby-icon-btn" onclick="window.toggleFullscreen()">FULLSCREEN</button>
+      </div>
+    </div>
+
+    <div class="lobby-main">
+      <div class="lobby-nav-rail">
+        <button class="btn-game-play" onclick="window.handlePlayAction()">
+          <div class="btn-game-play__left">
+            <span id="btn-deck-play-txt" class="btn-game-play__title">PLAY</span>
+            <span id="btn-deck-play-sub" class="btn-game-play__sub">SELECT ARENA &amp; DEPLOY</span>
+          </div>
+          <span class="btn-game-play__arrow">&rsaquo;</span>
+        </button>
+
+        <button class="btn-game-secondary" onclick="window.openMapSelection()">
+          <span>BATTLEFIELDS</span>
+          <span>&rsaquo;</span>
+        </button>
+
+        <button class="btn-game-secondary" onclick="window.openMenuModal('modal-options')">
+          <span>SETTINGS</span>
+          <span>&rsaquo;</span>
+        </button>
+
+        <button class="btn-game-secondary" onclick="window.openMenuModal('modal-controls')">
+          <span>CONTROLS</span>
+          <span>&rsaquo;</span>
+        </button>
+      </div>
+
+      <div class="lobby-hangar-pill">
+        <div class="lobby-vehicle-tag">
+          <div class="lobby-vehicle-tag__name">T-84 BATTLE TANK</div>
+          <div class="lobby-vehicle-tag__spec">88MM KwK &middot; 360&deg; TURRET</div>
+        </div>
+        <div class="lobby-style-toggle" aria-label="Art Style Quick Switch">
+          <button id="lobby-style-pbr" class="lobby-style-btn active" onclick="window.setVisualStyle('realistic')">REALISTIC HD</button>
+          <button id="lobby-style-comic" class="lobby-style-btn" onclick="window.setVisualStyle('comic')">COMIC STYLE</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="lobby-footer">
+      <div><strong>WASD</strong> DRIVE &middot; <strong>MOUSE</strong> TURRET LOOK &middot; <strong>CLICK / SPACE</strong> FIRE &middot; <strong>R-CLICK</strong> SCOPE</div>
+      <div>MAP 01 READY // MULTI-PVP OPTIMIZED</div>
+    </div>
+  </div>
+
+  <!-- Map Selection Screen -->
+  <div id="map-select-screen" aria-label="Battlefield Map Selection">
+    <div class="map-select-header">
+      <div class="map-header-left">
+        <button class="map-back-btn" onclick="window.closeMapSelection()">&larr; BACK</button>
+        <span class="map-header-title">SELECT BATTLEFIELD</span>
+      </div>
+      <div class="map-style-switch">
+        <span class="map-style-label">STYLE:</span>
+        <button id="map-style-pbr" class="map-style-pill active" onclick="window.setVisualStyle('realistic')">REALISTIC HD</button>
+        <button id="map-style-comic" class="map-style-pill" onclick="window.setVisualStyle('comic')">COMIC STYLE</button>
+      </div>
+    </div>
+
+    <div class="map-select-body">
+      <div class="map-title-block">
+        <h2>CHOOSE <span>ARENA</span></h2>
+      </div>
+
+      <div class="map-cards-grid">
+        <div class="map-card map-card--active" role="button" tabindex="0" onclick="window.deployToMap('alpha')">
+          <div class="map-preview">
+            <svg viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+              <rect width="320" height="160" fill="#141b24" />
+              <path d="M0 92 L320 92" stroke="#28313e" stroke-width="26" />
+              <path d="M160 0 L160 160" stroke="#28313e" stroke-width="22" />
+              <path d="M0 92 L320 92" stroke="#f59e0b" stroke-width="2" stroke-dasharray="10 8" />
+              <path d="M160 0 L160 160" stroke="#f59e0b" stroke-width="2" stroke-dasharray="10 8" />
+              <rect x="40" y="24" width="54" height="36" rx="3" fill="#2d4a6e" stroke="#fbbf24" stroke-width="1.5" />
+              <circle cx="242" cy="46" r="21" fill="#374863" stroke="#34d399" stroke-width="1.5" />
+              <rect x="215" y="114" width="66" height="24" rx="2" fill="#92400e" stroke="#fcd34d" stroke-width="1" />
+              <circle cx="160" cy="92" r="7" fill="#fbbf24" />
+            </svg>
+            <span class="map-badge map-badge--live">● LIVE MAP 01</span>
+          </div>
+          <div class="map-card-content">
+            <div class="map-card-name">COMBAT ZONE ALPHA</div>
+            <div class="map-card-sub">Industrial compound, highway crossroads, fuel silos &amp; open tank flanking lanes.</div>
+            <div class="map-tags-row">
+              <span class="map-tag">4 KM²</span>
+              <span class="map-tag">PVP READY</span>
+            </div>
+            <button class="map-deploy-btn" onclick="event.stopPropagation(); window.deployToMap('alpha')">DEPLOY</button>
+          </div>
+        </div>
+
+        <div class="map-card map-card--locked" onclick="window.selectComingSoonMap('FROSTLINE CITADEL')">
+          <div class="map-preview">
+            <svg viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+              <rect width="320" height="160" fill="#111b2b" />
+              <polygon points="40,120 95,45 145,120" fill="#2b4560" />
+              <polygon points="180,120 245,35 305,120" fill="#243b55" />
+              <path d="M20 140 L300 40" stroke="#7dd3fc" stroke-width="4" opacity="0.4" />
+            </svg>
+            <span class="map-badge map-badge--soon">COMING SOON</span>
+            <div class="map-lock-veil"><div class="map-lock-stamp">MAP 02</div></div>
+          </div>
+          <div class="map-card-content">
+            <div class="map-card-name">FROSTLINE CITADEL</div>
+            <div class="map-card-sub">Alpine fortress, frozen canal bridges &amp; armored bunker chokepoints.</div>
+            <div class="map-tags-row"><span class="map-tag">WINTER</span><span class="map-tag">5V5 PVP</span></div>
+            <button class="map-soon-btn" type="button">COMING SOON</button>
+          </div>
+        </div>
+
+        <div class="map-card map-card--locked" onclick="window.selectComingSoonMap('SCORCHED CANYON')">
+          <div class="map-preview">
+            <svg viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+              <rect width="320" height="160" fill="#211610" />
+              <path d="M0 105 L95 62 L175 95 L255 55 L320 95 L320 160 L0 160 Z" fill="#5c341d" />
+              <circle cx="245" cy="40" r="18" fill="#f59e0b" opacity="0.45" />
+            </svg>
+            <span class="map-badge map-badge--soon">COMING SOON</span>
+            <div class="map-lock-veil"><div class="map-lock-stamp">MAP 03</div></div>
+          </div>
+          <div class="map-card-content">
+            <div class="map-card-name">SCORCHED CANYON</div>
+            <div class="map-card-sub">Desert gorge, oil derricks &amp; long-range ridge tank duels.</div>
+            <div class="map-tags-row"><span class="map-tag">DESERT</span><span class="map-tag">SNIPER</span></div>
+            <button class="map-soon-btn" type="button">COMING SOON</button>
+          </div>
+        </div>
+
+        <div class="map-card map-card--locked" onclick="window.selectComingSoonMap('NEON HARBOR DOCKS')">
+          <div class="map-preview">
+            <svg viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+              <rect width="320" height="160" fill="#0d1724" />
+              <rect x="28" y="64" width="60" height="44" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1" />
+              <rect x="112" y="50" width="70" height="58" fill="#164e63" stroke="#22d3ee" stroke-width="1" />
+              <rect x="210" y="72" width="76" height="36" fill="#312e81" stroke="#818cf8" stroke-width="1" />
+            </svg>
+            <span class="map-badge map-badge--soon">COMING SOON</span>
+            <div class="map-lock-veil"><div class="map-lock-stamp">MAP 04</div></div>
+          </div>
+          <div class="map-card-content">
+            <div class="map-card-name">NEON HARBOR DOCKS</div>
+            <div class="map-card-sub">Shipping container maze, gantry cranes &amp; tight urban crossfire.</div>
+            <div class="map-tags-row"><span class="map-tag">HARBOR</span><span class="map-tag">CQC</span></div>
+            <button class="map-soon-btn" type="button">COMING SOON</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="map-select-toast"></div>
+    </div>
+    <div></div>
+  </div>
+
+  <div id="modal-options" class="menu-modal-overlay">
       <div class="menu-modal" style="max-width: 680px; max-height: 85vh; overflow-y: auto;">
         <div class="menu-modal-header">
           <div style="display: flex; align-items: center; gap: 10px;">
@@ -2166,6 +1158,19 @@
           </div>
 
           <!-- Resolution Scaling (DPI) -->
+          <!-- Visual Shading Style: Realistic HD vs Comic Book HD -->
+          <div class="setting-row">
+            <div class="setting-label-row">
+              <span class="setting-title">VISUAL ART STYLE (SHADING ENGINE)</span>
+              <span id="txt-style-val" class="setting-current-val">REALISTIC HD (PBR)</span>
+            </div>
+            <p class="setting-desc">Choose between clean, smooth modern PBR 3D rendering or the stylized, high-definition Comic Book Manga Noir aesthetic with crosshatching and halftone shading.</p>
+            <div class="opt-btn-group">
+              <button class="opt-btn active" id="btn-style-pbr" onclick="window.setVisualStyle('realistic')">REALISTIC HD (SMOOTH PBR)</button>
+              <button class="opt-btn" id="btn-style-comic" onclick="window.setVisualStyle('comic')">COMIC BOOK HD (MANGA NOIR)</button>
+            </div>
+          </div>
+
           <div class="setting-row">
             <div class="setting-label-row">
               <span class="setting-title">RENDER RESOLUTION SCALE (DPI)</span>
@@ -2188,10 +1193,10 @@
             </div>
             <p class="setting-desc">Calculates high-definition directional sunlight casting and tank track shadows.</p>
             <div class="opt-btn-group">
-              <button class="opt-btn" id="btn-shadow-off" onclick="window.setShadowQuality('off')">DISABLED</button>
+              <button class="opt-btn active" id="btn-shadow-off" onclick="window.setShadowQuality('off')">DISABLED</button>
               <button class="opt-btn" id="btn-shadow-low" onclick="window.setShadowQuality('low')">LOW (512px)</button>
               <button class="opt-btn" id="btn-shadow-med" onclick="window.setShadowQuality('med')">MEDIUM (1024px)</button>
-              <button class="opt-btn active" id="btn-shadow-ultra" onclick="window.setShadowQuality('ultra')">ULTRA (2048px)</button>
+              <button class="opt-btn" id="btn-shadow-ultra" onclick="window.setShadowQuality('ultra')">ULTRA (2048px)</button>
             </div>
           </div>
 
@@ -2283,6 +1288,20 @@
             </div>
           </div>
 
+          <!-- Mobile Drive Control Layout -->
+          <div class="setting-row">
+            <div class="setting-label-row">
+              <span class="setting-title">MOBILE DRIVE LAYOUT</span>
+              <span id="txt-mob-mode-val" class="setting-current-val">D-PAD (WASD)</span>
+            </div>
+            <p class="setting-desc">Switch mobile hull driving scheme while aiming the 360&deg; turret independently.</p>
+            <div class="opt-btn-group">
+              <button class="opt-btn active" id="btn-mob-mode-dpad" onclick="window.setMobileDriveMode('dpad')">D-PAD (WASD)</button>
+              <button class="opt-btn" id="btn-mob-mode-buttons" onclick="window.setMobileDriveMode('buttons')">L / R + PEDALS</button>
+              <button class="opt-btn" id="btn-mob-mode-stick" onclick="window.setMobileDriveMode('stick')">PRO JOYSTICK</button>
+            </div>
+          </div>
+
           <!-- Display Mode -->
           <div class="setting-row">
             <div class="setting-label-row">
@@ -2365,678 +1384,17 @@
         <!-- Modal Footer -->
         <div style="margin-top: 24px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #272935; padding-top: 16px;">
           <span style="font-size: 11px; color: #686a77; font-weight: 700;">SETTINGS SAVED AUTOMATICALLY</span>
-          <button class="btn-home-play" style="padding: 10px 24px; font-size: 16px; width: auto;" onclick="window.closeMenuModal('modal-options')">
+          <button class="btn-modal-close-cta" onclick="window.closeMenuModal('modal-options')">
             <span>CLOSE</span>
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Sector Intel / Map Modal -->
-    <div id="modal-map" class="menu-modal-overlay">
-      <div class="menu-modal">
-        <div class="menu-modal-header">
-          <h2 class="menu-modal-title">SECTOR ALPHA &middot; TACTICAL MAP INTEL</h2>
-          <button class="menu-modal-close" onclick="window.closeMenuModal('modal-map')">&times;</button>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 14px; font-size: 13px; line-height: 1.6; color: #cbd5e0;">
-          <p>
-            <strong style="color: #00ffaa;">OPERATIONAL THEATER:</strong> Sector Alpha is a vast 4 square kilometer open-world combat testing ground featuring diverse topography, elevated bridges, asphalt roads, and industrial infrastructure.
-          </p>
-          <div style="background: rgba(0,0,0,0.3); border-left: 3px solid #00d4ff; padding: 12px 16px; border-radius: 4px;">
-            <div style="font-weight: 800; color: #00d4ff; margin-bottom: 4px;">KEY TOPOGRAPHICAL FEATURES:</div>
-            <ul style="margin: 0; padding-left: 20px;">
-              <li><strong>Asphalt Highway Network:</strong> High-speed roadways connecting industrial hubs with concrete safety barriers and curbs.</li>
-              <li><strong>Off-Road Plains &amp; Embankments:</strong> Variable grassy terrain testing track suspension and hill-climbing torque.</li>
-              <li><strong>Industrial Compound:</strong> Shelters, storage bins, conduits, and heavy steel drainage pipes.</li>
-              <li><strong>Tactical Obstacles:</strong> Abandoned dump trucks, wooden pallets/logs, fire hydrants, and highway fences.</li>
-            </ul>
-          </div>
-          <p>
-            <strong style="color: #ffaa00;">MISSION OBJECTIVE:</strong> Free-roam testing. Explore terrain, test vehicle maneuverability, practice high-velocity cannon ballistics, and engage autonomous combat targets across the sector.
-          </p>
-        </div>
-      </div>
-    </div>
-
-
-    <script>
-      // =========================================================
-      // CLEAN SEPARATION: LOADER -> HOME SCREEN -> 3D GAMEPLAY
-      // =========================================================
-      window.isGameMenuOpen = true;
-      document.body.classList.add('in-menu-mode');
-
-      // Comprehensive Settings State Store
-      const SETTINGS_STORAGE_KEY = 'world_war_tanks_settings_v2';
-      const defaultSettings = {
-        preset: 'med',
-        renderScale: 1.0,
-        shadowQuality: 'off',
-        bloomStrength: 0.0,
-        chromaticAberration: 0.0,
-        anisotropy: 4,
-        showFps: true,
-        mouseSens: 1.0,
-        invertY: false,
-        audioMuted: false,
-        masterVolume: 100,
-        v60fps: 'v3.2'
-      };
-
-      let currentSettings = { ...defaultSettings };
-      try {
-        const saved = localStorage.getItem(SETTINGS_STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (!parsed || !parsed.v60fps || parsed.bloomStrength > 0.05 || parsed.preset === 'ultra') {
-            // Auto-upgrade legacy sessions to 100% smooth locked 60 FPS HD profile
-            currentSettings = { ...defaultSettings, v60fps: 'v3.2' };
-            localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(currentSettings));
-          } else {
-            currentSettings = { ...defaultSettings, ...parsed };
-          }
-        }
-      } catch(e) {}
-
-      window._gameSettings = currentSettings;
-      window.gameMouseSensMultiplier = currentSettings.mouseSens;
-      window.gameInvertY = currentSettings.invertY;
-
-      function saveSettings() {
-        try {
-          localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(currentSettings));
-        } catch(e) {}
-      }
-
-      function dismissLoaderAndShowMenu() {
-        if (window._hasDismissedLoader) return;
-        window._hasDismissedLoader = true;
-        const intro = document.getElementById('startup-intro');
-        if (intro && !intro.classList.contains('loading-dismissed')) {
-          intro.classList.add('loading-dismissed');
-          setTimeout(() => {
-            intro.style.display = 'none';
-          }, 450);
-        }
-        if (!window._hasStartedGame) {
-          window.openGameMenu();
-        }
-      }
-
-      // PROPER ROBUST ENGINE LIFECYCLE COORDINATOR
-      function isEngineFullyReady() {
-        const app = window._app;
-        if (!app) return false;
-        if (app.startup && !app.startup.isReady) return false;
-        if (!app.world || !app.world.robot || !app.world.camera) return false;
-        const info = app.renderer ? app.renderer.info : null;
-        if (!info || info.render.calls === 0) return false;
-        return true;
-      }
-
-      function onEngineReady() {
-        if (window._hasEngineInitialized) return;
-        window._hasEngineInitialized = true;
-        clearInterval(_loaderCheckInterval);
-
-        // Ensure WebGL Canvas is 100% visible
-        const canvas = document.querySelector('#webgl');
-        if (canvas) {
-          canvas.style.opacity = '1';
-          canvas.style.visibility = 'visible';
-        }
-
-        // Apply balanced 60 FPS graphics settings
-        window.applyAllSettings();
-
-        // Ensure intro auto-shooting is neutralized immediately
-        if (window._app && window._app.intro) {
-          try {
-            window._app.intro.stopIntroShooting?.();
-            if (window._app.intro.introShootTimer) {
-              window._app.intro.introShootTimer.kill?.();
-              window._app.intro.introShootTimer = null;
-            }
-            window._app.intro.state = 'done';
-          } catch(e) {}
-        }
-        if (window._app && window._app.controller) {
-          window._app.controller.inputEnabled = true;
-        }
-
-        // Smoothly dismiss loader and open home deck
-        dismissLoaderAndShowMenu();
-      }
-
-      let _loaderCheckInterval = setInterval(function() {
-        if (isEngineFullyReady()) {
-          onEngineReady();
-        }
-      }, 60);
-
-      // Safe timeout (10 seconds) ensuring engine has plenty of time for shaders
-      setTimeout(function() {
-        if (!window._hasEngineInitialized && window._app && window._app.world) {
-          onEngineReady();
-        }
-      }, 10000);
-
-      // GAME PAUSE & RESUME MECHANISM
-      window.startGameFromMenu = function() {
-        if (!isEngineFullyReady()) {
-          const playTxt = document.querySelector('#btn-deck-play-txt');
-          if (playTxt) playTxt.textContent = 'INITIALIZING BATTLEFIELD...';
-          const waitTimer = setInterval(() => {
-            if (isEngineFullyReady()) {
-              clearInterval(waitTimer);
-              window.startGameFromMenu();
-            }
-          }, 80);
-          return;
-        }
-
-        window.isGameMenuOpen = false;
-        window._hasStartedGame = true;
-        const playBtnTxt = document.querySelector('#btn-deck-play-txt');
-        if (playBtnTxt) playBtnTxt.textContent = 'DEPLOY TO BATTLE';
-        const deckStatus = document.getElementById('deck-simulation-status');
-        if (deckStatus) {
-          deckStatus.textContent = 'SIMULATION ONLINE';
-          deckStatus.style.color = '#00ffaa';
-        }
-        document.body.classList.remove('in-menu-mode');
-        
-        const menuEl = document.getElementById('game-home-screen');
-        if (menuEl) menuEl.classList.add('menu-hidden');
-
-        // Close any active modal overlays
-        document.querySelectorAll('.menu-modal-overlay.active').forEach(m => m.classList.remove('active'));
-
-        const btnReturn = document.getElementById('btn-return-menu');
-        if (btnReturn) btnReturn.style.display = 'flex';
-
-        // Play authentic CTA sound if available
-        try {
-          const audio = new Audio('/assets/audio/ui/cta-button-click.mp3');
-          audio.volume = 0.5;
-          audio.play().catch(() => {});
-        } catch(e) {}
-
-        // STOP ANY INTRO AUTOPILOT / SHOOTING
-        if (window._app && window._app.intro) {
-          try {
-            window._app.intro.stopIntroShooting?.();
-            if (window._app.intro.introShootTimer) {
-              window._app.intro.introShootTimer.kill?.();
-              window._app.intro.introShootTimer = null;
-            }
-            window._app.intro.state = 'done';
-          } catch(e) {}
-        }
-
-        // PERMANENTLY ENABLE TANK CONTROLS (WASD, MOUSE, TURRET)
-        if (window._app) {
-          if (window._app.controller) window._app.controller.inputEnabled = true;
-          if (window._app.world && window._app.world.controller) window._app.world.controller.inputEnabled = true;
-        }
-
-        // UNPAUSE 3D SIMULATION & RESTORE AUDIO
-        if (window._app) {
-          if (window._app.time && typeof window._app.time.setTimeScale === 'function') {
-            window._app.time.setTimeScale(1);
-          }
-          if (window._app.world) {
-            if (window._app.world.time && typeof window._app.world.time.setTimeScale === 'function') {
-              window._app.world.time.setTimeScale(1);
-            }
-            if (window._app.world.physicsWorld) {
-              window._app.world.physicsWorld.enabled = true;
-              if (window._app.world.physicsWorld.robotRigidBody) {
-                window._app.world.physicsWorld.robotRigidBody.wakeUp();
-              }
-            }
-            if (window._app.world.audio && window._app.world.audio.masterGain) {
-              const vol = currentSettings.audioMuted ? 0 : (currentSettings.masterVolume / 100);
-              try {
-                window._app.world.audio.masterGain.gain.setValueAtTime(vol, 0);
-              } catch(e) {}
-            }
-          }
-        }
-
-        // Position camera behind tank in combat view
-        const cam = window._app && window._app.world ? window._app.world.camera : null;
-        if (cam) {
-          cam._targetOrbitPitch = 0.16;
-          cam._targetOrbitDistance = 7.0;
-        }
-        const canvas = document.querySelector('#webgl');
-        if (canvas && !document.pointerLockElement) {
-          try { canvas.requestPointerLock(); } catch(e) {}
-        }
-      };
-
-      window.openGameMenu = function() {
-        window.isGameMenuOpen = true;
-        document.body.classList.add('in-menu-mode');
-
-        // Unlock pointer so custom tactical cursor is freed
-        try {
-          if (document.exitPointerLock) document.exitPointerLock();
-        } catch(e) {}
-
-        // PAUSE 3D SIMULATION & MUFFLE ENGINE AUDIO
-        if (window._app) {
-          if (window._app.time && typeof window._app.time.setTimeScale === 'function') {
-            window._app.time.setTimeScale(0);
-          }
-          if (window._app.world) {
-            if (window._app.world.time && typeof window._app.world.time.setTimeScale === 'function') {
-              window._app.world.time.setTimeScale(0);
-            }
-            if (window._app.world.physicsWorld) {
-              window._app.world.physicsWorld.enabled = false;
-            }
-            if (window._app.world.audio && window._app.world.audio.masterGain) {
-              try {
-                window._app.world.audio.masterGain.gain.setValueAtTime(0.05, 0);
-              } catch(e) {}
-            }
-          }
-        }
-
-        const menuEl = document.getElementById('game-home-screen');
-        if (menuEl) menuEl.classList.remove('menu-hidden');
-
-        const playBtnTxt = document.querySelector('#btn-deck-play-txt');
-        if (playBtnTxt) playBtnTxt.textContent = 'RESUME BATTLE';
-        const deckStatus = document.getElementById('deck-simulation-status');
-        if (deckStatus) {
-          deckStatus.textContent = 'SIMULATION PAUSED';
-          deckStatus.style.color = '#ffcc00';
-        }
-
-        const btnReturn = document.getElementById('btn-return-menu');
-        if (btnReturn) btnReturn.style.display = 'none';
-      };
-
-      // Modal management
-      window.openMenuModal = function(modalId) {
-        if (modalId === 'modal-controls') {
-          modalId = 'modal-options';
-          window.switchSettingsTab('tab-controls');
-        } else if (modalId === 'modal-options') {
-          window.switchSettingsTab('tab-graphics');
-        }
-        const modal = document.getElementById(modalId);
-        if (modal) modal.classList.add('active');
-      };
-
-      window.closeMenuModal = function(modalId) {
-        const modal = document.getElementById(modalId);
-        if (modal) modal.classList.remove('active');
-      };
-
-      document.querySelectorAll('.menu-modal-overlay').forEach(overlay => {
-        overlay.addEventListener('click', function(e) {
-          if (e.target === this) this.classList.remove('active');
-        });
-      });
-
-      // Settings Tab Switcher
-      window.switchSettingsTab = function(tabId) {
-        document.querySelectorAll('.settings-tab-btn').forEach(btn => btn.classList.remove('active'));
-        document.querySelectorAll('.settings-tab-pane').forEach(pane => pane.classList.remove('active'));
-
-        const targetPane = document.getElementById(tabId);
-        if (targetPane) targetPane.classList.add('active');
-
-        const btnId = tabId.replace('tab-', 'tabbtn-');
-        const targetBtn = document.getElementById(btnId);
-        if (targetBtn) targetBtn.classList.add('active');
-      };
-
-      // ESC key toggles menu / modals
-      window.addEventListener('keydown', function(e) {
-        if (e.code === 'Escape') {
-          const openModal = document.querySelector('.menu-modal-overlay.active');
-          if (openModal) {
-            openModal.classList.remove('active');
-            return;
-          }
-          if (window.isGameMenuOpen) {
-            window.startGameFromMenu();
-          } else {
-            window.openGameMenu();
-          }
-        }
-        if (window.isGameMenuOpen && (e.code === 'Enter' || e.code === 'Space')) {
-          const openModal = document.querySelector('.menu-modal-overlay.active');
-          if (!openModal) {
-            window.startGameFromMenu();
-          }
-        }
-      });
-
-      // Settings Controllers
-      window.applyPreset = function(preset) {
-        currentSettings.preset = preset;
-        if (preset === 'low') {
-          currentSettings.renderScale = 0.85;
-          currentSettings.shadowQuality = 'low';
-          currentSettings.bloomStrength = 0.0;
-          currentSettings.chromaticAberration = 0.0;
-          currentSettings.anisotropy = 2;
-        } else if (preset === 'med') {
-          currentSettings.renderScale = 1.0;
-          currentSettings.shadowQuality = 'med';
-          currentSettings.bloomStrength = 0.3;
-          currentSettings.chromaticAberration = 0.0;
-          currentSettings.anisotropy = 4;
-        } else if (preset === 'high') {
-          currentSettings.renderScale = 1.25;
-          currentSettings.shadowQuality = 'ultra';
-          currentSettings.bloomStrength = 0.6;
-          currentSettings.chromaticAberration = 0.0015;
-          currentSettings.anisotropy = 8;
-        } else if (preset === 'ultra') {
-          currentSettings.renderScale = 1.5;
-          currentSettings.shadowQuality = 'ultra';
-          currentSettings.bloomStrength = 0.8;
-          currentSettings.chromaticAberration = 0.0028;
-          currentSettings.anisotropy = 16;
-        }
-        saveSettings();
-        window.applyAllSettings();
-        updateSettingsUI();
-      };
-
-      window.setResolutionScale = function(scale, label) {
-        currentSettings.renderScale = scale;
-        currentSettings.preset = 'custom';
-        saveSettings();
-        window.applyAllSettings();
-        updateSettingsUI();
-      };
-
-      window.setShadowQuality = function(quality) {
-        currentSettings.shadowQuality = quality;
-        currentSettings.preset = 'custom';
-        saveSettings();
-        window.applyAllSettings();
-        updateSettingsUI();
-      };
-
-      window.setBloom = function(strength, label) {
-        currentSettings.bloomStrength = strength;
-        currentSettings.preset = 'custom';
-        saveSettings();
-        window.applyAllSettings();
-        updateSettingsUI();
-      };
-
-      window.setChromaticAberration = function(val, label) {
-        currentSettings.chromaticAberration = val;
-        currentSettings.preset = 'custom';
-        saveSettings();
-        window.applyAllSettings();
-        updateSettingsUI();
-      };
-
-      window.setAnisotropy = function(val) {
-        currentSettings.anisotropy = val;
-        currentSettings.preset = 'custom';
-        saveSettings();
-        window.applyAllSettings();
-        updateSettingsUI();
-      };
-
-      window.toggleFpsCounter = function(enable) {
-        currentSettings.showFps = enable;
-        saveSettings();
-        updateSettingsUI();
-      };
-
-      window.setMouseSensitivity = function(multiplier, label) {
-        currentSettings.mouseSens = multiplier;
-        window.gameMouseSensMultiplier = multiplier;
-        saveSettings();
-        updateSettingsUI();
-      };
-
-      window.setInvertPitch = function(invert) {
-        currentSettings.invertY = invert;
-        window.gameInvertY = invert;
-        saveSettings();
-        updateSettingsUI();
-      };
-
-      window.setAudioMuted = function(isMuted) {
-        currentSettings.audioMuted = isMuted;
-        saveSettings();
-        window.applyAllSettings();
-        updateSettingsUI();
-      };
-
-      window.setMasterVolume = function(val) {
-        currentSettings.masterVolume = parseInt(val, 10);
-        saveSettings();
-        window.applyAllSettings();
-        updateSettingsUI();
-      };
-
-      window.toggleFullscreen = function() {
-        if (!document.fullscreenElement) {
-          document.documentElement.requestFullscreen().catch(() => {});
-        } else {
-          document.exitFullscreen().catch(() => {});
-        }
-      };
-
-      // APPLY SETTINGS TO THREE.JS ENGINE
-      window.applyAllSettings = function() {
-        const app = window._app;
-        if (!app) return;
-
-        // 1. Resolution / Pixel Ratio
-        if (app.renderer) {
-          try {
-            const safeRatio = Math.min(window.devicePixelRatio || 1, Math.min(1.0, currentSettings.renderScale || 1.0));
-            app.maxRenderPixelRatio = safeRatio;
-            app.renderer.setPixelRatio(safeRatio);
-            app.renderer.setSize(window.innerWidth, window.innerHeight);
-          } catch(e) {}
-        }
-
-        // 2. Shadows
-        if (app.renderer && app.renderer.shadowMap) {
-          try {
-            if (currentSettings.shadowQuality === 'off') {
-              app.renderer.shadowMap.enabled = false;
-            } else {
-              app.renderer.shadowMap.enabled = true;
-              const size = currentSettings.shadowQuality === 'low' ? 512 : (currentSettings.shadowQuality === 'med' ? 1024 : 2048);
-              if (app.world && app.world.scene) {
-                app.world.scene.traverse(node => {
-                  if (node.isDirectionalLight && node.shadow) {
-                    node.shadow.mapSize.set(size, size);
-                    if (node.shadow.map) {
-                      node.shadow.map.dispose();
-                      node.shadow.map = null;
-                    }
-                  }
-                });
-              }
-            }
-            app.renderer.shadowMap.needsUpdate = true;
-          } catch(e) {}
-        }
-
-        // 3. Bloom
-        if (app.bloomPass) {
-          try {
-            app.bloomPass.strength = currentSettings.bloomStrength;
-          } catch(e) {}
-        }
-
-        // 4. Chromatic Aberration
-        if (app.chromaticAberrationIntensity) {
-          try {
-            app.chromaticAberrationIntensity.value = currentSettings.chromaticAberration;
-          } catch(e) {}
-        }
-
-        // 5. Anisotropic Filtering
-        if (app.world && app.world.scene) {
-          try {
-            app.world.scene.traverse(node => {
-              if (node.material) {
-                const mats = Array.isArray(node.material) ? node.material : [node.material];
-                mats.forEach(m => {
-                  ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap'].forEach(k => {
-                    if (m[k] && m[k].anisotropy !== undefined) {
-                      m[k].anisotropy = currentSettings.anisotropy;
-                      m[k].needsUpdate = true;
-                    }
-                  });
-                });
-              }
-            });
-          } catch(e) {}
-        }
-
-        // 6. Audio
-        if (app.world && app.world.audio && app.world.audio.masterGain) {
-          try {
-            if (window.isGameMenuOpen) {
-              app.world.audio.masterGain.gain.setValueAtTime(0.05, 0);
-            } else {
-              const vol = currentSettings.audioMuted ? 0 : (currentSettings.masterVolume / 100);
-              app.world.audio.masterGain.gain.setValueAtTime(vol, 0);
-            }
-          } catch(e) {}
-        }
-
-        // 7. Controls
-        window.gameMouseSensMultiplier = currentSettings.mouseSens;
-        window.gameInvertY = currentSettings.invertY;
-      };
-
-      function updateSettingsUI() {
-        // Preset cards
-        ['low', 'med', 'high', 'ultra'].forEach(p => {
-          const el = document.getElementById('preset-' + p);
-          if (el) el.classList.toggle('active', currentSettings.preset === p);
-        });
-        const txtPreset = document.getElementById('txt-preset-val');
-        if (txtPreset) txtPreset.textContent = currentSettings.preset.toUpperCase();
-
-        // Scale
-        const scaleMap = { 0.75: 'btn-scale-75', 1.0: 'btn-scale-100', 1.25: 'btn-scale-125', 1.5: 'btn-scale-150' };
-        Object.entries(scaleMap).forEach(([k, id]) => {
-          const btn = document.getElementById(id);
-          if (btn) btn.classList.toggle('active', Math.abs(currentSettings.renderScale - parseFloat(k)) < 0.05);
-        });
-        const txtScale = document.getElementById('txt-scale-val');
-        if (txtScale) txtScale.textContent = currentSettings.renderScale + 'x';
-
-        // Shadows
-        ['off', 'low', 'med', 'ultra'].forEach(q => {
-          const btn = document.getElementById('btn-shadow-' + q);
-          if (btn) btn.classList.toggle('active', currentSettings.shadowQuality === q);
-        });
-        const txtShadow = document.getElementById('txt-shadow-val');
-        if (txtShadow) txtShadow.textContent = currentSettings.shadowQuality.toUpperCase();
-
-        // Bloom
-        const bloomMap = { 0.0: 'btn-bloom-off', 0.3: 'btn-bloom-subtle', 0.6: 'btn-bloom-vibrant', 0.9: 'btn-bloom-cinematic' };
-        Object.entries(bloomMap).forEach(([k, id]) => {
-          const btn = document.getElementById(id);
-          if (btn) btn.classList.toggle('active', Math.abs(currentSettings.bloomStrength - parseFloat(k)) < 0.1);
-        });
-        const txtBloom = document.getElementById('txt-bloom-val');
-        if (txtBloom) txtBloom.textContent = currentSettings.bloomStrength > 0 ? (currentSettings.bloomStrength + '') : 'OFF';
-
-        // Chroma
-        const chromaMap = { 0.0: 'btn-chroma-off', 0.0015: 'btn-chroma-mild', 0.0028: 'btn-chroma-intense' };
-        Object.entries(chromaMap).forEach(([k, id]) => {
-          const btn = document.getElementById(id);
-          if (btn) btn.classList.toggle('active', Math.abs(currentSettings.chromaticAberration - parseFloat(k)) < 0.0005);
-        });
-        const txtChroma = document.getElementById('txt-chroma-val');
-        if (txtChroma) txtChroma.textContent = currentSettings.chromaticAberration > 0 ? 'MILD' : 'DISABLED';
-
-        // Anisotropy
-        [2, 4, 8, 16].forEach(a => {
-          const btn = document.getElementById('btn-aniso-' + a);
-          if (btn) btn.classList.toggle('active', currentSettings.anisotropy === a);
-        });
-        const txtAniso = document.getElementById('txt-aniso-val');
-        if (txtAniso) txtAniso.textContent = currentSettings.anisotropy + 'x';
-
-        // FPS Badge
-        const fpsBadge = document.getElementById('live-fps-badge');
-        if (fpsBadge) fpsBadge.style.display = currentSettings.showFps ? 'inline-flex' : 'none';
-        const btnFpsOn = document.getElementById('btn-fps-on');
-        const btnFpsOff = document.getElementById('btn-fps-off');
-        if (btnFpsOn) btnFpsOn.classList.toggle('active', currentSettings.showFps);
-        if (btnFpsOff) btnFpsOff.classList.toggle('active', !currentSettings.showFps);
-        const txtFps = document.getElementById('txt-fps-val');
-        if (txtFps) txtFps.textContent = currentSettings.showFps ? 'ENABLED' : 'HIDDEN';
-
-        // Sensitivity
-        const sensMap = { 0.5: 'btn-sens-50', 1.0: 'btn-sens-100', 1.5: 'btn-sens-150', 2.0: 'btn-sens-200' };
-        Object.entries(sensMap).forEach(([k, id]) => {
-          const btn = document.getElementById(id);
-          if (btn) btn.classList.toggle('active', Math.abs(currentSettings.mouseSens - parseFloat(k)) < 0.1);
-        });
-        const txtSens = document.getElementById('txt-sens-val');
-        if (txtSens) txtSens.textContent = currentSettings.mouseSens + 'x';
-
-        // Invert Y
-        const btnInvOff = document.getElementById('btn-invert-off');
-        const btnInvOn = document.getElementById('btn-invert-on');
-        if (btnInvOff) btnInvOff.classList.toggle('active', !currentSettings.invertY);
-        if (btnInvOn) btnInvOn.classList.toggle('active', currentSettings.invertY);
-        const txtInv = document.getElementById('txt-invert-val');
-        if (txtInv) txtInv.textContent = currentSettings.invertY ? 'INVERTED (ON)' : 'NORMAL (OFF)';
-
-        // Audio
-        const btnAudOn = document.getElementById('btn-audio-on');
-        const btnAudOff = document.getElementById('btn-audio-off');
-        if (btnAudOn) btnAudOn.classList.toggle('active', !currentSettings.audioMuted);
-        if (btnAudOff) btnAudOff.classList.toggle('active', currentSettings.audioMuted);
-        const optTxtAud = document.getElementById('opt-txt-audio');
-        if (optTxtAud) optTxtAud.textContent = currentSettings.audioMuted ? 'MUTED' : 'ENABLED';
-        const sliderVol = document.getElementById('slider-volume');
-        if (sliderVol) sliderVol.value = currentSettings.masterVolume;
-        const txtVol = document.getElementById('txt-vol-val');
-        if (txtVol) txtVol.textContent = currentSettings.masterVolume + '%';
-      }
-
-      // Live FPS Counter Loop
-      let _fpsFrameCount = 0, _fpsLastTime = performance.now();
-      function runFpsMonitorLoop() {
-        requestAnimationFrame(runFpsMonitorLoop);
-        _fpsFrameCount++;
-        const now = performance.now();
-        if (now - _fpsLastTime >= 400) {
-          const fps = Math.round((_fpsFrameCount * 1000) / (now - _fpsLastTime));
-          const el = document.getElementById('live-fps-val');
-          if (el) el.textContent = fps;
-          _fpsFrameCount = 0;
-          _fpsLastTime = now;
-        }
-      }
-      requestAnimationFrame(runFpsMonitorLoop);
-
-      // Initialize UI state
-      setTimeout(updateSettingsUI, 50);
-
     
-    </script>
 
+  <script src="/src/ui/mobile-controls.js?v=5.0.0"></script>
+  <script src="/src/ui/game-ui.js?v=5.0.0"></script>
 </body>
 
 </html>
