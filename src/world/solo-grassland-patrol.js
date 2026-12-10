@@ -301,7 +301,7 @@ export class SoloGrasslandPatrol {
           obj.castShadow = shadowsEnabled;
           obj.receiveShadow = shadowsEnabled;
           if (world.robot?.initWorldModelMaterial) {
-            obj.material = world.robot.initWorldModelMaterial(obj.material, obj, { clone: true });
+            obj.material = world.robot.initWorldModelMaterial(obj.material, obj);
           }
         }
       });
@@ -682,8 +682,10 @@ export class SoloGrasslandPatrol {
         const th = world.terrain?.getHeightAt?.(clampedX, clampedZ);
         const rawNextY = th && Number.isFinite(th.y) ? th.y : en.root.position.y;
         const allowCompound = this.modeId === 'solo_blitz';
-        if (allowCompound || rawNextY < 1.8) {
-          const useY = allowCompound ? this._sampleArenaGroundY(world, clampedX, clampedZ) : rawNextY;
+        const curInCompound = Math.hypot(en.root.position.x, en.root.position.z) < 26.0;
+        const nextInCompound = Math.hypot(clampedX, clampedZ) < 26.0;
+        if (allowCompound || curInCompound || (!nextInCompound && rawNextY < 1.8)) {
+          const useY = (allowCompound || nextInCompound) ? this._sampleArenaGroundY(world, clampedX, clampedZ) : rawNextY;
           en.root.position.set(clampedX, useY + 0.02, clampedZ);
         }
       }

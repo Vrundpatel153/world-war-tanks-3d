@@ -204,21 +204,36 @@ export class EngineBridge {
       if (this.app?.world?.robot) {
         window.__wwtSurfaceSolver?.ensureAreaIndex?.(this.app.world.robot);
       }
-      // Pre-warm BoostEngineFlameGroup TSL shader once at startup so first Shift Boost has zero stall
+      // Pre-warm Boost flame + Bullet pools + VFX pools once at startup so first Shoot/Boost has zero GPU stall
       const boostMesh = this.app?.world?.boostEngine?.mesh;
+      const bm = this.app?.world?.bulletSystem;
+      const vfx = window.__wwt?.vfxPool;
       const rdr = this.app?.renderer;
       const cam = this.app?.camera?.instance;
-      if (boostMesh && rdr && sc && cam && !this._boostWarmed) {
+      if (rdr && sc && cam && !this._boostWarmed) {
         this._boostWarmed = true;
-        const prevVis = boostMesh.visible;
-        const prevPos = boostMesh.position.clone();
-        boostMesh.position.set(0, -500, 0);
-        boostMesh.visible = true;
+        const restoreVis = [];
+        const tempShow = obj => {
+          if (!obj) return;
+          restoreVis.push({ obj, vis: obj.visible, pos: obj.position ? obj.position.clone() : null });
+          if (obj.position) obj.position.set(0, -500, 0);
+          obj.visible = true;
+        };
+        tempShow(boostMesh);
+        tempShow(bm?.pools?.DEFAULT?.[0]?.mesh);
+        tempShow(bm?.pools?.FODDER?.[0]?.mesh);
+        tempShow(bm?.pools?.BOSS?.[0]?.mesh);
+        tempShow(bm?.muzzleFlash?.mesh);
+        tempShow(vfx?._tracerPool?.[0]?.mesh);
+        tempShow(vfx?._explosionPool?.[0]?.mesh);
+        tempShow(vfx?._dustPool?.[0]?.mesh);
         if (typeof rdr.compile === 'function') {
           rdr.compile(sc, cam);
         }
-        boostMesh.visible = prevVis;
-        boostMesh.position.copy(prevPos);
+        for (const it of restoreVis) {
+          it.obj.visible = it.vis;
+          if (it.pos && it.obj.position) it.obj.position.copy(it.pos);
+        }
       }
     } catch {}
 

@@ -546,7 +546,7 @@ export class MultiplayerArena {
         obj.castShadow = shadowsEnabled;
         obj.receiveShadow = shadowsEnabled;
         if (world.robot?.initWorldModelMaterial) {
-          obj.material = world.robot.initWorldModelMaterial(obj.material, obj, { clone: true });
+          obj.material = world.robot.initWorldModelMaterial(obj.material, obj);
         }
       }
     });
@@ -572,14 +572,14 @@ export class MultiplayerArena {
     applyLiveryToTankRoot(world, modelClone, visColor);
 
     this._sharedFlameGeom ||= new PlaneGeometry(0.9, 1.8);
-    const flameMat = new MeshBasicMaterial({
+    this._sharedFlameMat ||= new MeshBasicMaterial({
       color: 0xff9e2c,
       transparent: true,
       opacity: 0.9,
       depthWrite: false,
       side: 2
     });
-    const flameMesh = new Mesh(this._sharedFlameGeom, flameMat);
+    const flameMesh = new Mesh(this._sharedFlameGeom, this._sharedFlameMat);
     flameMesh.name = 'RemoteBoostFlame';
     flameMesh.position.set(-1.15, 0.45, 0);
     flameMesh.rotation.z = Math.PI * 0.5;
@@ -668,7 +668,6 @@ export class MultiplayerArena {
     const rt = this.remoteTanks.get(peerId);
     if (!rt) return;
     rt.root?.parent?.remove(rt.root);
-    rt.flameMesh?.material?.dispose?.();
     rt.npWrap?.remove();
     this.remoteTanks.delete(peerId);
   }

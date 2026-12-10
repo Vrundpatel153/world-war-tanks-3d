@@ -264,15 +264,11 @@ export class CrazeFeaturesController {
   _clearWorldProps() {
     for (const pk of this._pickups) {
       pk.mesh?.parent?.remove(pk.mesh);
-      pk.mat?.dispose();
-      pk.extraMat?.dispose?.();
     }
     this._pickups = [];
 
     for (const br of this._barrels) {
       br.mesh?.parent?.remove(br.mesh);
-      br.mat?.dispose();
-      br.extraMats?.forEach(m => m?.dispose?.());
     }
     this._barrels = [];
   }
@@ -288,6 +284,9 @@ export class CrazeFeaturesController {
     this._sharedBarrelGeom ||= new CylinderGeometry(0.38, 0.40, 1.08, 12);
     this._sharedBarrelBandGeom ||= new CylinderGeometry(0.41, 0.41, 0.24, 12);
     this._sharedBarrelRimGeom ||= new CylinderGeometry(0.42, 0.42, 0.08, 12);
+    this._sharedPickupMats ||= new Map();
+    this._sharedRingMats ||= new Map();
+    this._sharedBarrelMats ||= null;
 
     for (const slot of POWERUP_SLOTS) {
       const y = this._sampleGroundY(world, slot.x, slot.z) + 0.72;
@@ -295,20 +294,28 @@ export class CrazeFeaturesController {
       g.position.set(slot.x, y, slot.z);
       g.name = `CrazePickup_${slot.id}_${slot.kind}`;
 
-      const mat = new MeshLambertMaterial({
-        color: new Color(slot.color),
-        emissive: new Color(slot.color),
-        emissiveIntensity: 0.45
-      });
+      let mat = this._sharedPickupMats.get(slot.color);
+      if (!mat) {
+        mat = new MeshLambertMaterial({
+          color: new Color(slot.color),
+          emissive: new Color(slot.color),
+          emissiveIntensity: 0.45
+        });
+        this._sharedPickupMats.set(slot.color, mat);
+      }
       const crystal = new Mesh(this._sharedPickupGeom, mat);
       crystal.rotation.set(Math.PI * 0.25, Math.PI * 0.25, 0);
       g.add(crystal);
 
-      const baseRingMat = new MeshBasicMaterial({
-        color: new Color(slot.color),
-        transparent: true,
-        opacity: 0.38
-      });
+      let baseRingMat = this._sharedRingMats.get(slot.color);
+      if (!baseRingMat) {
+        baseRingMat = new MeshBasicMaterial({
+          color: new Color(slot.color),
+          transparent: true,
+          opacity: 0.38
+        });
+        this._sharedRingMats.set(slot.color, baseRingMat);
+      }
       const baseRing = new Mesh(this._sharedPickupRingGeom, baseRingMat);
       baseRing.position.y = -0.62;
       g.add(baseRing);
@@ -325,15 +332,20 @@ export class CrazeFeaturesController {
       });
     }
 
+    if (!this._sharedBarrelMats) {
+      this._sharedBarrelMats = {
+        bodyMat: new MeshLambertMaterial({ color: new Color('#b91c1c') }),
+        bandMat: new MeshLambertMaterial({ color: new Color('#fbbf24') }),
+        rimMat: new MeshLambertMaterial({ color: new Color('#1f2937') })
+      };
+    }
+    const { bodyMat, bandMat, rimMat } = this._sharedBarrelMats;
+
     for (const bSlot of BARREL_SLOTS) {
       const y = this._sampleGroundY(world, bSlot.x, bSlot.z) + 0.54;
       const g = new Group();
       g.position.set(bSlot.x, y, bSlot.z);
       g.name = `CrazeExplosiveBarrel_${bSlot.id}`;
-
-      const bodyMat = new MeshLambertMaterial({ color: new Color('#b91c1c') });
-      const bandMat = new MeshLambertMaterial({ color: new Color('#fbbf24') });
-      const rimMat = new MeshLambertMaterial({ color: new Color('#1f2937') });
 
       const drum = new Mesh(this._sharedBarrelGeom, bodyMat);
       const band = new Mesh(this._sharedBarrelBandGeom, bandMat);
