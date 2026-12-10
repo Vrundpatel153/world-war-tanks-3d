@@ -14,3 +14,6 @@ __pycache__/
 *user_circle*.png
 *debug*.png
 *step*.png
+
+.vercel
+.env*
