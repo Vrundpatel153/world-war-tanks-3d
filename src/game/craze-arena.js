@@ -833,7 +833,7 @@ export class CrazeFeaturesController {
     ctx.save();
     ctx.translate(half, half);
     ctx.rotate(-(playerYaw || 0) + Math.PI * 0.5);
-    ctx.fillStyle = 'rgba(52, 211, 153, 0.16)';
+    ctx.fillStyle = 'rgba(234, 179, 8, 0.16)';
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(-14, -34);
@@ -841,8 +841,8 @@ export class CrazeFeaturesController {
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = '#34d399';
-    ctx.strokeStyle = '#052e16';
+    ctx.fillStyle = '#bef264';
+    ctx.strokeStyle = '#141612';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(0, -7);

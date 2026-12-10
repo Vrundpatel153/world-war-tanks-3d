@@ -101,7 +101,7 @@ export class HudController {
       this._lastReloadReady = true;
       if (this._el.reload) {
         this._el.reload.textContent = '● LOADED & READY';
-        this._el.reload.style.color = '#34d399';
+        this._el.reload.style.color = '#a3e635';
       }
     }
 
@@ -134,13 +134,13 @@ export class HudController {
     }
 
     let gearText = '1ST';
-    let gearColor = '#34d399';
+    let gearColor = '#a3e635';
     if (phys && phys.gear) {
       gearText = phys.gear;
       if (gearText === 'BRK') gearColor = '#f87171';
       else if (gearText === 'REV') gearColor = '#fb923c';
       else if (gearText === 'BOOST') gearColor = '#fbbf24';
-      else gearColor = '#34d399';
+      else gearColor = '#a3e635';
     } else if (kmh < 2) {
       gearText = 'NEUT';
     } else if (this.bridge.isBoosting || window.__mobileDriveState?.boost || kmh > 36) {

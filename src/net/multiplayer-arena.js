@@ -1409,7 +1409,7 @@ export class MultiplayerArena {
       if (pct !== rt._lastPct && rt.hpFillEl) {
         rt._lastPct = pct;
         rt.hpFillEl.style.width = pct + '%';
-        rt.hpFillEl.style.background = pct > 55 ? '#34d399' : (pct > 25 ? '#fbbf24' : '#ef4444');
+        rt.hpFillEl.style.background = pct > 55 ? '#84cc16' : (pct > 25 ? '#fbbf24' : '#ef4444');
       }
       if (rt.colorId !== rt._lastColorId && rt.dotEl) {
         rt._lastColorId = rt.colorId;

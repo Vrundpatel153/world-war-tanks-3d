@@ -3,18 +3,20 @@
    ========================================================================== */
 
 :root {
-  --ww-bg-panel: rgba(16, 20, 26, 0.88);
-  --ww-bg-panel-solid: #12161d;
-  --ww-bg-card: rgba(22, 27, 35, 0.92);
-  --ww-border: rgba(255, 255, 255, 0.12);
-  --ww-border-strong: rgba(255, 255, 255, 0.22);
-  --ww-gold: #f59e0b;
+  --ww-bg-panel: rgba(20, 22, 18, 0.92);
+  --ww-bg-panel-solid: #141612;
+  --ww-bg-card: rgba(24, 27, 21, 0.95);
+  --ww-border: rgba(236, 234, 228, 0.14);
+  --ww-border-strong: rgba(234, 179, 8, 0.42);
+  --ww-gold: #eab308;
   --ww-gold-bright: #fbbf24;
-  --ww-gold-dark: #b45309;
-  --ww-ready: #34d399;
-  --ww-text: #f3f4f6;
-  --ww-text-muted: #9ca3af;
-  --ww-font: "Rajdhani", "Barlow Condensed", "Segoe UI", sans-serif;
+  --ww-gold-dark: #a16207;
+  --ww-ready: #a3e635;
+  --ww-text: #eceae4;
+  --ww-text-muted: #a8a29e;
+  --ww-font: "Chakra Petch", "Rajdhani", sans-serif;
+  --ww-display: "Teko", "Chakra Petch", sans-serif;
+  --ww-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 /* Clean hardware cursors (Zero SVG filter bottlenecks) */
@@ -208,13 +210,14 @@ body.in-menu-mode [role="button"],
 
 .lobby-title {
   margin: 0;
-  font-size: clamp(28px, 3.6vw, 46px);
-  font-weight: 900;
+  font-family: var(--ww-display);
+  font-size: clamp(34px, 4.4vw, 56px);
+  font-weight: 700;
   letter-spacing: 0.06em;
-  line-height: 0.95;
-  color: #ffffff;
+  line-height: 0.88;
+  color: #f5f5f4;
   text-transform: uppercase;
-  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.88);
 }
 
 .lobby-title span {
@@ -617,9 +620,12 @@ body.in-menu-mode [role="button"],
 
 .map-card {
   position: relative;
-  background: var(--ww-bg-card);
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.015) 0 2px, transparent 2px 8px),
+    var(--ww-bg-card);
   border: 1px solid var(--ww-border);
-  border-radius: 5px;
+  border-radius: 1px;
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1525,14 +1531,14 @@ body.mobile-controls-visible #btn-return-menu {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 9px;
-  background: rgba(15, 19, 25, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 3px;
+  padding: 2px 8px;
+  background: rgba(12, 14, 11, 0.9);
+  border: 1px solid rgba(234, 179, 8, 0.35);
+  border-radius: 1px;
   color: var(--ww-gold-bright);
-  font-family: monospace;
+  font-family: var(--ww-mono);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 #btn-return-menu {
@@ -1540,22 +1546,24 @@ body.mobile-controls-visible #btn-return-menu {
   top: 12px;
   left: 14px;
   z-index: 9999;
-  background: linear-gradient(135deg, rgba(16, 22, 30, 0.92) 0%, rgba(9, 13, 18, 0.88) 100%);
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 7px),
+    linear-gradient(135deg, rgba(24, 27, 21, 0.94) 0%, rgba(12, 14, 11, 0.90) 100%);
   border: none;
-  border-left: 3px solid #fbbf24;
-  border-bottom: 1px solid rgba(251, 191, 36, 0.4);
+  border-left: 3px solid #eab308;
+  border-bottom: 1px solid rgba(234, 179, 8, 0.45);
   clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-  color: #f3f4f6;
+  color: #eceae4;
   padding: 7px 18px 7px 14px;
   font-family: var(--ww-font);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: 0.14em;
   display: none;
   align-items: center;
   gap: 6px;
   transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
 }
 
 #btn-return-menu:hover {
@@ -1641,20 +1649,21 @@ body.mobile-controls-visible #btn-return-menu {
 }
 
 .settings-tab-btn {
-  background: #0e1218;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #9ca3af;
+  background: #141712;
+  border: 1px solid rgba(236, 234, 228, 0.12);
+  color: #a8a29e;
   font-family: var(--ww-font);
   font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   padding: 9px 6px;
-  border-radius: 4px;
+  border-radius: 1px;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
 }
 
 .settings-tab-btn.active {
-  background: rgba(245, 158, 11, 0.14);
+  background: rgba(234, 179, 8, 0.16);
   border-color: var(--ww-gold);
   color: var(--ww-gold-bright);
 }
@@ -1674,9 +1683,10 @@ body.mobile-controls-visible #btn-return-menu {
   flex-direction: column;
   gap: 6px;
   padding: 12px 14px;
-  background: #0e1218;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 5px;
+  background: #131511;
+  border: 1px solid rgba(236, 234, 228, 0.10);
+  border-left: 2px solid rgba(234, 179, 8, 0.45);
+  border-radius: 1px;
 }
 
 .setting-label-row {
@@ -1716,19 +1726,19 @@ body.mobile-controls-visible #btn-return-menu {
 
 .opt-btn {
   padding: 6px 12px;
-  background: #171d26;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #9ca3af;
-  border-radius: 4px;
+  background: #1a1d17;
+  border: 1px solid rgba(236, 234, 228, 0.14);
+  color: #a8a29e;
+  border-radius: 1px;
   font-family: var(--ww-font);
   font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .opt-btn.active {
-  background: rgba(245, 158, 11, 0.16);
+  background: rgba(234, 179, 8, 0.18);
   border-color: var(--ww-gold-bright);
   color: var(--ww-gold-bright);
 }
@@ -1741,9 +1751,10 @@ body.mobile-controls-visible #btn-return-menu {
 }
 
 .preset-card {
-  background: #171d26;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
+  background: #181b15;
+  border: 1px solid rgba(236, 234, 228, 0.12);
+  border-radius: 1px;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
   padding: 9px 6px;
   display: flex;
   flex-direction: column;
@@ -2071,19 +2082,21 @@ body.mp-session-active .mp-hud-tab-btn {
   justify-content: space-between;
   gap: 12px;
   padding: 12px 16px;
-  border-radius: 6px;
-  background: linear-gradient(90deg, rgba(16, 185, 129, 0.12) 0%, rgba(16, 20, 26, 0.9) 100%);
-  border: 1px solid rgba(52, 211, 153, 0.4);
+  border-radius: 1px;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  background: linear-gradient(90deg, rgba(234, 179, 8, 0.14) 0%, rgba(18, 20, 16, 0.94) 100%);
+  border: 1px solid rgba(234, 179, 8, 0.45);
+  border-left: 3px solid #eab308;
   margin-bottom: 12px;
 }
 
 .mp-code-display {
-  font-family: monospace;
+  font-family: var(--ww-mono);
   font-size: 28px;
-  font-weight: 900;
+  font-weight: 800;
   letter-spacing: 0.24em;
-  color: #34d399;
-  text-shadow: 0 0 12px rgba(52, 211, 153, 0.4);
+  color: #fbbf24;
+  text-shadow: 0 0 14px rgba(234, 179, 8, 0.35);
 }
 
 .mp-code-actions {
@@ -2094,20 +2107,20 @@ body.mp-session-active .mp-hud-tab-btn {
 
 .mp-action-btn {
   padding: 7px 12px;
-  border-radius: 4px;
-  background: rgba(52, 211, 153, 0.2);
-  border: 1px solid rgba(52, 211, 153, 0.6);
-  color: #a7f3d0;
+  border-radius: 1px;
+  background: rgba(234, 179, 8, 0.18);
+  border: 1px solid rgba(234, 179, 8, 0.65);
+  color: #fde68a;
   font-family: var(--ww-font);
   font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.08em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
 }
 
 .mp-action-btn--ghost {
-  background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(255, 255, 255, 0.2);
-  color: #e5e7eb;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(236, 234, 228, 0.22);
+  color: #e7e5e4;
 }
 
 .mp-join-box {
@@ -2120,13 +2133,13 @@ body.mp-session-active .mp-hud-tab-btn {
 
 .mp-code-input {
   padding: 10px 12px;
-  background: rgba(14, 18, 24, 0.96);
-  border: 1.5px solid rgba(56, 189, 248, 0.45);
-  border-radius: 4px;
-  color: #e0f2fe;
-  font-family: monospace;
+  background: rgba(14, 16, 12, 0.96);
+  border: 1.5px solid rgba(234, 179, 8, 0.55);
+  border-radius: 1px;
+  color: #fef3c7;
+  font-family: var(--ww-mono);
   font-size: 20px;
-  font-weight: 900;
+  font-weight: 800;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   outline: none;
@@ -2134,10 +2147,10 @@ body.mp-session-active .mp-hud-tab-btn {
 
 .mp-join-status {
   padding: 8px 12px;
-  border-radius: 4px;
-  background: rgba(56, 189, 248, 0.1);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: #bae6fd;
+  border-radius: 1px;
+  background: rgba(234, 179, 8, 0.10);
+  border: 1px solid rgba(234, 179, 8, 0.32);
+  color: #fde68a;
   font-size: 12px;
   font-weight: 700;
   margin-bottom: 12px;
@@ -2150,9 +2163,9 @@ body.mp-session-active .mp-hud-tab-btn {
 }
 
 .mp-join-status.is-ok {
-  background: rgba(16, 185, 129, 0.14);
-  border-color: rgba(52, 211, 153, 0.5);
-  color: #a7f3d0;
+  background: rgba(132, 204, 22, 0.14);
+  border-color: rgba(163, 230, 53, 0.5);
+  color: #d9f99d;
 }
 
 .mp-roster-header {
@@ -2207,8 +2220,8 @@ body.mp-session-active .mp-hud-tab-btn {
 
 .mp-roster-meta {
   font-size: 10px;
-  color: #34d399;
-  letter-spacing: 0.08em;
+  color: #a3e635;
+  letter-spacing: 0.1em;
 }
 
 .mp-lobby-footer {
@@ -2222,21 +2235,21 @@ body.mp-session-active .mp-hud-tab-btn {
 .mp-status-text {
   font-size: 12px;
   font-weight: 700;
-  color: #9ca3af;
+  color: #a8a29e;
 }
 
 .mp-deploy-squad-btn {
   padding: 11px 24px;
   clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-  background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+  background: linear-gradient(180deg, #facc15 0%, #ca8a04 100%);
   border: none;
-  color: #06130e;
+  color: #14120b;
   font-family: var(--ww-font);
   font-size: 13px;
-  font-weight: 900;
-  letter-spacing: 0.12em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
+  box-shadow: 0 6px 22px rgba(234, 179, 8, 0.35);
 }
 
 /* Floating 3D World Nameplates & Segmented Armor Bars */
@@ -2394,12 +2407,15 @@ body.mp-session-active .mp-hud-tab-btn {
 
 .mp-sb-card {
   width: min(640px, 92vw);
-  border-radius: 6px;
-  background: linear-gradient(180deg, rgba(16, 21, 30, 0.97) 0%, rgba(10, 14, 20, 0.98) 100%);
-  border: 1.5px solid rgba(251, 191, 36, 0.55);
+  border-radius: 1px;
+  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.015) 0 2px, transparent 2px 8px),
+    linear-gradient(180deg, rgba(22, 25, 20, 0.97) 0%, rgba(11, 13, 10, 0.98) 100%);
+  border: 1.5px solid rgba(234, 179, 8, 0.55);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
   padding: 18px;
-  color: #f3f4f6;
+  color: #eceae4;
   font-family: var(--ww-font);
 }
 
@@ -2407,17 +2423,17 @@ body.mp-session-active .mp-hud-tab-btn {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom: 1px solid rgba(236, 234, 228, 0.16);
   padding-bottom: 10px;
   margin-bottom: 10px;
   font-size: 14px;
-  font-weight: 900;
-  letter-spacing: 0.1em;
-  color: #ffffff;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #f5f5f4;
 }
 
 .mp-sb-header strong {
-  color: #34d399;
+  color: #fbbf24;
 }
 
 .mp-sb-hint {
@@ -3095,3 +3111,218 @@ body.craze-mode-active:not(.in-menu-mode) #craze-dmg-numbers {
   gap: 10px;
   margin-top: 6px;
 }
+
+/* ==========================================================================
+   12. AAA ARMORED WARFARE UI OVERHAUL (LOBBY, MODALS, RADAR & TACTICAL HUD)
+   ========================================================================== */
+
+/* Home Lobby: Chamfered Armored Plates, No Generic SaaS Buttons */
+.btn-game-play {
+  border-radius: 1px !important;
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  background:
+    repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.08) 0 3px, transparent 3px 9px),
+    linear-gradient(180deg, #facc15 0%, #eab308 55%, #ca8a04 100%) !important;
+  border: none !important;
+  border-left: 4px solid #fef3c7 !important;
+  box-shadow: 0 10px 28px rgba(234, 179, 8, 0.28) !important;
+}
+
+.btn-game-play__title {
+  font-family: var(--ww-display) !important;
+  font-size: 32px !important;
+  letter-spacing: 0.10em !important;
+  line-height: 0.9 !important;
+}
+
+.btn-game-secondary,
+.lobby-icon-btn {
+  border-radius: 1px !important;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.015) 0 2px, transparent 2px 7px),
+    rgba(22, 25, 20, 0.90) !important;
+  border: 1px solid rgba(236, 234, 228, 0.14) !important;
+  border-left: 3px solid rgba(234, 179, 8, 0.55) !important;
+}
+
+.btn-game-secondary:hover,
+.lobby-icon-btn:hover {
+  background: rgba(34, 38, 30, 0.96) !important;
+  border-color: rgba(234, 179, 8, 0.85) !important;
+  color: #fde68a !important;
+}
+
+.lobby-hangar-pill,
+.lobby-footer {
+  border-radius: 1px !important;
+  background: rgba(18, 21, 16, 0.90) !important;
+  border: 1px solid rgba(236, 234, 228, 0.14) !important;
+  border-left: 3px solid #eab308 !important;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+
+.lobby-vehicle-tag__name {
+  font-family: var(--ww-display) !important;
+  font-size: 24px !important;
+  letter-spacing: 0.08em !important;
+  color: #fbbf24 !important;
+}
+
+.lobby-style-toggle,
+.map-style-switch {
+  border-radius: 1px !important;
+  background: rgba(11, 13, 10, 0.92) !important;
+  border: 1px solid rgba(234, 179, 8, 0.35) !important;
+}
+
+/* Map Cards & Badges */
+.map-badge {
+  border-radius: 1px !important;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  font-family: var(--ww-font) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+}
+
+.map-badge--live {
+  background: rgba(16, 20, 13, 0.92) !important;
+  border: 1px solid rgba(163, 230, 53, 0.75) !important;
+  color: #bef264 !important;
+}
+
+.map-tag {
+  border-radius: 1px !important;
+  background: rgba(234, 179, 8, 0.09) !important;
+  border: 1px solid rgba(234, 179, 8, 0.28) !important;
+  color: #d6d3d1 !important;
+}
+
+.map-deploy-btn,
+.btn-modal-close-cta {
+  border-radius: 1px !important;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  background: linear-gradient(180deg, #facc15 0%, #ca8a04 100%) !important;
+  color: #14120b !important;
+  font-family: var(--ww-font) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.14em !important;
+}
+
+/* Modals, Mode Selectors & MP Roster */
+.menu-modal {
+  border-radius: 1px !important;
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.015) 0 2px, transparent 2px 8px),
+    linear-gradient(180deg, rgba(22, 25, 20, 0.98) 0%, rgba(12, 14, 11, 0.98) 100%) !important;
+  border: 1.5px solid rgba(234, 179, 8, 0.55) !important;
+}
+
+.menu-modal-title {
+  font-family: var(--ww-display) !important;
+  font-size: 28px !important;
+  letter-spacing: 0.08em !important;
+}
+
+.mp-mode-card,
+.mode-pill,
+.class-pill {
+  border-radius: 1px !important;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  background: rgba(18, 21, 16, 0.92) !important;
+  border: 1px solid rgba(236, 234, 228, 0.14) !important;
+}
+
+.mode-pill.active,
+.class-pill.active,
+.mp-mode-card--p2p {
+  background: rgba(234, 179, 8, 0.14) !important;
+  border-color: #eab308 !important;
+  border-left: 3px solid #fbbf24 !important;
+}
+
+.mp-mode-card--p2p .mp-mode-badge--live {
+  background: rgba(163, 230, 53, 0.16) !important;
+  border-color: rgba(163, 230, 53, 0.55) !important;
+  color: #bef264 !important;
+}
+
+/* HUD Mode Banner & Match Bar (Kill floating SaaS blue-slate rounded pills!) */
+#craze-hud-match-bar,
+#solo-wave-banner {
+  border-radius: 1px !important;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.015) 0 2px, transparent 2px 7px),
+    rgba(16, 18, 14, 0.92) !important;
+  border: 1px solid rgba(234, 179, 8, 0.45) !important;
+  border-top: none !important;
+  font-family: var(--ww-font) !important;
+}
+
+.craze-mode-pill {
+  border-radius: 1px !important;
+  background: rgba(234, 179, 8, 0.14) !important;
+  border: 1px solid rgba(234, 179, 8, 0.55) !important;
+  color: #fde68a !important;
+  font-family: var(--ww-font) !important;
+}
+
+.craze-match-timer {
+  font-family: var(--ww-display) !important;
+  font-size: 20px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* Top-Right Gunnery Scope Radar (#craze-minimap-wrap) */
+#craze-minimap-wrap {
+  background:
+    radial-gradient(circle, rgba(24, 28, 20, 0.86) 0%, rgba(10, 12, 9, 0.94) 80%) !important;
+  border: 2px solid #eab308 !important;
+  box-shadow: 0 0 0 4px rgba(14, 17, 13, 0.88), 0 8px 26px rgba(0, 0, 0, 0.72), inset 0 0 22px rgba(234, 179, 8, 0.14) !important;
+}
+
+.craze-radar-frame {
+  border-color: rgba(234, 179, 8, 0.35) !important;
+}
+
+.craze-minimap-label {
+  background: rgba(12, 14, 11, 0.92) !important;
+  border: 1px solid rgba(234, 179, 8, 0.5) !important;
+  color: #fbbf24 !important;
+  font-family: var(--ww-mono) !important;
+  border-radius: 1px !important;
+}
+
+/* Turbo Boost Row & Wave / Podium Overlays */
+.tank-boost-bar-shell {
+  border-radius: 1px !important;
+  background: rgba(8, 10, 8, 0.85) !important;
+  border: 1px solid rgba(234, 179, 8, 0.25) !important;
+}
+
+.tank-boost-fill {
+  background: linear-gradient(90deg, #b45309, #eab308 65%, #fef08a) !important;
+}
+
+#ww-chat-panel {
+  border-radius: 1px !important;
+  background: rgba(14, 16, 12, 0.86) !important;
+  border-left: 2px solid #eab308 !important;
+}
+
+.craze-podium-card {
+  border-radius: 1px !important;
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.015) 0 2px, transparent 2px 8px),
+    linear-gradient(180deg, rgba(22, 25, 20, 0.98) 0%, rgba(11, 13, 10, 0.98) 100%) !important;
+  border: 1.5px solid #eab308 !important;
+}
+
+.craze-pod-score {
+  color: #bef264 !important;
+  font-family: var(--ww-mono) !important;
+}
+
