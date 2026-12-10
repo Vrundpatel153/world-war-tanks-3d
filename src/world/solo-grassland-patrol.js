@@ -301,7 +301,7 @@ export class SoloGrasslandPatrol {
           obj.castShadow = shadowsEnabled;
           obj.receiveShadow = shadowsEnabled;
           if (world.robot?.initWorldModelMaterial) {
-            obj.material = world.robot.initWorldModelMaterial(obj.material, obj);
+            obj.material = world.robot.initWorldModelMaterial(obj.material, obj, {});
           }
         }
       });
