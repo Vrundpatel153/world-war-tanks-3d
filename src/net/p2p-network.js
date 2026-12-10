@@ -558,8 +558,14 @@ export class P2PNetworkManager {
     }
 
     if (kind === 'ice') {
+      if (!payload) return;
       const conn = this.connections.get(fromId);
-      if (!conn?.pc || !payload) return;
+      if (!conn?.pc) {
+        this._earlyIce ||= new Map();
+        if (!this._earlyIce.has(fromId)) this._earlyIce.set(fromId, []);
+        this._earlyIce.get(fromId).push(payload);
+        return;
+      }
       if (conn.pc.remoteDescription) {
         try { await conn.pc.addIceCandidate(new RTCIceCandidate(payload)); } catch {}
       } else {
@@ -652,13 +658,15 @@ export class P2PNetworkManager {
   }
 
   _wirePeerConnection(remoteId, pc) {
+    const queuedEarly = this._earlyIce?.get(remoteId);
+    if (queuedEarly) this._earlyIce.delete(remoteId);
     const conn = {
       peerId: remoteId,
       pc,
       stateCh: null,
       eventCh: null,
       connected: false,
-      iceQueue: [],
+      iceQueue: queuedEarly ? [...queuedEarly] : [],
       pingMs: 0
     };
     this.connections.set(remoteId, conn);
@@ -1022,6 +1030,7 @@ export class P2PNetworkManager {
       try { conn.pc.close(); } catch {}
     });
     this.connections.clear();
+    this._earlyIce?.clear();
     this.roster.clear();
     this._slotToPeerId.clear();
     this.roomCode = null;
