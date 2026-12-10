@@ -19,35 +19,69 @@
   --ww-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
-/* Clean hardware cursors (Zero SVG filter bottlenecks) */
+/* Native 0ms hardware OS cursors (zero SVG-compositor lag, never vanishes over WebGPU canvas) */
 body.in-menu-mode,
+body.in-menu-mode *,
+body.wwt-chat-open,
+body.wwt-chat-open *,
+#startup-intro,
+#startup-intro *,
 #game-home-screen,
+#game-home-screen *,
 #map-select-screen,
-.menu-modal-overlay {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpolygon points='2,2 2,17 6,13 10,20 13,18 9,11 16,11' fill='%23f3f4f6' stroke='%230b0e14' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 2 2, default !important;
+#map-select-screen *,
+.menu-modal-overlay,
+.menu-modal-overlay *,
+#mp-scoreboard-overlay,
+#mp-scoreboard-overlay *,
+#craze-podium-overlay,
+#craze-podium-overlay * {
+  cursor: default !important;
 }
 
 body.in-menu-mode button,
+body.in-menu-mode button *,
 body.in-menu-mode a,
-body.in-menu-mode input,
+body.in-menu-mode a *,
 body.in-menu-mode select,
 body.in-menu-mode [role="button"],
+body.in-menu-mode [role="button"] *,
 #game-home-screen button,
+#game-home-screen button *,
 #map-select-screen button,
+#map-select-screen button *,
 #map-select-screen .map-card--active,
 #map-select-screen .map-card--active *,
 .menu-modal-overlay button,
+.menu-modal-overlay button *,
 .menu-modal-overlay .preset-card,
+.menu-modal-overlay .preset-card *,
 .menu-modal-overlay .settings-tab-btn,
 .menu-modal-overlay .opt-btn,
 .menu-modal-overlay .menu-modal-close,
-#btn-return-menu {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpolygon points='2,2 2,17 6,13 10,20 13,18 9,11 16,11' fill='%23fbbf24' stroke='%230b0e14' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 2 2, pointer !important;
+#btn-return-menu,
+#mp-btn-scoreboard,
+.craze-podium-actions button {
+  cursor: pointer !important;
+}
+
+body.in-menu-mode input[type="text"],
+.menu-modal-overlay input[type="text"],
+#ww-chat-input {
+  cursor: text !important;
 }
 
 #map-select-screen .map-card--locked,
+#map-select-screen .map-card--locked *,
 #map-select-screen .map-soon-btn {
   cursor: not-allowed !important;
+}
+
+body.in-menu-mode #aim-circle,
+body.wwt-chat-open #aim-circle,
+#startup-intro:not(.loading-dismissed) ~ #aim-circle {
+  display: none !important;
+  visibility: hidden !important;
 }
 
 /* ==========================================================================

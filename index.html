@@ -418,8 +418,14 @@
       user-select: none;
     }
 
-    /* World War Tanks Precision Combat Crosshair */
-    #aim-circle {
+    /* World War Tanks Precision Combat Crosshair (Active Gameplay Only) */
+    body.in-menu-mode #aim-circle,
+    body.wwt-chat-open #aim-circle {
+      display: none !important;
+      visibility: hidden !important;
+    }
+
+    body:not(.in-menu-mode) #aim-circle {
       position: fixed !important;
       top: 50% !important;
       left: 50% !important;
