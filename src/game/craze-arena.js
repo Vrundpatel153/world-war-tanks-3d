@@ -696,9 +696,9 @@ export class CrazeFeaturesController {
 
     // Radial military scope background
     const bg = ctx.createRadialGradient(half, half, 4, half, half, maxR);
-    bg.addColorStop(0, 'rgba(13, 30, 26, 0.94)');
-    bg.addColorStop(0.75, 'rgba(8, 17, 20, 0.96)');
-    bg.addColorStop(1, 'rgba(5, 10, 14, 0.98)');
+    bg.addColorStop(0, 'rgba(26, 30, 20, 0.95)');
+    bg.addColorStop(0.75, 'rgba(15, 18, 13, 0.97)');
+    bg.addColorStop(1, 'rgba(8, 10, 8, 0.99)');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, size, size);
 
@@ -708,15 +708,15 @@ export class CrazeFeaturesController {
     ctx.translate(half, half);
     ctx.rotate(sweepAngle);
     const sweepGrad = ctx.createLinearGradient(0, 0, maxR, 28);
-    sweepGrad.addColorStop(0, 'rgba(16, 185, 129, 0.34)');
-    sweepGrad.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+    sweepGrad.addColorStop(0, 'rgba(234, 179, 8, 0.30)');
+    sweepGrad.addColorStop(1, 'rgba(234, 179, 8, 0.0)');
     ctx.fillStyle = sweepGrad;
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.arc(0, 0, maxR, -0.45, 0.05);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = 'rgba(52, 211, 153, 0.62)';
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.72)';
     ctx.lineWidth = 1.25;
     ctx.beginPath();
     ctx.moveTo(0, 0);
@@ -725,14 +725,14 @@ export class CrazeFeaturesController {
     ctx.restore();
 
     // Range rings & reticle ticks
-    ctx.strokeStyle = 'rgba(52, 211, 153, 0.18)';
+    ctx.strokeStyle = 'rgba(234, 179, 8, 0.22)';
     ctx.lineWidth = 1;
     for (const r of [24, 48, maxR]) {
       ctx.beginPath();
       ctx.arc(half, half, r, 0, Math.PI * 2);
       ctx.stroke();
     }
-    ctx.strokeStyle = 'rgba(52, 211, 153, 0.12)';
+    ctx.strokeStyle = 'rgba(234, 179, 8, 0.14)';
     ctx.beginPath();
     ctx.moveTo(half - maxR, half);
     ctx.lineTo(half + maxR, half);
