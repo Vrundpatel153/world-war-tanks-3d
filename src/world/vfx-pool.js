@@ -1,7 +1,6 @@
 import {
   cn as Vector3,
   ft as CanvasTexture,
-  Gt as PointLight,
   ht as Color,
   Lt as Mesh,
   Rt as MeshBasicMaterial,
@@ -87,8 +86,7 @@ export class PooledVfxManager {
     this._dustPool = [];
     this._activeDust = [];
 
-    this._muzzleLight = null;
-    this._muzzleLightAge = 0;
+    this._muzzleFlashAge = 0;
 
     this._fireTex = null;
     this._smokeTex = null;
@@ -199,21 +197,12 @@ export class PooledVfxManager {
       }
     }
 
-    if (!this._muzzleLight) {
-      this._muzzleLight = new PointLight('#ffaa38', 0, 14, 2);
-      this._muzzleLight.visible = false;
-      scene.add(this._muzzleLight);
-    }
-
     return true;
   }
 
-  pulseMuzzleLight(pos, intensity = 5.5) {
-    if (!this._muzzleLight || !pos) return;
-    this._muzzleLight.position.set(pos.x, pos.y + 0.25, pos.z);
-    this._muzzleLight.intensity = intensity;
-    this._muzzleLight.visible = true;
-    this._muzzleLightAge = 0.09;
+  pulseMuzzleLight(_pos, _intensity = 5.5) {
+    // Intentionally light-free: toggling PointLight.visible in Three.js WebGPU/TSL triggers ~5s full-scene shader recompile.
+    // BulletSystem's pooled additive muzzleFlash handles illumination at zero GPU compile cost.
   }
 
   spawnTracer(scene, origin, dir, { ownerId = '', team = null, colorHex = '#fbbf24', speed = 34, life = 1.8 } = {}) {
@@ -381,20 +370,9 @@ export class PooledVfxManager {
       du.mesh.visible = false;
       this._dustPool.push(du);
     }
-    if (this._muzzleLight) {
-      this._muzzleLight.visible = false;
-      this._muzzleLight.intensity = 0;
-    }
   }
 
   stepEffects(dt, camPos) {
-    if (this._muzzleLightAge > 0) {
-      this._muzzleLightAge -= dt;
-      if (this._muzzleLightAge <= 0 && this._muzzleLight) {
-        this._muzzleLight.visible = false;
-        this._muzzleLight.intensity = 0;
-      }
-    }
 
     for (let i = this._activeExplosions.length - 1; i >= 0; i--) {
       const ex = this._activeExplosions[i];
