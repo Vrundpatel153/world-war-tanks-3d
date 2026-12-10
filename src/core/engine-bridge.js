@@ -79,11 +79,22 @@ export class EngineBridge {
       const cam = this.app?.camera?.instance;
       if (!rdr || !cam || typeof rdr.compile !== 'function') return;
 
+      const fwd = cam.getWorldDirection ? cam.getWorldDirection(new cam.position.constructor()) : null;
+      const warmX = cam.position.x + (fwd ? fwd.x * 6 : 0);
+      const warmY = cam.position.y + (fwd ? fwd.y * 6 : 0);
+      const warmZ = cam.position.z + (fwd ? fwd.z * 6 : -6);
+
       const restoreVis = [];
-      const tempShow = (obj, moveOffscreen = true) => {
+      const tempShow = (obj, moveToFrustum = true) => {
         if (!obj) return;
-        restoreVis.push({ obj, vis: obj.visible, pos: moveOffscreen && obj.position ? obj.position.clone() : null });
-        if (moveOffscreen && obj.position) obj.position.set(0, -500, 0);
+        restoreVis.push({
+          obj,
+          vis: obj.visible,
+          pos: moveToFrustum && obj.position ? obj.position.clone() : null,
+          scl: moveToFrustum && obj.scale ? obj.scale.clone() : null
+        });
+        if (moveToFrustum && obj.position) obj.position.set(warmX, warmY, warmZ);
+        if (moveToFrustum && obj.scale) obj.scale.setScalar(0.0001);
         obj.visible = true;
       };
 
@@ -103,6 +114,10 @@ export class EngineBridge {
         tempShow(vfx?._tracerPool?.[0]?.mesh);
         tempShow(vfx?._explosionPool?.[0]?.mesh);
         tempShow(vfx?._dustPool?.[0]?.mesh);
+        const sp = window.__wwt?.soloPatrol;
+        if (sp?.enemies?.length) {
+          for (const en of sp.enemies) tempShow(en.root);
+        }
       }
 
       rdr.compile(sc, cam);
@@ -110,6 +125,7 @@ export class EngineBridge {
       for (const it of restoreVis) {
         it.obj.visible = it.vis;
         if (it.pos && it.obj.position) it.obj.position.copy(it.pos);
+        if (it.scl && it.obj.scale) it.obj.scale.copy(it.scl);
       }
     } catch {}
   }
