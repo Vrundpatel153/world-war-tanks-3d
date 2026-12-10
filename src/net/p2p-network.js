@@ -329,7 +329,7 @@ export class P2PNetworkManager {
       this.localProfile.colorId = ((Number(colorId) || 0) % MAX_ROOM_PLAYERS + MAX_ROOM_PLAYERS) % MAX_ROOM_PLAYERS;
     }
     if (classId !== undefined && classId !== null) {
-      this.localProfile.classId = Number(classId) || 1;
+      this.localProfile.classId = Number.isFinite(Number(classId)) ? Number(classId) : 1;
     }
 
     if (this.role === 'host') {
@@ -522,7 +522,7 @@ export class P2PNetworkManager {
         peerId: fromId,
         callsign: payload?.callsign || `TANK-${slot + 1}`,
         colorId: pickedColor,
-        classId: Number(payload?.classId) || 1,
+        classId: Number.isFinite(Number(payload?.classId)) ? Number(payload.classId) : 1,
         team: (slot % 2 === 0) ? 1 : 2,
         slot,
         isHost: false,
@@ -912,7 +912,7 @@ export class P2PNetworkManager {
         if (entry) {
           if (msg.callsign) entry.callsign = String(msg.callsign).trim().toUpperCase().slice(0, 16);
           if (msg.colorId !== undefined) entry.colorId = this._pickDistinctColor(msg.colorId, fromPeerId);
-          if (msg.classId !== undefined) entry.classId = Number(msg.classId) || 1;
+          if (msg.classId !== undefined && Number.isFinite(Number(msg.classId))) entry.classId = Number(msg.classId);
           this._rebuildSlotIndex();
           this._emitRoster();
           this._broadcastRosterToGuests();

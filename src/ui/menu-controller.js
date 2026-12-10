@@ -515,7 +515,8 @@ export class MenuController {
           break;
         }
         case 'pick-tank-class': {
-          this._selectedClassId = Number(actionEl.getAttribute('data-class-id')) || 1;
+          const parsedClass = Number(actionEl.getAttribute('data-class-id'));
+          this._selectedClassId = Number.isFinite(parsedClass) ? parsedClass : 1;
           this._syncModeAndClassUI();
           this.net?.updateLocalProfile({ classId: this._selectedClassId });
           break;

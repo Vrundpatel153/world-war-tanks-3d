@@ -1068,7 +1068,7 @@ export class MultiplayerArena {
       id: this.net.peerId,
       slot: this.net.localProfile.slot,
       seq: this._localSeq,
-      cls: this.net.localProfile.classId || 1,
+      cls: Number.isFinite(Number(this.net.localProfile.classId)) ? Number(this.net.localProfile.classId) : 1,
       tm: this.net.localProfile.team || 1,
       x: +pos.x.toFixed(3),
       y: +pos.y.toFixed(3),
