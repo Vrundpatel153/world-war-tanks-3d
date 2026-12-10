@@ -445,28 +445,49 @@ export class P2PNetworkManager {
     return Promise.allSettled(jobs);
   }
 
+  _desiredHttpPollMs() {
+    if (this.transportMode === 'ws') return 1500;
+    const hasPendingConn = Array.from(this.connections.values()).some(c => !c.connected);
+    if (hasPendingConn) return 95;
+    if (this.role === 'guest') {
+      return this.connections.get(this.hostPeerId)?.connected ? 1800 : 95;
+    }
+    if (this.role === 'host') {
+      return this.matchStarted ? 1200 : 300;
+    }
+    return 95;
+  }
+
   _startHttpPoll(intervalMs = 90) {
+    clearTimeout(this._pollTimer);
     clearInterval(this._pollTimer);
+    const gen = (this._pollGen = (this._pollGen || 0) + 1);
     let busy = false;
     const pollOnce = async () => {
-      if (busy || !this.roomCode) return;
-      busy = true;
-      try {
-        const res = await fetch(
-          `/api/signal/poll?roomCode=${encodeURIComponent(this.roomCode)}&peerId=${encodeURIComponent(this.peerId)}`
-        );
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data.ok && Array.isArray(data.messages) && data.messages.length > 0) {
-          await this._processSignalMessages(data.messages);
+      if (gen !== this._pollGen || !this.roomCode) return;
+      if (!busy) {
+        busy = true;
+        try {
+          const res = await fetch(
+            `/api/signal/poll?roomCode=${encodeURIComponent(this.roomCode)}&peerId=${encodeURIComponent(this.peerId)}`
+          );
+          if (res.ok) {
+            const data = await res.json();
+            if (data.ok && Array.isArray(data.messages) && data.messages.length > 0) {
+              await this._processSignalMessages(data.messages);
+            }
+          }
+        } catch {} finally {
+          busy = false;
         }
-      } catch {} finally {
-        busy = false;
+      }
+      if (gen === this._pollGen && this.roomCode) {
+        const nextDelay = Math.max(intervalMs, this._desiredHttpPollMs());
+        this._pollTimer = setTimeout(pollOnce, nextDelay);
       }
     };
     if (this.transportMode === 'idle') this.transportMode = 'http-poll';
     pollOnce();
-    this._pollTimer = setInterval(pollOnce, intervalMs);
   }
 
   _startHostMaintenance() {
@@ -980,6 +1001,8 @@ export class P2PNetworkManager {
   }
 
   async disconnect() {
+    this._pollGen = (this._pollGen || 0) + 1;
+    clearTimeout(this._pollTimer);
     clearInterval(this._pollTimer);
     clearInterval(this._rosterBroadcastTimer);
     clearInterval(this._heartbeatTimer);

@@ -1,6 +1,6 @@
 'use strict';
 
-const { getRoom, saveRoom, enqueueMessage, applyCorsAndParse } = require('./_store');
+const { pushRoomSignal, applyCorsAndParse } = require('./_store');
 
 module.exports = async function handler(req, res) {
   const { handled, body } = applyCorsAndParse(req, res);
@@ -15,10 +15,8 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ ok: false, error: 'INVALID_SIGNAL' });
   }
 
-  const rm = await getRoom(code);
-  if (!rm) return res.status(404).json({ ok: false, error: 'ROOM_NOT_FOUND' });
+  const delivered = await pushRoomSignal(code, toId, { kind, fromId, payload: body.payload });
+  if (!delivered) return res.status(404).json({ ok: false, error: 'ROOM_NOT_FOUND' });
 
-  enqueueMessage(rm, toId, { kind, fromId, payload: body.payload });
-  await saveRoom(code, rm);
   return res.status(200).json({ ok: true });
 };

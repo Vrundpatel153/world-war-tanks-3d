@@ -1,6 +1,6 @@
 'use strict';
 
-const { getRoom, saveRoom, enqueueMessage, applyCorsAndParse } = require('./_store');
+const { promoteRoomHost, applyCorsAndParse } = require('./_store');
 
 module.exports = async function handler(req, res) {
   const { handled, body } = applyCorsAndParse(req, res);
@@ -9,23 +9,10 @@ module.exports = async function handler(req, res) {
 
   const code = String(body.roomCode || '').trim().toUpperCase();
   const candidateId = String(body.peerId || '').trim();
-  const rm = await getRoom(code);
-  if (!rm || !rm.peers || !rm.peers[candidateId]) {
+  const promoted = await promoteRoomHost(code, candidateId);
+  if (!promoted) {
     return res.status(404).json({ ok: false, error: 'ROOM_OR_PEER_NOT_FOUND' });
   }
 
-  const oldHost = rm.hostPeerId;
-  rm.hostPeerId = candidateId;
-  for (const pid of Object.keys(rm.peers)) {
-    if (pid !== candidateId) {
-      enqueueMessage(rm, pid, {
-        kind: 'host-migrated',
-        fromId: candidateId,
-        payload: { newHostId: candidateId, oldHostId: oldHost, roomCode: code }
-      });
-    }
-  }
-
-  await saveRoom(code, rm);
-  return res.status(200).json({ ok: true, hostPeerId: candidateId, roomCode: code });
+  return res.status(200).json({ ok: true, ...promoted });
 };
