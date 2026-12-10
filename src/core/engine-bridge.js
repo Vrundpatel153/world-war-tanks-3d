@@ -65,6 +65,55 @@ export class EngineBridge {
     });
   }
 
+  warmActiveScene(includePools = true) {
+    try {
+      const sc = this.app?.world?.scene || this.app?.scene;
+      if (!sc) return;
+      if (includePools) {
+        window.__wwt?.vfxPool?.ensureScene?.(sc);
+        if (this.app?.world?.robot) {
+          window.__wwtSurfaceSolver?.ensureAreaIndex?.(this.app.world.robot);
+        }
+      }
+      const rdr = this.app?.renderer;
+      const cam = this.app?.camera?.instance;
+      if (!rdr || !cam || typeof rdr.compile !== 'function') return;
+
+      const restoreVis = [];
+      const tempShow = (obj, moveOffscreen = true) => {
+        if (!obj) return;
+        restoreVis.push({ obj, vis: obj.visible, pos: moveOffscreen && obj.position ? obj.position.clone() : null });
+        if (moveOffscreen && obj.position) obj.position.set(0, -500, 0);
+        obj.visible = true;
+      };
+
+      if (includePools) {
+        const bm = this.app?.world?.bulletSystem;
+        const vfx = window.__wwt?.vfxPool;
+        tempShow(this.app?.world?.boostEngine?.mesh);
+        tempShow(bm?.pools?.DEFAULT?.[0]?.mesh);
+        tempShow(bm?.pools?.FODDER?.[0]?.mesh);
+        tempShow(bm?.pools?.BOSS?.[0]?.mesh);
+        for (const mf of [bm?.muzzleFlash, bm?.fodderMuzzleFlash, bm?.bossMuzzleFlash]) {
+          if (mf?.mesh) {
+            tempShow(mf.mesh);
+            if (mf.slots?.[0]?.group) tempShow(mf.slots[0].group, false);
+          }
+        }
+        tempShow(vfx?._tracerPool?.[0]?.mesh);
+        tempShow(vfx?._explosionPool?.[0]?.mesh);
+        tempShow(vfx?._dustPool?.[0]?.mesh);
+      }
+
+      rdr.compile(sc, cam);
+
+      for (const it of restoreVis) {
+        it.obj.visible = it.vis;
+        if (it.pos && it.obj.position) it.obj.position.copy(it.pos);
+      }
+    } catch {}
+  }
+
   _bindCanvasContextHandlers() {
     if (this._contextBound) return;
     const canvas = document.getElementById('webgl');
@@ -196,46 +245,7 @@ export class EngineBridge {
     }
 
     this.applySettings();
-    try {
-      const sc = this.app?.world?.scene || this.app?.scene;
-      if (sc) {
-        window.__wwt?.vfxPool?.ensureScene?.(sc);
-      }
-      if (this.app?.world?.robot) {
-        window.__wwtSurfaceSolver?.ensureAreaIndex?.(this.app.world.robot);
-      }
-      // Pre-warm Boost flame + Bullet pools + VFX pools once at startup so first Shoot/Boost has zero GPU stall
-      const boostMesh = this.app?.world?.boostEngine?.mesh;
-      const bm = this.app?.world?.bulletSystem;
-      const vfx = window.__wwt?.vfxPool;
-      const rdr = this.app?.renderer;
-      const cam = this.app?.camera?.instance;
-      if (rdr && sc && cam && !this._boostWarmed) {
-        this._boostWarmed = true;
-        const restoreVis = [];
-        const tempShow = obj => {
-          if (!obj) return;
-          restoreVis.push({ obj, vis: obj.visible, pos: obj.position ? obj.position.clone() : null });
-          if (obj.position) obj.position.set(0, -500, 0);
-          obj.visible = true;
-        };
-        tempShow(boostMesh);
-        tempShow(bm?.pools?.DEFAULT?.[0]?.mesh);
-        tempShow(bm?.pools?.FODDER?.[0]?.mesh);
-        tempShow(bm?.pools?.BOSS?.[0]?.mesh);
-        tempShow(bm?.muzzleFlash?.mesh);
-        tempShow(vfx?._tracerPool?.[0]?.mesh);
-        tempShow(vfx?._explosionPool?.[0]?.mesh);
-        tempShow(vfx?._dustPool?.[0]?.mesh);
-        if (typeof rdr.compile === 'function') {
-          rdr.compile(sc, cam);
-        }
-        for (const it of restoreVis) {
-          it.obj.visible = it.vis;
-          if (it.pos && it.obj.position) it.obj.position.copy(it.pos);
-        }
-      }
-    } catch {}
+    this.warmActiveScene(true);
 
     if (!this.hasStartedGame) {
       this.openMenu();

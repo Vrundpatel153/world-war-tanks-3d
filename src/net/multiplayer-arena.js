@@ -79,6 +79,8 @@ export class MultiplayerArena {
       this._viewW = window.innerWidth;
       this._viewH = window.innerHeight;
     }, { passive: true });
+    this._syncHudBadgeColor?.();
+    this.bridge.warmActiveScene?.(true);
     this._publishDebugMetrics();
   }
 
@@ -291,6 +293,7 @@ export class MultiplayerArena {
 
     this._syncRoster(Array.from(this.net.roster.values()));
     this._renderScoreboard();
+    this.bridge.warmActiveScene?.(true);
     this._publishDebugMetrics();
   }
 
@@ -1022,6 +1025,8 @@ export class MultiplayerArena {
       this.craze.step(dt, pPos, pYaw, this._radarCache, standings);
     }
 
+    this._syncHudBadgeColor?.();
+    this.bridge.warmActiveScene?.(true);
     this._publishDebugMetrics();
   }
 

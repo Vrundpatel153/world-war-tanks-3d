@@ -60,7 +60,7 @@ import{a as e,i as t}from"./BW6YWG0R.js";import{t as n}from"./DADMk73e.js";impor
 
     // Step B: Ground plane intersection (only if in front of the tank along camera look)
     if(!hitPoint){
-      let groundY = (this.turretPos.y > 4.0) ? (this.turretPos.y - 1.0) : 0.0;
+      let groundY = Math.max(0.0, this.turretPos.y - 0.65);
       this.groundPlane.constant = -groundY;
       if(ray.intersectPlane(this.groundPlane, this.intersectPoint)){
         let toHitX = this.intersectPoint.x - this.turretPos.x;
@@ -77,7 +77,7 @@ import{a as e,i as t}from"./BW6YWG0R.js";import{t as n}from"./DADMk73e.js";impor
       hitPoint = this.turretPos.clone();
       hitPoint.x += camFwdX * 80.0;
       hitPoint.z += camFwdZ * 80.0;
-      hitPoint.y = (this.turretPos.y > 4.0) ? (this.turretPos.y - 1.0) : 0.0;
+      hitPoint.y = this.turretPos.y;
     }
   }
 

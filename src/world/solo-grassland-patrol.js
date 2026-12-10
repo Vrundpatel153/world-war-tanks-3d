@@ -183,6 +183,7 @@ export class SoloGrasslandPatrol {
       this.playerKills = 0;
       this._spawnWave(this.wave);
     }
+    this.bridge.warmActiveScene?.(true);
     this._syncHudBadge();
   }
 
