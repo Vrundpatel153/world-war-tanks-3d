@@ -196,6 +196,31 @@ export class EngineBridge {
     }
 
     this.applySettings();
+    try {
+      const sc = this.app?.world?.scene || this.app?.scene;
+      if (sc) {
+        window.__wwt?.vfxPool?.ensureScene?.(sc);
+      }
+      if (this.app?.world?.robot) {
+        window.__wwtSurfaceSolver?.ensureAreaIndex?.(this.app.world.robot);
+      }
+      // Pre-warm BoostEngineFlameGroup TSL shader once at startup so first Shift Boost has zero stall
+      const boostMesh = this.app?.world?.boostEngine?.mesh;
+      const rdr = this.app?.renderer;
+      const cam = this.app?.camera?.instance;
+      if (boostMesh && rdr && sc && cam && !this._boostWarmed) {
+        this._boostWarmed = true;
+        const prevVis = boostMesh.visible;
+        const prevPos = boostMesh.position.clone();
+        boostMesh.position.set(0, -500, 0);
+        boostMesh.visible = true;
+        if (typeof rdr.compile === 'function') {
+          rdr.compile(sc, cam);
+        }
+        boostMesh.visible = prevVis;
+        boostMesh.position.copy(prevPos);
+      }
+    } catch {}
 
     if (!this.hasStartedGame) {
       this.openMenu();
@@ -263,7 +288,8 @@ export class EngineBridge {
         const enableShadows = cfg.preset === 'high' || cfg.preset === 'ultra';
         if (app.renderer.shadowMap) {
           app.renderer.shadowMap.enabled = enableShadows;
-          app.renderer.shadowMap.autoUpdate = enableShadows;
+          app.renderer.shadowMap.autoUpdate = false;
+          if (enableShadows) app.renderer.shadowMap.needsUpdate = true;
         }
         engineEvents.emit('settings:quality-changed', { highQuality: enableShadows });
       } catch {}
@@ -344,6 +370,7 @@ export class EngineBridge {
 
     const app = this.app;
     if (app) {
+      window.__wwtSurfaceSolver?.resetSmoothing?.();
       app.time?.resetFrameDelta?.();
       app.time?.setTimeScale?.(1);
       app.world?.time?.setTimeScale?.(1);

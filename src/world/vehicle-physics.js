@@ -281,6 +281,18 @@ export class TankVehiclePhysics {
       try {
         rb.setLinearDamping?.(0.04);
         rb.setAngularDamping?.(0.04);
+        rb.setCcdEnabled?.(true);
+        if (pw.robotCollider) {
+          pw.robotCollider.setFriction?.(0.02);
+          pw.robotCollider.setRestitution?.(0.02);
+        }
+        // Gentle obstacle slide instead of violent center-of-mass bounceback
+        if (robot.collisionConfig) {
+          robot.collisionConfig.angularMultiplier = 0.08;
+          robot.collisionConfig.pushBackMultiplier = 0.06;
+        }
+        pw.collisionAngularMultiplier = 0.08;
+        pw.collisionPushBackMultiplier = 0.06;
       } catch {}
     }
     const isMenu = Boolean(window.isGameMenuOpen);
@@ -418,13 +430,15 @@ export class TankVehiclePhysics {
     rb.setLinvel({ x: outVx, y: lin.y, z: outVz }, true);
     rb.setAngvel({ x: 0, y: nextYawRate, z: 0 }, true);
 
-    // Track acceleration & centripetal forces for chassis suspension dynamics
-    s.longAccel = (nextVFwd - s.prevForwardSpeed) / dt;
+    // Track smoothed acceleration & centripetal forces for chassis suspension dynamics
+    const rawLongAccel = (nextVFwd - s.prevForwardSpeed) / dt;
+    s.longAccel += (rawLongAccel - s.longAccel) * (1 - Math.exp(-16.0 * dt));
     s.prevForwardSpeed = nextVFwd;
     s.forwardSpeed = nextVFwd;
     s.lateralSpeed = nextVLat;
     s.yawRate = nextYawRate;
-    s.latAccel = nextVFwd * nextYawRate;
+    const rawLatAccel = nextVFwd * nextYawRate;
+    s.latAccel += (rawLatAccel - s.latAccel) * (1 - Math.exp(-18.0 * dt));
     s.isBraking = isBraking;
     s.isBoosting = boostActive;
 
@@ -485,10 +499,10 @@ export class TankVehiclePhysics {
       rb.setEnabledRotations(false, true, false, true);
       if (!robot.isClimbing) {
         const tn = robot.worldTerrainNormal;
-        if (tn && tn.y > 0.1) {
+        if (tn && tn.y > 0.25) {
           const cur = rb.linvel();
-          const ny = Math.max(tn.y, 0.2);
-          const projY = Math.max(-15, Math.min(8, -(tn.x * cur.x + tn.z * cur.z) / ny));
+          const ny = Math.max(tn.y, 0.3);
+          const projY = Math.max(-5, Math.min(5, -(tn.x * cur.x + tn.z * cur.z) / ny));
           rb.setLinvel({ x: cur.x, y: projY, z: cur.z }, true);
         }
       }
@@ -543,16 +557,13 @@ export class TankVehiclePhysics {
     if (body.userData.baseRotX === undefined) body.userData.baseRotX = body.rotation.x;
     if (body.userData.baseRotZ === undefined) body.userData.baseRotZ = body.rotation.z;
 
-    // Combine dynamic acceleration squat/dive with terrain/curb slope alignment
+    // Pure chassis dynamics (squat/dive/roll); ground slope alignment is already handled smoothly on model.default
     const clampedLong = Math.max(-28, Math.min(28, s.longAccel));
-    const surf = sharedTrackSurfaceSolver.lastMetrics;
-    const slopePitch = Math.max(-0.22, Math.min(0.22, Math.atan(surf.pitchSlope || 0) * 0.72));
-    const slopeRoll = Math.max(-0.20, Math.min(0.20, Math.atan(surf.rollSlope || 0) * 0.72));
-    const targetPitch = Math.max(-c.maxSquatRad, Math.min(c.maxSquatRad, clampedLong * 0.0021)) + slopePitch;
+    const targetPitch = Math.max(-c.maxSquatRad, Math.min(c.maxSquatRad, clampedLong * 0.0021));
 
-    // Target cornering roll + terrain side-slope lean
+    // Target cornering roll
     const clampedLat = Math.max(-26, Math.min(26, s.latAccel));
-    const targetRoll = Math.max(-c.maxRollRad, Math.min(c.maxRollRad, clampedLat * 0.0026)) + slopeRoll;
+    const targetRoll = Math.max(-c.maxRollRad, Math.min(c.maxRollRad, clampedLat * 0.0026));
 
     // Bump / curb step impulse into vertical suspension spring
     const supY = sharedTrackSurfaceSolver.lastMetrics.supportY;

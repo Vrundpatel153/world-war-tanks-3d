@@ -191,6 +191,8 @@ export class TrackSurfaceSolver {
     this.trackPadClearance = 0.018;
     this.trackHalfLength = 0.68;
     this.trackHalfWidth = 0.56;
+    this._smoothedSupportY = null;
+    this._lastSolveMs = 0;
     this.lastMetrics = {
       centerY: 0,
       supportY: 0,
@@ -200,6 +202,51 @@ export class TrackSurfaceSolver {
       pitchSlope: 0,
       rollSlope: 0
     };
+  }
+
+  resetSmoothing() {
+    this._smoothedSupportY = null;
+    this._lastSolveMs = 0;
+  }
+
+  /**
+   * Fast O(1) ground/road/terrain probe for footprint corners to avoid 60+ Rapier raycasts/tick.
+   */
+  sampleFastCornerPoint(robot, x, z, currentY, maxSnapUp = 0.6, fallbackCenter = null) {
+    let bestY = -Infinity;
+    let bestNorm = null;
+    let bestSrc = null;
+
+    if (this.ensureAreaIndex(robot)) {
+      const area = this.areaIndex.sampleAt(x, z, currentY, maxSnapUp, 4.0);
+      if (area && Number.isFinite(area.y)) {
+        bestY = area.y;
+        bestNorm = area.normal;
+        bestSrc = 'area';
+      }
+    }
+
+    const terr = robot?.terrain;
+    if (terr && typeof terr.getHeightAt === 'function') {
+      const th = terr.getHeightAt(x, z, null);
+      if (th && Number.isFinite(th.y) && th.y <= currentY + maxSnapUp && th.y > bestY) {
+        bestY = th.y;
+        bestNorm = th.normal || this._tempUp;
+        bestSrc = 'terrain';
+      }
+    }
+
+    if (Number.isFinite(bestY) && bestY > -Infinity) {
+      return {
+        y: bestY,
+        normal: bestNorm || this._tempUp,
+        source: bestSrc,
+        supportType: 'floor',
+        collider: null,
+        isDynamic: false
+      };
+    }
+    return fallbackCenter;
   }
 
   ensureAreaIndex(robot) {
@@ -262,15 +309,16 @@ export class TrackSurfaceSolver {
     const halfL = this.trackHalfLength;
     const halfW = this.trackHalfWidth;
     const maxSnapUp = Number.isFinite(opts.maxSnapUp) ? opts.maxSnapUp : (robot.maxSurfaceSnapUp ?? 0.6);
+    const maxCornerJump = (robot.isClimbing || robot.isObjectSupportActive) ? maxSnapUp : Math.min(maxSnapUp, 0.18);
     const centerY = center.y;
     const centerNormal = center.normal || this._tempUp;
+    const useFullPhysics = Boolean(robot.isClimbing || robot.isObjectSupportActive || center.supportType === 'object');
 
     const probeCorner = (px, pz) => {
-      const s = this.sampleCompositePoint(robot, px, pz, currentY, {
-        ...opts,
-        updateSlopeState: false
-      });
-      if (!s || Math.abs(s.y - centerY) > maxSnapUp) {
+      const s = useFullPhysics
+        ? this.sampleCompositePoint(robot, px, pz, currentY, { ...opts, updateSlopeState: false })
+        : this.sampleFastCornerPoint(robot, px, pz, currentY, maxCornerJump, center);
+      if (!s || (s.y - centerY) > maxCornerJump || (centerY - s.y) > maxSnapUp) {
         return { y: centerY, normal: centerNormal, source: 'fallback', supportType: center.supportType };
       }
       return s;
@@ -293,8 +341,8 @@ export class TrackSurfaceSolver {
     const effFront = (fl.y + fr.y) * 0.5;
     const effRear = (rl.y + rr.y) * 0.5;
 
-    const pitchSlope = (effFront - effRear) / (2 * halfL);
-    const rollSlope = (effRight - effLeft) / (2 * halfW);
+    const pitchSlope = Math.max(-0.24, Math.min(0.24, (effFront - effRear) / (2 * halfL)));
+    const rollSlope = Math.max(-0.24, Math.min(0.24, (effRight - effLeft) / (2 * halfW)));
 
     const body = robot.model?.object3D?.rigidBody;
     if (body) {
@@ -305,12 +353,12 @@ export class TrackSurfaceSolver {
     }
 
     this._tempNormal.set(-pitchSlope, 1, -rollSlope).normalize().applyQuaternion(this._tempQuat).normalize();
-    if (this._tempNormal.y < 0.35) {
+    if (this._tempNormal.y < 0.45) {
       this._tempNormal.copy(centerNormal);
     }
 
-    // Fit hull plane to track footprint and guarantee zero corner curb penetration
-    const avgPlaneY = centerY * 0.3 + effLeft * 0.35 + effRight * 0.35;
+    // Fit hull plane to track footprint and reject isolated single-corner prop spikes
+    const avgPlaneY = centerY * 0.42 + effLeft * 0.29 + effRight * 0.29;
     const nodes = [
       { y: fl.y, lf: halfL, lr: -halfW },
       { y: fr.y, lf: halfL, lr: halfW },
@@ -326,12 +374,30 @@ export class TrackSurfaceSolver {
       const pt = nodes[i];
       const expectedAtPt = avgPlaneY + pt.lf * pitchSlope + pt.lr * rollSlope;
       const deficit = pt.y - expectedAtPt;
-      if (deficit > curbLift && deficit <= maxSnapUp) {
+      if (deficit > curbLift && deficit <= maxCornerJump) {
         curbLift = deficit;
       }
     }
 
-    const supportY = avgPlaneY + curbLift * 0.78 + this.trackPadClearance;
+    const rawSupportY = avgPlaneY + Math.min(curbLift, 0.14) * 0.55 + this.trackPadClearance;
+    const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const dt = this._lastSolveMs > 0 ? Math.min(0.05, Math.max(0.004, (nowMs - this._lastSolveMs) * 0.001)) : (1 / 60);
+    this._lastSolveMs = nowMs;
+
+    let supportY = rawSupportY;
+    if (this._smoothedSupportY === null || Math.abs(rawSupportY - this._smoothedSupportY) > 1.2) {
+      this._smoothedSupportY = rawSupportY;
+    } else {
+      const dy = rawSupportY - this._smoothedSupportY;
+      // Exponential ground hug + strict vertical rate limit so curbs & prop lips glide smoothly without popping
+      const rate = dy > 0 ? 16.0 : 14.0;
+      let step = dy * (1 - Math.exp(-rate * dt));
+      const maxRate = (robot.isClimbing || robot.isAirborne) ? 7.5 : 2.2;
+      const maxStep = maxRate * dt;
+      if (Math.abs(step) > maxStep) step = Math.sign(step) * maxStep;
+      this._smoothedSupportY += step;
+      supportY = this._smoothedSupportY;
+    }
     const anyObject =
       center.supportType === 'object' ||
       fl.supportType === 'object' ||
