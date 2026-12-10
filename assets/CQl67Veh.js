@@ -49,7 +49,7 @@ if(this.cinematic) this.cinematic.weight = 0;
 this.instance.position.copy(this.viewAPosition);
 this.instance.lookAt(this.viewAFocus);
 let isAimActive=this.isAiming||this.isAimFixed;
-let targetFov=isAimActive?24:35;
+let targetFov=isAimActive?24:(document.body.classList.contains("is-boosting")?41:35);
 if(Math.abs(this.instance.fov-targetFov)>0.1){
     this.instance.fov+=(targetFov-this.instance.fov)*0.18;
     this.instance.updateProjectionMatrix();
@@ -204,9 +204,23 @@ this.instance.updateMatrixWorld(!0),this.updateOptimalArea()})}initZoom(){this.z
         let isBoostNow = document.body.classList.contains("is-boosting");
         let targetDist = isAimNow ? this._userZoomAim : (this._userZoomDrive + (isBoostNow ? 0.85 : 0));
         this._targetOrbitDistance += (targetDist - this._targetOrbitDistance) * Math.min(1.0, 10 * e);
+
+        // 4-Directional Arrow Key / Mobile Aim D-Pad Slew
+        const aimAxes = window.__aimDpadState && typeof window.__aimDpadState.getAxes === "function"
+            ? window.__aimDpadState.getAxes()
+            : null;
+        if(aimAxes && aimAxes.active){
+            const sensMul = (isAimNow ? 0.62 : 1.0) * (window.gameMouseSensMultiplier || 1.0);
+            const invY = window.gameInvertY ? -1 : 1;
+            const yawSpeed = 3.0 * sensMul;
+            const pitchSpeed = 1.05 * sensMul;
+            this._targetOrbitYaw -= aimAxes.x * yawSpeed * e;
+            this._targetOrbitPitch = Math.max(0.04, Math.min(0.44, this._targetOrbitPitch + aimAxes.y * invY * pitchSpeed * e));
+            this._userLookTimer = 5.0;
+        }
     }
 
-    let damp = 1 - Math.exp(-18 * e);
+    let damp = 1 - Math.exp(-32 * e);
     this._orbitYaw += (this._targetOrbitYaw - this._orbitYaw) * damp;
     this._orbitPitch += (this._targetOrbitPitch - this._orbitPitch) * damp;
     this._orbitDistance += (this._targetOrbitDistance - this._orbitDistance) * damp;

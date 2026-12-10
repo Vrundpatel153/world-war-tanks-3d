@@ -6,43 +6,7 @@
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
   <script>
-    (function () {
-      window.__useProMobileHUD = true;
-      window.__errors = [];
-      window.addEventListener('error', function (e) {
-        console.error('[CAPTURE-ERROR]', e.message, e.filename, e.lineno, e.error);
-        window.__errors.push({ type: 'error', message: e.message, filename: e.filename, lineno: e.lineno, stack: e.error ? e.error.stack : null });
-      });
-      window.addEventListener('unhandledrejection', function (e) {
-        console.error('[CAPTURE-REJECTION]', e.reason);
-        window.__errors.push({ type: 'rejection', reason: String(e.reason), stack: e.reason ? (e.reason.stack || e.reason.message) : null });
-      });
-      const origFetch = window.fetch;
-      window.fetch = async function (...args) {
-        const res = await origFetch.apply(this, args);
-        const origJson = res.json.bind(res);
-        res.json = async function () {
-          try {
-            return await origJson();
-          } catch (err) {
-            console.error('[FETCH-JSON-FAIL]', args[0], err);
-            window.__failedFetch = { url: args[0], status: res.status, err: err.message };
-            throw err;
-          }
-        };
-        return res;
-      };
-      const origParse = JSON.parse;
-      JSON.parse = function (text, reviver) {
-        try {
-          return origParse.call(this, text, reviver);
-        } catch (err) {
-          console.error('[JSON-PARSE-FAIL]', text ? text.substring(0, 100) : text, err);
-          window.__failedJsonParse = { text: text ? text.substring(0, 200) : text, err: err.message };
-          throw err;
-        }
-      };
-    })();
+    window.__useProMobileHUD = true;
   </script>
 
   <meta charset="UTF-8" />
@@ -435,7 +399,7 @@
   <link rel="stylesheet" crossorigin href="/assets/BcJjgNcx.css">
 
   
-  <link rel="stylesheet" href="/src/ui/game-ui.css?v=5.0.0" />
+  <link rel="stylesheet" href="/src/ui/game-ui.css?v=6.0.0" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Rajdhani:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -583,149 +547,183 @@
     }
 
 
-    /* Top Header Banner */
+    /* Top Tactical Telemetry Wing Bar (No boxed SaaS navbar) */
     .tank-top-bar {
       position: absolute;
-      top: 16px;
+      top: 10px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
       align-items: center;
-      gap: 16px;
-      background: rgba(15, 20, 28, 0.75);
-      border: 1px solid rgba(0, 255, 170, 0.35);
-      border-radius: 6px;
-      padding: 6px 20px;
-      /* backdrop-filter optimized */
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
+      gap: 14px;
+      background: linear-gradient(180deg, rgba(11, 16, 22, 0.88) 0%, rgba(7, 10, 15, 0.72) 100%);
+      border-bottom: 2px solid rgba(251, 191, 36, 0.55);
+      clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+      padding: 6px 26px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
+      white-space: nowrap;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55);
     }
 
     .tank-top-bar .badge {
-      background: #00ffaa;
+      background: #fbbf24;
       color: #0b0f15;
-      padding: 2px 8px;
-      border-radius: 3px;
-      font-weight: 800;
+      padding: 2px 9px;
+      clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+      font-weight: 900;
+      letter-spacing: 0.1em;
     }
 
-    /* Bottom Left: Vehicle Status & Hull Compass */
+    /* Bottom Left: Armored Chassis Instrument Cluster (Chamfered Bevel Plate) */
     .tank-status-panel {
       position: absolute;
-      bottom: 24px;
-      left: 24px;
-      width: 280px;
-      background: rgba(12, 17, 24, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-left: 4px solid #00ffaa;
-      border-radius: 8px;
-      padding: 16px;
-      /* backdrop-filter optimized */
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      bottom: 20px;
+      left: 20px;
+      width: 288px;
+      background: linear-gradient(155deg, rgba(14, 20, 28, 0.90) 0%, rgba(7, 10, 15, 0.84) 100%);
+      border-top: 2px solid rgba(52, 211, 153, 0.75);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+      padding: 13px 16px 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
     }
 
     .tank-status-title {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      color: #00ffaa;
+      margin-bottom: 7px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: #6ee7b7;
+      text-transform: uppercase;
     }
 
+    /* Segmented Armor Plate Gauge */
     .tank-hp-bar-shell {
+      position: relative;
       width: 100%;
-      height: 12px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 3px;
+      height: 11px;
+      background: rgba(255, 255, 255, 0.08);
+      clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
       overflow: hidden;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
+    }
+
+    .tank-hp-bar-shell::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(90deg, transparent 0 24px, rgba(8, 12, 18, 0.88) 24px 27px);
+      pointer-events: none;
     }
 
     .tank-hp-fill {
       width: 100%;
       height: 100%;
-      background: linear-gradient(90deg, #00ffaa, #00bfff);
-      transition: width 0.3s ease;
+      background: linear-gradient(90deg, #10b981, #34d399, #a7f3d0);
+      transition: width 0.2s linear;
     }
 
     .tank-telemetry-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: #a0aec0;
-      font-weight: 600;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 0.9fr;
+      gap: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      padding-top: 7px;
+      font-size: 9px;
+      color: #94a3b8;
+      font-weight: 800;
+      letter-spacing: 0.12em;
     }
 
     .tank-telemetry-value {
-      font-size: 16px;
-      font-weight: 800;
-      color: #ffffff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 17px;
+      font-weight: 900;
+      color: #f8fafc;
+      letter-spacing: 0.03em;
+      line-height: 1.15;
     }
 
-    /* Bottom Right: Weapon & Munitions Tray */
+    /* Bottom Right: Ordinance & Breech Status Plate */
     .tank-weapon-panel {
       position: absolute;
-      bottom: 24px;
-      right: 24px;
-      width: 260px;
-      background: rgba(12, 17, 24, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-right: 4px solid #00d4ff;
-      border-radius: 8px;
-      padding: 16px;
-      /* backdrop-filter optimized */
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      bottom: 20px;
+      right: 20px;
+      width: 256px;
+      background: linear-gradient(205deg, rgba(14, 20, 28, 0.90) 0%, rgba(7, 10, 15, 0.84) 100%);
+      border-top: 2px solid rgba(251, 191, 36, 0.78);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 18px);
+      padding: 13px 16px 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
       text-align: right;
     }
 
     .tank-weapon-name {
-      font-size: 14px;
-      font-weight: 800;
-      color: #00d4ff;
-      letter-spacing: 0.06em;
+      font-size: 12px;
+      font-weight: 900;
+      color: #fbbf24;
+      letter-spacing: 0.12em;
       margin-bottom: 4px;
+      text-transform: uppercase;
     }
 
     .tank-status-ready {
-      font-size: 13px;
-      font-weight: 700;
-      color: #00ffaa;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: #34d399;
       margin-bottom: 8px;
     }
 
     .tank-ammo-counts {
       display: flex;
       justify-content: flex-end;
-      gap: 16px;
+      gap: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      padding-top: 7px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12px;
-      color: #cbd5e0;
+      font-weight: 800;
+      color: #94a3b8;
     }
 
-    /* Controls guide bottom bar */
+    /* Bottom Edge Keycap Guide Strip (Clean Military Stencil, No Capsule Pill) */
     .tank-controls-bar {
       position: absolute;
-      bottom: 12px;
+      bottom: 8px;
       left: 50%;
       transform: translateX(-50%);
-      font-size: 11px;
-      color: rgba(255, 255, 255, 0.8);
-      background: rgba(17, 18, 26, 0.85);
-      border: 1px solid #272935;
-      padding: 5px 16px;
-      border-radius: 20px;
-      letter-spacing: 0.06em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(203, 213, 225, 0.82);
+      background: rgba(8, 12, 17, 0.72);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 100%, 0 100%);
+      padding: 4px 18px;
+      letter-spacing: 0.09em;
       white-space: nowrap;
       z-index: 100;
     }
 
     .tank-controls-bar span {
-      color: #00ffaa;
-      font-weight: 700;
+      display: inline-block;
+      padding: 1px 5px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fbbf24;
+      font-family: ui-monospace, monospace;
+      font-size: 9px;
+      font-weight: 900;
     }
   
             
@@ -774,8 +772,10 @@
 
     <div class="tank-top-bar">
       <span class="badge">WW TANKS</span>
-      <span>COMBAT ZONE ALPHA</span>
+      <span id="hud-arena-name">COMBAT ZONE ALPHA</span>
       <span style="color: #34d399;">● LIVE</span>
+      <div id="mp-hud-room-badge" class="mp-hud-badge" style="display: none;">ROOM LIVE · 1/12</div>
+      <button id="mp-btn-scoreboard" class="mp-hud-tab-btn" type="button" data-action="toggle-scoreboard">SQUAD [TAB]</button>
       <div id="live-fps-badge" style="display: none;">FPS: <span id="live-fps-val">60</span></div>
     </div>
 
@@ -786,6 +786,12 @@
       </div>
       <div class="tank-hp-bar-shell">
         <div id="tank-hp-bar" class="tank-hp-fill"></div>
+      </div>
+      <div class="tank-boost-row">
+        <div class="tank-boost-bar-shell">
+          <div id="tank-boost-bar" class="tank-boost-fill"></div>
+        </div>
+        <span id="tank-boost-txt" class="tank-boost-txt">TURBO 100%</span>
       </div>
       <div class="tank-telemetry-row">
         <div>
@@ -813,12 +819,12 @@
     </div>
 
     <div class="tank-controls-bar">
-      <span>WASD</span> DRIVE &middot; <span>MOUSE</span> TURRET &amp; LOOK &middot; <span>L-CLICK / SPACE</span> FIRE &middot; <span>R-CLICK</span> SCOPE &middot; <span>SHIFT</span> BOOST &middot; <span>ESC</span> MENU
+      <span>WASD</span> DRIVE &middot; <span>MOUSE / ARROWS</span> TURRET &middot; <span>L-CLICK / SPACE</span> FIRE &middot; <span>SHIFT</span> BOOST &middot; <span>ALT</span> CHAT &middot; <span>ESC</span> MENU
     </div>
   </div>
 
   <!-- Pause / Menu Return Button -->
-  <button id="btn-return-menu" onclick="window.openGameMenu()">MENU</button>
+  <button id="btn-return-menu" type="button" data-action="open-menu">MENU</button>
 
   <!-- Mobile Portrait Rotate Gate (Hidden automatically in Landscape) -->
   <div id="mobile-rotate-gate" role="alertdialog" aria-modal="true" aria-label="Rotate device to landscape">
@@ -832,9 +838,9 @@
   <div id="mobile-controls" aria-label="Mobile Tank Touch Controls">
     <!-- Top-Center Drive Mode Switcher Pill (1-Tap Live Switch) -->
     <div id="mob-drive-mode-bar" role="group" aria-label="Mobile Drive Mode">
-      <button type="button" class="mob-mode-btn active" data-mob-mode="dpad" onclick="window.setMobileDriveMode('dpad')">D-PAD</button>
-      <button type="button" class="mob-mode-btn" data-mob-mode="buttons" onclick="window.setMobileDriveMode('buttons')">L / R</button>
-      <button type="button" class="mob-mode-btn" data-mob-mode="stick" onclick="window.setMobileDriveMode('stick')">STICK</button>
+      <button type="button" class="mob-mode-btn active" data-action="set-mob-mode" data-mob-mode="dpad">D-PAD</button>
+      <button type="button" class="mob-mode-btn" data-action="set-mob-mode" data-mob-mode="buttons">L / R</button>
+      <button type="button" class="mob-mode-btn" data-action="set-mob-mode" data-mob-mode="stick">STICK</button>
     </div>
 
     <!-- MODE 1: 8-Way Tactical WASD Cross D-Pad -->
@@ -898,6 +904,24 @@
 
     <div id="mob-look-zone" aria-label="Touch drag to aim turret 360"></div>
 
+    <!-- Compact Right-Thumb 4-Directional Turret Aim D-Pad -->
+    <div id="mob-aim-dpad" class="mob-aim-dpad" aria-label="Four-Directional Turret Aim D-Pad">
+      <div class="mob-aim-ring"></div>
+      <button id="mob-aim-up" class="mob-aim-arm mob-aim-arm--up" data-aim-dir="up" type="button" aria-label="Aim Pitch Up">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 5l7 9H5z"/></svg>
+      </button>
+      <button id="mob-aim-down" class="mob-aim-arm mob-aim-arm--down" data-aim-dir="down" type="button" aria-label="Aim Pitch Down">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 19l7-9H5z"/></svg>
+      </button>
+      <button id="mob-aim-left" class="mob-aim-arm mob-aim-arm--left" data-aim-dir="left" type="button" aria-label="Aim Turret Left">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M5 12l9-7v14z"/></svg>
+      </button>
+      <button id="mob-aim-right" class="mob-aim-arm mob-aim-arm--right" data-aim-dir="right" type="button" aria-label="Aim Turret Right">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 12l-9-7v14z"/></svg>
+      </button>
+      <div class="mob-aim-hub">AIM</div>
+    </div>
+
     <div class="mob-actions-cluster">
       <button id="mob-btn-center-turret" class="mob-btn mob-btn--sync" type="button" aria-label="Align Turret Forward">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -948,19 +972,19 @@
           <span class="lobby-subtitle-dot"></span>
           <span id="deck-simulation-status">READY</span>
           <span>&middot;</span>
-          <span>COMBAT ZONE ALPHA</span>
+          <span id="lobby-arena-name">COMBAT ZONE ALPHA</span>
         </div>
       </div>
 
       <div class="lobby-top-actions">
-        <button id="lobby-audio-btn" class="lobby-icon-btn" onclick="window.toggleMenuAudio()">SFX: ON</button>
-        <button class="lobby-icon-btn" onclick="window.toggleFullscreen()">FULLSCREEN</button>
+        <button id="lobby-audio-btn" class="lobby-icon-btn" type="button" data-action="toggle-audio">SFX: ON</button>
+        <button class="lobby-icon-btn" type="button" data-action="toggle-fullscreen">FULLSCREEN</button>
       </div>
     </div>
 
     <div class="lobby-main">
       <div class="lobby-nav-rail">
-        <button class="btn-game-play" onclick="window.handlePlayAction()">
+        <button class="btn-game-play" type="button" data-action="play">
           <div class="btn-game-play__left">
             <span id="btn-deck-play-txt" class="btn-game-play__title">PLAY</span>
             <span id="btn-deck-play-sub" class="btn-game-play__sub">SELECT ARENA &amp; DEPLOY</span>
@@ -968,17 +992,17 @@
           <span class="btn-game-play__arrow">&rsaquo;</span>
         </button>
 
-        <button class="btn-game-secondary" onclick="window.openMapSelection()">
+        <button class="btn-game-secondary" type="button" data-action="open-maps">
           <span>BATTLEFIELDS</span>
           <span>&rsaquo;</span>
         </button>
 
-        <button class="btn-game-secondary" onclick="window.openMenuModal('modal-options')">
+        <button class="btn-game-secondary" type="button" data-action="open-modal" data-modal="modal-options">
           <span>SETTINGS</span>
           <span>&rsaquo;</span>
         </button>
 
-        <button class="btn-game-secondary" onclick="window.openMenuModal('modal-controls')">
+        <button class="btn-game-secondary" type="button" data-action="open-modal" data-modal="modal-controls">
           <span>CONTROLS</span>
           <span>&rsaquo;</span>
         </button>
@@ -990,15 +1014,15 @@
           <div class="lobby-vehicle-tag__spec">88MM KwK &middot; 360&deg; TURRET</div>
         </div>
         <div class="lobby-style-toggle" aria-label="Art Style Quick Switch">
-          <button id="lobby-style-pbr" class="lobby-style-btn active" onclick="window.setVisualStyle('realistic')">REALISTIC HD</button>
-          <button id="lobby-style-comic" class="lobby-style-btn" onclick="window.setVisualStyle('comic')">COMIC STYLE</button>
+          <button id="lobby-style-pbr" class="lobby-style-btn active" type="button" data-action="set-style" data-style="realistic">REALISTIC HD</button>
+          <button id="lobby-style-comic" class="lobby-style-btn" type="button" data-action="set-style" data-style="comic">COMIC STYLE</button>
         </div>
       </div>
     </div>
 
     <div class="lobby-footer">
       <div><strong>WASD</strong> DRIVE &middot; <strong>MOUSE</strong> TURRET LOOK &middot; <strong>CLICK / SPACE</strong> FIRE &middot; <strong>R-CLICK</strong> SCOPE</div>
-      <div>MAP 01 READY // MULTI-PVP OPTIMIZED</div>
+      <div id="lobby-career-line">CAREER // 0 KILLS &middot; 0 WINS &middot; 0% ACC</div>
     </div>
   </div>
 
@@ -1006,13 +1030,13 @@
   <div id="map-select-screen" aria-label="Battlefield Map Selection">
     <div class="map-select-header">
       <div class="map-header-left">
-        <button class="map-back-btn" onclick="window.closeMapSelection()">&larr; BACK</button>
+        <button class="map-back-btn" type="button" data-action="close-maps">&larr; BACK</button>
         <span class="map-header-title">SELECT BATTLEFIELD</span>
       </div>
       <div class="map-style-switch">
         <span class="map-style-label">STYLE:</span>
-        <button id="map-style-pbr" class="map-style-pill active" onclick="window.setVisualStyle('realistic')">REALISTIC HD</button>
-        <button id="map-style-comic" class="map-style-pill" onclick="window.setVisualStyle('comic')">COMIC STYLE</button>
+        <button id="map-style-pbr" class="map-style-pill active" type="button" data-action="set-style" data-style="realistic">REALISTIC HD</button>
+        <button id="map-style-comic" class="map-style-pill" type="button" data-action="set-style" data-style="comic">COMIC STYLE</button>
       </div>
     </div>
 
@@ -1022,7 +1046,7 @@
       </div>
 
       <div class="map-cards-grid">
-        <div class="map-card map-card--active" role="button" tabindex="0" onclick="window.deployToMap('alpha')">
+        <div class="map-card map-card--active" role="button" tabindex="0" data-action="select-deploy-mode" data-map="alpha">
           <div class="map-preview">
             <svg viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
               <rect width="320" height="160" fill="#141b24" />
@@ -1039,35 +1063,38 @@
           </div>
           <div class="map-card-content">
             <div class="map-card-name">COMBAT ZONE ALPHA</div>
-            <div class="map-card-sub">Industrial compound, highway crossroads, fuel silos &amp; open tank flanking lanes.</div>
+            <div class="map-card-sub">Daylight highway crossroads, fuel silos, outer grasslands &amp; open tank flanking lanes.</div>
             <div class="map-tags-row">
-              <span class="map-tag">4 KM²</span>
-              <span class="map-tag">PVP READY</span>
+              <span class="map-tag">DAYLIGHT</span>
+              <span class="map-tag">SOLO + 12P P2P</span>
             </div>
-            <button class="map-deploy-btn" onclick="event.stopPropagation(); window.deployToMap('alpha')">DEPLOY</button>
+            <button class="map-deploy-btn" type="button" data-action="select-deploy-mode" data-map="alpha">SELECT &amp; DEPLOY</button>
           </div>
         </div>
 
-        <div class="map-card map-card--locked" onclick="window.selectComingSoonMap('FROSTLINE CITADEL')">
+        <div class="map-card map-card--active" role="button" tabindex="0" data-action="select-deploy-mode" data-map="nightfall">
           <div class="map-preview">
             <svg viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-              <rect width="320" height="160" fill="#111b2b" />
-              <polygon points="40,120 95,45 145,120" fill="#2b4560" />
-              <polygon points="180,120 245,35 305,120" fill="#243b55" />
-              <path d="M20 140 L300 40" stroke="#7dd3fc" stroke-width="4" opacity="0.4" />
+              <rect width="320" height="160" fill="#090d1a" />
+              <path d="M0 92 L320 92" stroke="#1b2436" stroke-width="26" />
+              <path d="M160 0 L160 160" stroke="#1b2436" stroke-width="22" />
+              <path d="M0 92 L320 92" stroke="#38bdf8" stroke-width="2" stroke-dasharray="10 8" />
+              <path d="M160 0 L160 160" stroke="#38bdf8" stroke-width="2" stroke-dasharray="10 8" />
+              <circle cx="80" cy="44" r="18" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" />
+              <rect x="210" y="28" width="68" height="34" rx="3" fill="#172554" stroke="#f59e0b" stroke-width="1.5" />
+              <circle cx="255" cy="118" r="14" fill="#7c2d12" stroke="#fb923c" stroke-width="1.5" />
             </svg>
-            <span class="map-badge map-badge--soon">COMING SOON</span>
-            <div class="map-lock-veil"><div class="map-lock-stamp">MAP 02</div></div>
+            <span class="map-badge map-badge--live">● LIVE MAP 02</span>
           </div>
           <div class="map-card-content">
-            <div class="map-card-name">FROSTLINE CITADEL</div>
-            <div class="map-card-sub">Alpine fortress, frozen canal bridges &amp; armored bunker chokepoints.</div>
-            <div class="map-tags-row"><span class="map-tag">WINTER</span><span class="map-tag">5V5 PVP</span></div>
-            <button class="map-soon-btn" type="button">COMING SOON</button>
+            <div class="map-card-name">REFINERY NIGHTFALL</div>
+            <div class="map-card-sub">Floodlit night combat ops, tracer-illuminated intersections &amp; high-stakes ambush lanes.</div>
+            <div class="map-tags-row"><span class="map-tag">NIGHT OPS</span><span class="map-tag">CRAZE READY</span></div>
+            <button class="map-deploy-btn" type="button" data-action="select-deploy-mode" data-map="nightfall">SELECT &amp; DEPLOY</button>
           </div>
         </div>
 
-        <div class="map-card map-card--locked" onclick="window.selectComingSoonMap('SCORCHED CANYON')">
+        <div class="map-card map-card--locked" data-action="soon-map" data-map-name="SCORCHED CANYON">
           <div class="map-preview">
             <svg viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
               <rect width="320" height="160" fill="#211610" />
@@ -1085,7 +1112,7 @@
           </div>
         </div>
 
-        <div class="map-card map-card--locked" onclick="window.selectComingSoonMap('NEON HARBOR DOCKS')">
+        <div class="map-card map-card--locked" data-action="soon-map" data-map-name="NEON HARBOR DOCKS">
           <div class="map-preview">
             <svg viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
               <rect width="320" height="160" fill="#0d1724" />
@@ -1110,6 +1137,193 @@
     <div></div>
   </div>
 
+  <!-- Solo vs Multiplayer P2P Mode Selection Modal -->
+  <div id="modal-deploy-mode" class="menu-modal-overlay">
+    <div class="menu-modal mp-mode-modal">
+      <div class="menu-modal-header">
+        <h2 id="deploy-modal-title" class="menu-modal-title">COMBAT ZONE ALPHA // DEPLOYMENT MODE</h2>
+        <button class="menu-close-btn" type="button" data-action="close-modal" data-modal="modal-deploy-mode">&times;</button>
+      </div>
+      <p class="mp-mode-subtitle">Choose single-player mode or live WebRTC Peer-to-Peer tank warfare (up to 12 tanks).</p>
+
+      <!-- Separate Mode Types + Tank Class Selector (keeps Classic Free-Roam clean from Full Craze modes!) -->
+      <div class="mode-selector-block">
+        <div class="mode-selector-label">SOLO GAMEPLAY MODE TYPE</div>
+        <div class="mode-type-pills" id="solo-mode-type-pills">
+          <button type="button" class="mode-pill active" data-action="pick-solo-mode" data-mode="solo_free_roam">
+            <strong>FREE ROAM + PATROL</strong>
+            <span>Classic Physics + 6 Outer Meadow Tanks</span>
+          </button>
+          <button type="button" class="mode-pill" data-action="pick-solo-mode" data-mode="solo_wave_craze">
+            <strong>WAVE SURVIVAL (CRAZE)</strong>
+            <span>Escalating Waves + Bosses + Radar + Power-Ups</span>
+          </button>
+          <button type="button" class="mode-pill" data-action="pick-solo-mode" data-mode="solo_blitz">
+            <strong>12-TANK ARENA BLITZ</strong>
+            <span>3:00 Timed Bots FFA + Streaks + MVP Podium</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mode-selector-block">
+        <div class="mode-selector-label">TANK CLASS LOADOUT (USED IN CRAZE / BLITZ MODES)</div>
+        <div class="mode-class-pills" id="solo-class-pills">
+          <button type="button" class="class-pill" data-action="pick-tank-class" data-class-id="0">
+            <strong>VIPER SCOUT</strong>
+            <span>Fast · 85 HP · 0.19s</span>
+          </button>
+          <button type="button" class="class-pill active" data-action="pick-tank-class" data-class-id="1">
+            <strong>T-84 BRAWLER</strong>
+            <span>Balanced · 100 HP · 25 DMG</span>
+          </button>
+          <button type="button" class="class-pill" data-action="pick-tank-class" data-class-id="2">
+            <strong>KV-99 DESTROYER</strong>
+            <span>Heavy · 140 HP · 40 DMG</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mp-mode-grid">
+        <button id="btn-mode-solo" class="mp-mode-card" type="button" data-action="deploy-solo">
+          <div class="mp-mode-badge">SINGLE PLAYER</div>
+          <div class="mp-mode-name">SOLO</div>
+          <div id="solo-mode-active-desc" class="mp-mode-desc">Instant free-roam driving, physics playground &amp; outer grassland patrols.</div>
+          <span class="mp-mode-cta">LAUNCH SOLO &rarr;</span>
+        </button>
+        <button id="btn-mode-multiplayer" class="mp-mode-card mp-mode-card--p2p" type="button" data-action="open-multiplayer">
+          <div class="mp-mode-badge mp-mode-badge--live">● WEBRTC P2P · UP TO 12 TANKS</div>
+          <div class="mp-mode-name">MULTIPLAYER</div>
+          <div class="mp-mode-desc">Host Classic Skirmish, Arcade Craze FFA, or 6v6 Team Deathmatch with friends!</div>
+          <span class="mp-mode-cta">CREATE / JOIN ROOM &rarr;</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Multiplayer P2P Live Lobby Modal -->
+  <div id="modal-multiplayer" class="menu-modal-overlay">
+    <div class="menu-modal mp-lobby-modal">
+      <div class="menu-modal-header">
+        <h2 id="mp-lobby-title" class="menu-modal-title">P2P LIVE LOBBY // COMBAT ZONE ALPHA (MAX 12 TANKS)</h2>
+        <button class="menu-close-btn" type="button" data-action="close-multiplayer">&times;</button>
+      </div>
+
+      <!-- Commander Callsign + 12 Tank Paint Swatches -->
+      <div class="mp-identity-bar">
+        <div class="mp-field">
+          <label for="mp-input-callsign" class="mp-label">TANK CALLSIGN</label>
+          <input id="mp-input-callsign" class="mp-text-input" type="text" maxlength="16" value="COMMANDER" placeholder="YOUR CALLSIGN" />
+        </div>
+        <div class="mp-field mp-field--colors">
+          <span class="mp-label">TANK PAINT LIVERY: <strong id="mp-selected-livery-name">OLIVE VIPER</strong></span>
+          <div id="mp-color-picker" class="mp-swatch-row"></div>
+        </div>
+      </div>
+
+      <!-- Multiplayer Mode Type + Tank Class Selector -->
+      <div class="mode-selector-block mode-selector-block--compact">
+        <div class="mode-selector-label">MATCH MODE &amp; TANK CLASS</div>
+        <div class="mode-type-pills" id="mp-mode-type-pills">
+          <button type="button" class="mode-pill active" data-action="pick-mp-mode" data-mode="mp_classic_ffa">
+            <strong>CLASSIC SKIRMISH</strong>
+            <span>12P Open P2P</span>
+          </button>
+          <button type="button" class="mode-pill" data-action="pick-mp-mode" data-mode="mp_arcade_craze">
+            <strong>ARCADE CRAZE (TIMED)</strong>
+            <span>Radar + Power-Ups + Podium</span>
+          </button>
+          <button type="button" class="mode-pill" data-action="pick-mp-mode" data-mode="mp_tdm">
+            <strong>TEAM DEATHMATCH</strong>
+            <span>6v6 Red vs Blue</span>
+          </button>
+        </div>
+        <div class="mode-class-pills" id="mp-class-pills">
+          <button type="button" class="class-pill" data-action="pick-tank-class" data-class-id="0">
+            <strong>VIPER SCOUT</strong>
+            <span>Fast · 85 HP · 0.19s</span>
+          </button>
+          <button type="button" class="class-pill active" data-action="pick-tank-class" data-class-id="1">
+            <strong>T-84 BRAWLER</strong>
+            <span>Balanced · 100 HP · 25 DMG</span>
+          </button>
+          <button type="button" class="class-pill" data-action="pick-tank-class" data-class-id="2">
+            <strong>KV-99 DESTROYER</strong>
+            <span>Heavy · 140 HP · 40 DMG</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Host / Join Tab Switcher -->
+      <div class="mp-tabs-row">
+        <button id="mp-tabbtn-host" class="mp-tab-btn active" type="button" data-action="mp-tab" data-mp-tab="host">CREATE ROOM (HOST)</button>
+        <button id="mp-tabbtn-join" class="mp-tab-btn" type="button" data-action="mp-tab" data-mp-tab="join">JOIN BY CODE</button>
+      </div>
+
+      <!-- HOST PANE -->
+      <div id="mp-tab-host" class="mp-tab-pane active">
+        <div class="mp-code-banner">
+          <div>
+            <div class="mp-label">LIVE P2P ROOM CODE</div>
+            <div id="mp-host-room-code" class="mp-code-display">------</div>
+          </div>
+          <div class="mp-code-actions">
+            <button id="mp-btn-create-room" class="mp-action-btn" type="button" data-action="mp-host-create">NEW ROOM</button>
+            <button id="mp-btn-copy-code" class="mp-action-btn mp-action-btn--ghost" type="button" data-action="mp-copy-code">COPY CODE</button>
+            <button id="mp-btn-copy-link" class="mp-action-btn mp-action-btn--ghost" type="button" data-action="mp-copy-link">COPY LINK</button>
+          </div>
+        </div>
+
+        <div class="mp-roster-header">
+          <span>CONNECTED SQUAD ROSTER</span>
+          <span id="mp-host-count" class="mp-roster-count">0 / 12 TANKS</span>
+        </div>
+        <div id="mp-host-roster-list" class="mp-roster-list"></div>
+
+        <div class="mp-lobby-footer">
+          <span id="mp-host-status-txt" class="mp-status-text">Initializing P2P Host...</span>
+          <button id="mp-btn-start-match" class="mp-deploy-squad-btn" type="button" data-action="mp-start-match">DEPLOY SQUAD TO ARENA &rarr;</button>
+        </div>
+      </div>
+
+      <!-- JOIN PANE -->
+      <div id="mp-tab-join" class="mp-tab-pane">
+        <div class="mp-join-box">
+          <div class="mp-field" style="flex:1">
+            <label for="mp-input-room-code" class="mp-label">ENTER 6-CHAR ROOM CODE</label>
+            <input id="mp-input-room-code" class="mp-code-input" type="text" maxlength="8" placeholder="E.G. K7P9M2" autocomplete="off" />
+          </div>
+          <button id="mp-btn-join-room" class="mp-deploy-squad-btn" type="button" data-action="mp-join-connect">CONNECT P2P &rarr;</button>
+        </div>
+
+        <div id="mp-join-status-banner" class="mp-join-status">Enter the Room Code shared by the Host to establish a direct WebRTC peer connection.</div>
+
+        <div class="mp-roster-header">
+          <span>ROOM ROSTER</span>
+          <span id="mp-join-count" class="mp-roster-count">0 / 12 TANKS</span>
+        </div>
+        <div id="mp-join-roster-list" class="mp-roster-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live In-Game Multiplayer Scoreboard Overlay ([TAB]) -->
+  <div id="mp-scoreboard-overlay" aria-label="Multiplayer Squad Scoreboard">
+    <div class="mp-sb-card">
+      <div class="mp-sb-header">
+        <span>SQUAD SCOREBOARD // <strong id="mp-sb-room-code">LIVE</strong></span>
+        <span class="mp-sb-hint">HOLD [TAB] OR CLICK SQUAD TO TOGGLE</span>
+      </div>
+      <div class="mp-sb-head-row">
+        <span class="mp-sb-col-name">COMMANDER</span>
+        <span class="mp-sb-col-num">KILLS</span>
+        <span class="mp-sb-col-num">DEATHS</span>
+        <span class="mp-sb-col-num">ARMOR</span>
+        <span class="mp-sb-col-num">PING</span>
+      </div>
+      <div id="mp-scoreboard-rows" class="mp-sb-rows"></div>
+    </div>
+  </div>
+
   <div id="modal-options" class="menu-modal-overlay">
       <div class="menu-modal" style="max-width: 680px; max-height: 85vh; overflow-y: auto;">
         <div class="menu-modal-header">
@@ -1117,15 +1331,15 @@
             
             <h2 class="menu-modal-title">GAME OPTIONS &amp; SETTINGS</h2>
           </div>
-          <button class="menu-modal-close" onclick="window.closeMenuModal('modal-options')">&times;</button>
+          <button class="menu-modal-close" type="button" data-action="close-modal" data-modal="modal-options">&times;</button>
         </div>
 
         <!-- Navigation Tabs -->
         <div class="settings-tabs-bar">
-          <button id="tabbtn-graphics" class="settings-tab-btn active" onclick="window.switchSettingsTab('tab-graphics')">GRAPHICS &amp; VISUALS</button>
-          <button id="tabbtn-controls" class="settings-tab-btn" onclick="window.switchSettingsTab('tab-controls')">CONTROLS &amp; CAMERA</button>
-          <button id="tabbtn-audio" class="settings-tab-btn" onclick="window.switchSettingsTab('tab-audio')">AUDIO</button>
-          <button id="tabbtn-intel" class="settings-tab-btn" onclick="window.switchSettingsTab('tab-intel')">SECTOR INTEL</button>
+          <button id="tabbtn-graphics" class="settings-tab-btn active" type="button" data-action="switch-tab" data-tab="tab-graphics">GRAPHICS &amp; VISUALS</button>
+          <button id="tabbtn-controls" class="settings-tab-btn" type="button" data-action="switch-tab" data-tab="tab-controls">CONTROLS &amp; CAMERA</button>
+          <button id="tabbtn-audio" class="settings-tab-btn" type="button" data-action="switch-tab" data-tab="tab-audio">AUDIO</button>
+          <button id="tabbtn-intel" class="settings-tab-btn" type="button" data-action="switch-tab" data-tab="tab-intel">SECTOR INTEL</button>
         </div>
 
         <!-- TAB 1: GRAPHICS & VISUALS -->
@@ -1134,84 +1348,67 @@
           <div class="setting-row">
             <div class="setting-label-row">
               <span class="setting-title">GRAPHICS PRESET (OPTIMIZATION)</span>
-              <span id="txt-preset-val" class="setting-current-val">ULTRA</span>
+              <span id="txt-preset-val" class="setting-current-val">MED</span>
             </div>
-            <p class="setting-desc">Instantly configures resolution scaling, shadow maps, and visual post-processing for your hardware.</p>
+            <p class="setting-desc">Configures render resolution scaling, stylized nature density, and optical effects.</p>
             <div class="preset-card-group">
-              <div id="preset-low" class="preset-card" onclick="window.applyPreset('low')">
+              <div id="preset-low" class="preset-card" role="button" tabindex="0" data-action="set-preset" data-preset="low">
                 <span class="preset-name">LOW</span>
-                <span class="preset-sub">60 FPS Locked</span>
+                <span class="preset-sub">Max Performance</span>
               </div>
-              <div id="preset-med" class="preset-card" onclick="window.applyPreset('med')">
+              <div id="preset-med" class="preset-card active" role="button" tabindex="0" data-action="set-preset" data-preset="med">
                 <span class="preset-name">MEDIUM</span>
                 <span class="preset-sub">Balanced</span>
               </div>
-              <div id="preset-high" class="preset-card" onclick="window.applyPreset('high')">
+              <div id="preset-high" class="preset-card" role="button" tabindex="0" data-action="set-preset" data-preset="high">
                 <span class="preset-name">HIGH</span>
                 <span class="preset-sub">Detailed FX</span>
               </div>
-              <div id="preset-ultra" class="preset-card active" onclick="window.applyPreset('ultra')">
+              <div id="preset-ultra" class="preset-card" role="button" tabindex="0" data-action="set-preset" data-preset="ultra">
                 <span class="preset-name">ULTRA</span>
                 <span class="preset-sub">Max Quality</span>
               </div>
             </div>
           </div>
 
-          <!-- Resolution Scaling (DPI) -->
           <!-- Visual Shading Style: Realistic HD vs Comic Book HD -->
           <div class="setting-row">
             <div class="setting-label-row">
               <span class="setting-title">VISUAL ART STYLE (SHADING ENGINE)</span>
-              <span id="txt-style-val" class="setting-current-val">REALISTIC HD (PBR)</span>
+              <span id="txt-style-val" class="setting-current-val">REALISTIC HD (SMOOTH PBR)</span>
             </div>
-            <p class="setting-desc">Choose between clean, smooth modern PBR 3D rendering or the stylized, high-definition Comic Book Manga Noir aesthetic with crosshatching and halftone shading.</p>
+            <p class="setting-desc">Switch live between clean Realistic HD rendering and stylized Comic Book Manga Noir shading.</p>
             <div class="opt-btn-group">
-              <button class="opt-btn active" id="btn-style-pbr" onclick="window.setVisualStyle('realistic')">REALISTIC HD (SMOOTH PBR)</button>
-              <button class="opt-btn" id="btn-style-comic" onclick="window.setVisualStyle('comic')">COMIC BOOK HD (MANGA NOIR)</button>
+              <button class="opt-btn active" id="btn-style-pbr" type="button" data-action="set-style" data-style="realistic">REALISTIC HD (SMOOTH PBR)</button>
+              <button class="opt-btn" id="btn-style-comic" type="button" data-action="set-style" data-style="comic">COMIC BOOK HD (MANGA NOIR)</button>
             </div>
           </div>
 
           <div class="setting-row">
             <div class="setting-label-row">
               <span class="setting-title">RENDER RESOLUTION SCALE (DPI)</span>
-              <span id="txt-scale-val" class="setting-current-val">1.25x (HIGH RES)</span>
+              <span id="txt-scale-val" class="setting-current-val">1.0x</span>
             </div>
-            <p class="setting-desc">Adjusts internal rendering pixel density. Lower for smooth 60 FPS on laptops, higher for crystal clarity.</p>
+            <p class="setting-desc">Adjusts internal rendering pixel density for crispness vs smooth frame pacing.</p>
             <div class="opt-btn-group">
-              <button class="opt-btn" id="btn-scale-75" onclick="window.setResolutionScale(0.75, '0.75x (PERFORMANCE)')">0.75x PERFORMANCE</button>
-              <button class="opt-btn" id="btn-scale-100" onclick="window.setResolutionScale(1.0, '1.0x (NATIVE 1080P)')">1.0x NATIVE (1080P)</button>
-              <button class="opt-btn active" id="btn-scale-125" onclick="window.setResolutionScale(1.25, '1.25x (HIGH RES)')">1.25x HIGH RES</button>
-              <button class="opt-btn" id="btn-scale-150" onclick="window.setResolutionScale(1.5, '1.5x (ULTRA RETINA)')">1.5x ULTRA RETINA</button>
+              <button class="opt-btn" id="btn-scale-75" type="button" data-action="set-scale" data-scale="0.75">0.75x PERFORMANCE</button>
+              <button class="opt-btn active" id="btn-scale-100" type="button" data-action="set-scale" data-scale="1.0">1.0x NATIVE</button>
+              <button class="opt-btn" id="btn-scale-125" type="button" data-action="set-scale" data-scale="1.25">1.25x HIGH RES</button>
+              <button class="opt-btn" id="btn-scale-150" type="button" data-action="set-scale" data-scale="1.5">1.5x ULTRA</button>
             </div>
           </div>
 
-          <!-- Dynamic Shadows -->
+          <!-- Stylized Terrain Boulders & Meadow Density -->
           <div class="setting-row">
             <div class="setting-label-row">
-              <span class="setting-title">SHADOW QUALITY (DYNAMIC MAPS)</span>
-              <span id="txt-shadow-val" class="setting-current-val">ULTRA (2048px)</span>
+              <span class="setting-title">STYLIZED BIOME PROPS (ROCKS &amp; TUFTS)</span>
+              <span id="txt-foliage-val" class="setting-current-val">BALANCED (DEFAULT)</span>
             </div>
-            <p class="setting-desc">Calculates high-definition directional sunlight casting and tank track shadows.</p>
+            <p class="setting-desc">Controls batched InstancedMesh boulder clusters and meadow grass tufts along flanking terrain.</p>
             <div class="opt-btn-group">
-              <button class="opt-btn active" id="btn-shadow-off" onclick="window.setShadowQuality('off')">DISABLED</button>
-              <button class="opt-btn" id="btn-shadow-low" onclick="window.setShadowQuality('low')">LOW (512px)</button>
-              <button class="opt-btn" id="btn-shadow-med" onclick="window.setShadowQuality('med')">MEDIUM (1024px)</button>
-              <button class="opt-btn" id="btn-shadow-ultra" onclick="window.setShadowQuality('ultra')">ULTRA (2048px)</button>
-            </div>
-          </div>
-
-          <!-- Bloom & Glow -->
-          <div class="setting-row">
-            <div class="setting-label-row">
-              <span class="setting-title">BLOOM &amp; LIGHT GLOW</span>
-              <span id="txt-bloom-val" class="setting-current-val">VIBRANT (0.6)</span>
-            </div>
-            <p class="setting-desc">Enhances muzzle flash intensity, tank headlamp optics, and ambient atmospheric haze.</p>
-            <div class="opt-btn-group">
-              <button class="opt-btn" id="btn-bloom-off" onclick="window.setBloom(0.0, 'OFF')">OFF</button>
-              <button class="opt-btn" id="btn-bloom-subtle" onclick="window.setBloom(0.3, 'SUBTLE (0.3)')">SUBTLE (0.3)</button>
-              <button class="opt-btn active" id="btn-bloom-vibrant" onclick="window.setBloom(0.6, 'VIBRANT (0.6)')">VIBRANT (0.6)</button>
-              <button class="opt-btn" id="btn-bloom-cinematic" onclick="window.setBloom(0.9, 'CINEMATIC (0.9)')">CINEMATIC (0.9)</button>
+              <button class="opt-btn" id="btn-foliage-low" type="button" data-action="set-foliage" data-foliage="low">COMPACT</button>
+              <button class="opt-btn active" id="btn-foliage-med" type="button" data-action="set-foliage" data-foliage="med">BALANCED</button>
+              <button class="opt-btn" id="btn-foliage-high" type="button" data-action="set-foliage" data-foliage="high">RICH BIOME</button>
             </div>
           </div>
 
@@ -1219,28 +1416,13 @@
           <div class="setting-row">
             <div class="setting-label-row">
               <span class="setting-title">CHROMATIC LENS ABERRATION</span>
-              <span id="txt-chroma-val" class="setting-current-val">MILD (0.0015)</span>
+              <span id="txt-chroma-val" class="setting-current-val">DISABLED</span>
             </div>
-            <p class="setting-desc">Simulates physical optical dispersion across wide focal lengths and high-speed maneuvers.</p>
+            <p class="setting-desc">Simulates subtle optical dispersion across high-speed turbine maneuvers.</p>
             <div class="opt-btn-group">
-              <button class="opt-btn" id="btn-chroma-off" onclick="window.setChromaticAberration(0.0, 'DISABLED')">DISABLED</button>
-              <button class="opt-btn active" id="btn-chroma-mild" onclick="window.setChromaticAberration(0.0015, 'MILD (0.0015)')">MILD</button>
-              <button class="opt-btn" id="btn-chroma-intense" onclick="window.setChromaticAberration(0.0028, 'INTENSE (0.0028)')">INTENSE</button>
-            </div>
-          </div>
-
-          <!-- Anisotropic Texture Filtering -->
-          <div class="setting-row">
-            <div class="setting-label-row">
-              <span class="setting-title">ANISOTROPIC TEXTURE FILTERING</span>
-              <span id="txt-aniso-val" class="setting-current-val">16x ULTRA</span>
-            </div>
-            <p class="setting-desc">Preserves crisp road asphalt, rock surfaces, and terrain details at oblique camera angles.</p>
-            <div class="opt-btn-group">
-              <button class="opt-btn" id="btn-aniso-2" onclick="window.setAnisotropy(2)">2x FAST</button>
-              <button class="opt-btn" id="btn-aniso-4" onclick="window.setAnisotropy(4)">4x BALANCED</button>
-              <button class="opt-btn" id="btn-aniso-8" onclick="window.setAnisotropy(8)">8x HIGH</button>
-              <button class="opt-btn active" id="btn-aniso-16" onclick="window.setAnisotropy(16)">16x ULTRA</button>
+              <button class="opt-btn active" id="btn-chroma-off" type="button" data-action="set-chroma" data-chroma="0.0">DISABLED</button>
+              <button class="opt-btn" id="btn-chroma-mild" type="button" data-action="set-chroma" data-chroma="0.0015">MILD</button>
+              <button class="opt-btn" id="btn-chroma-intense" type="button" data-action="set-chroma" data-chroma="0.0028">INTENSE</button>
             </div>
           </div>
 
@@ -1252,8 +1434,8 @@
             </div>
             <p class="setting-desc">Renders real-time hardware telemetry and frame pacing badge on the upper tactical HUD.</p>
             <div class="opt-btn-group">
-              <button class="opt-btn active" id="btn-fps-on" onclick="window.toggleFpsCounter(true)">ENABLED (ON)</button>
-              <button class="opt-btn" id="btn-fps-off" onclick="window.toggleFpsCounter(false)">HIDDEN (OFF)</button>
+              <button class="opt-btn active" id="btn-fps-on" type="button" data-action="set-fps" data-fps="true">ENABLED (ON)</button>
+              <button class="opt-btn" id="btn-fps-off" type="button" data-action="set-fps" data-fps="false">HIDDEN (OFF)</button>
             </div>
           </div>
         </div>
@@ -1264,14 +1446,14 @@
           <div class="setting-row">
             <div class="setting-label-row">
               <span class="setting-title">MOUSE LOOK SENSITIVITY</span>
-              <span id="txt-sens-val" class="setting-current-val">1.0x (DEFAULT)</span>
+              <span id="txt-sens-val" class="setting-current-val">1.0x</span>
             </div>
             <p class="setting-desc">Tunes mouse yaw/pitch camera orbit rate and fine optical aiming response.</p>
             <div class="opt-btn-group">
-              <button class="opt-btn" id="btn-sens-50" onclick="window.setMouseSensitivity(0.5, '0.5x (SLOW)')">0.5x SLOW</button>
-              <button class="opt-btn active" id="btn-sens-100" onclick="window.setMouseSensitivity(1.0, '1.0x (DEFAULT)')">1.0x DEFAULT</button>
-              <button class="opt-btn" id="btn-sens-150" onclick="window.setMouseSensitivity(1.5, '1.5x (FAST)')">1.5x FAST</button>
-              <button class="opt-btn" id="btn-sens-200" onclick="window.setMouseSensitivity(2.0, '2.0x (PRO)')">2.0x PRO</button>
+              <button class="opt-btn" id="btn-sens-50" type="button" data-action="set-sens" data-sens="0.5">0.5x SLOW</button>
+              <button class="opt-btn active" id="btn-sens-100" type="button" data-action="set-sens" data-sens="1.0">1.0x DEFAULT</button>
+              <button class="opt-btn" id="btn-sens-150" type="button" data-action="set-sens" data-sens="1.5">1.5x FAST</button>
+              <button class="opt-btn" id="btn-sens-200" type="button" data-action="set-sens" data-sens="2.0">2.0x PRO</button>
             </div>
           </div>
 
@@ -1279,12 +1461,12 @@
           <div class="setting-row">
             <div class="setting-label-row">
               <span class="setting-title">INVERT VERTICAL LOOK (Y-AXIS)</span>
-              <span id="txt-invert-val" class="setting-current-val">OFF</span>
+              <span id="txt-invert-val" class="setting-current-val">NORMAL (OFF)</span>
             </div>
-            <p class="setting-desc">Inverts pitch when moving the mouse up and down (flight simulator style).</p>
+            <p class="setting-desc">Inverts pitch when moving the mouse or swiping up and down.</p>
             <div class="opt-btn-group">
-              <button class="opt-btn active" id="btn-invert-off" onclick="window.setInvertPitch(false)">NORMAL (OFF)</button>
-              <button class="opt-btn" id="btn-invert-on" onclick="window.setInvertPitch(true)">INVERTED (ON)</button>
+              <button class="opt-btn active" id="btn-invert-off" type="button" data-action="set-invert" data-invert="false">NORMAL (OFF)</button>
+              <button class="opt-btn" id="btn-invert-on" type="button" data-action="set-invert" data-invert="true">INVERTED (ON)</button>
             </div>
           </div>
 
@@ -1296,9 +1478,9 @@
             </div>
             <p class="setting-desc">Switch mobile hull driving scheme while aiming the 360&deg; turret independently.</p>
             <div class="opt-btn-group">
-              <button class="opt-btn active" id="btn-mob-mode-dpad" onclick="window.setMobileDriveMode('dpad')">D-PAD (WASD)</button>
-              <button class="opt-btn" id="btn-mob-mode-buttons" onclick="window.setMobileDriveMode('buttons')">L / R + PEDALS</button>
-              <button class="opt-btn" id="btn-mob-mode-stick" onclick="window.setMobileDriveMode('stick')">PRO JOYSTICK</button>
+              <button class="opt-btn active" id="btn-mob-mode-dpad" type="button" data-action="set-mob-mode" data-mob-mode="dpad">D-PAD (WASD)</button>
+              <button class="opt-btn" id="btn-mob-mode-buttons" type="button" data-action="set-mob-mode" data-mob-mode="buttons">L / R + PEDALS</button>
+              <button class="opt-btn" id="btn-mob-mode-stick" type="button" data-action="set-mob-mode" data-mob-mode="stick">PRO JOYSTICK</button>
             </div>
           </div>
 
@@ -1309,7 +1491,7 @@
               <span class="setting-current-val">WINDOWED / FULLSCREEN</span>
             </div>
             <div class="opt-btn-group">
-              <button class="opt-btn" onclick="window.toggleFullscreen()">TOGGLE FULLSCREEN [F11]</button>
+              <button class="opt-btn" type="button" data-action="toggle-fullscreen">TOGGLE FULLSCREEN [F11]</button>
             </div>
           </div>
 
@@ -1323,8 +1505,8 @@
               <span style="color: #00ffaa; font-weight: 700;">W / A / S / D</span>
               <span style="color: #c9cdd4;">Drive Caterpillar Treads (Forward, Steer Left, Reverse, Steer Right)</span>
 
-              <span style="color: #00ffaa; font-weight: 700;">MOUSE MOVE</span>
-              <span style="color: #c9cdd4;">360&deg; Commander View &amp; Turret Traversal</span>
+              <span style="color: #00ffaa; font-weight: 700;">MOUSE / ARROWS</span>
+              <span style="color: #c9cdd4;">360&deg; Commander View &amp; 4-Directional Precision Turret Aim</span>
 
               <span style="color: #00ffaa; font-weight: 700;">HOLD RIGHT-CLICK</span>
               <span style="color: #c9cdd4;">High-Precision Optical Aim (Aligns Cannon)</span>
@@ -1337,6 +1519,9 @@
 
               <span style="color: #00ffaa; font-weight: 700;">LEFT SHIFT</span>
               <span style="color: #c9cdd4;">Engage Turbo Boost Turbine</span>
+
+              <span style="color: #00ffaa; font-weight: 700;">ALT KEY</span>
+              <span style="color: #c9cdd4;">Toggle In-Game Tactical Chat (Type + Press ENTER to Send)</span>
 
               <span style="color: #00ffaa; font-weight: 700;">ESC KEY</span>
               <span style="color: #c9cdd4;">Pause Combat Simulation &amp; Access Tactical Command Deck</span>
@@ -1354,8 +1539,8 @@
             </div>
             <p class="setting-desc">Toggles tank diesel engine roar, 88mm cannon breech firing, track suspension clatter, and UI sounds.</p>
             <div class="opt-btn-group">
-              <button class="opt-btn active" id="btn-audio-on" onclick="window.setAudioMuted(false)">SFX ENABLED</button>
-              <button class="opt-btn" id="btn-audio-off" onclick="window.setAudioMuted(true)">SFX MUTED</button>
+              <button class="opt-btn active" id="btn-audio-on" type="button" data-action="set-muted" data-muted="false">SFX ENABLED</button>
+              <button class="opt-btn" id="btn-audio-off" type="button" data-action="set-muted" data-muted="true">SFX MUTED</button>
             </div>
           </div>
 
@@ -1365,7 +1550,7 @@
               <span class="setting-title">MASTER AUDIO VOLUME</span>
               <span id="txt-vol-val" class="setting-current-val">100%</span>
             </div>
-            <input id="slider-volume" type="range" min="0" max="100" value="100" class="setting-slider" oninput="window.setMasterVolume(this.value)" />
+            <input id="slider-volume" type="range" min="0" max="100" value="100" class="setting-slider" />
           </div>
         </div>
 
@@ -1384,17 +1569,14 @@
         <!-- Modal Footer -->
         <div style="margin-top: 24px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #272935; padding-top: 16px;">
           <span style="font-size: 11px; color: #686a77; font-weight: 700;">SETTINGS SAVED AUTOMATICALLY</span>
-          <button class="btn-modal-close-cta" onclick="window.closeMenuModal('modal-options')">
+          <button class="btn-modal-close-cta" type="button" data-action="close-modal" data-modal="modal-options">
             <span>CLOSE</span>
           </button>
         </div>
       </div>
     </div>
 
-    
-
-  <script src="/src/ui/mobile-controls.js?v=5.0.0"></script>
-  <script src="/src/ui/game-ui.js?v=5.0.0"></script>
+  <script type="module" src="/src/main.js?v=13.0.0"></script>
 </body>
 
 </html>

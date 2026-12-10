@@ -4,6 +4,9 @@ Thumbs.db
 *.log
 .vscode/
 .idea/
+.vercel/
+__pycache__/
+*.py[cod]
 
 # Intermediate crop/debug artifacts
 *crop*.png

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>WWT Peer Node</title>
+</head>
+<body>
+  <script type="module">
+    import { P2PNetworkManager } from '/src/net/p2p-network.js';
+    import { ARENA_SPAWN_SLOTS } from '/src/net/multiplayer-arena.js';
+
+    const params = new URLSearchParams(location.search);
+    const room = params.get('room');
+    const slot = Number(params.get('slot') || 2);
+    const colorId = Number(params.get('color') || slot);
+    const callsign = params.get('name') || `BOT-${slot}`;
+
+    const net = new P2PNetworkManager();
+    await net.joinRoom(room, { callsign, colorId });
+
+    const pad = ARENA_SPAWN_SLOTS[slot % ARENA_SPAWN_SLOTS.length];
+    let angle = pad.yaw;
+    let t = 0;
+
+    setInterval(() => {
+      if (net.status !== 'connected') return;
+      t += 0.05;
+      angle += 0.03;
+      const rx = pad.x + Math.cos(t * 0.7) * 2.4;
+      const rz = pad.z + Math.sin(t * 0.7) * 2.4;
+      const qy = Math.sin(angle * 0.5);
+      const qw = Math.cos(angle * 0.5);
+      net.sendState({
+        id: net.peerId,
+        x: +rx.toFixed(3),
+        y: 3.14,
+        z: +rz.toFixed(3),
+        qx: 0,
+        qy: +qy.toFixed(4),
+        qz: 0,
+        qw: +qw.toFixed(4),
+        vx: +(-Math.sin(t * 0.7) * 1.6).toFixed(2),
+        vz: +(Math.cos(t * 0.7) * 1.6).toFixed(2),
+        yr: 0.4,
+        spd: 3.5,
+        ty: +(Math.sin(t) * 0.8).toFixed(3),
+        bp: 0,
+        b: slot % 3 === 0,
+        c: net.localProfile.colorId,
+        hp: 100,
+        alive: true
+      });
+    }, 50);
+
+    // Periodic live shot visual on some peers
+    setInterval(() => {
+      if (net.status !== 'connected' || slot % 2 !== 0) return;
+      net.sendEventToHost({
+        type: 'shoot',
+        x: pad.x,
+        y: 3.9,
+        z: pad.z,
+        dx: Math.cos(angle),
+        dy: 0,
+        dz: -Math.sin(angle)
+      });
+    }, 2200 + slot * 190);
+  </script>
+</body>
+</html>
