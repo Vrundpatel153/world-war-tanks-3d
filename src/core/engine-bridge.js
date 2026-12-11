@@ -75,9 +75,9 @@ export class EngineBridge {
           window.__wwtSurfaceSolver?.ensureAreaIndex?.(this.app.world.robot);
         }
       }
-      const rdr = this.app?.renderer;
-      const cam = this.app?.camera?.instance;
-      if (!rdr || !cam || typeof rdr.compile !== 'function') return;
+      const rdr = this.app?.renderer?.instance || this.app?.renderer;
+      const cam = this.app?.camera?.activeInstance || this.app?.camera?.instance;
+      if (!rdr || !cam || (typeof rdr.compile !== 'function' && typeof rdr.compileAsync !== 'function')) return;
 
       const fwd = cam.getWorldDirection ? cam.getWorldDirection(new cam.position.constructor()) : null;
       const warmX = cam.position.x + (fwd ? fwd.x * 6 : 0);
@@ -98,26 +98,39 @@ export class EngineBridge {
         obj.visible = true;
       };
 
+      const restoreOpacities = [];
       if (includePools) {
         const bm = this.app?.world?.bulletSystem;
         const vfx = window.__wwt?.vfxPool;
         tempShow(this.app?.world?.boostEngine?.mesh);
-        tempShow(bm?.pools?.DEFAULT?.[0]?.mesh);
-        tempShow(bm?.pools?.FODDER?.[0]?.mesh);
-        tempShow(bm?.pools?.BOSS?.[0]?.mesh);
+        for (const key of ['DEFAULT', 'FODDER', 'BOSS']) {
+          const b0 = bm?.pools?.[key]?.[0];
+          if (b0) {
+            tempShow(b0.mesh);
+            if (b0.mesh?.traverse) b0.mesh.traverse(ch => tempShow(ch, false));
+            tempShow(b0.trailMesh || b0.trail);
+          }
+        }
         tempShow(bm?.particlePool?.[0]?.sprite);
         for (const mf of [bm?.muzzleFlash, bm?.fodderMuzzleFlash, bm?.bossMuzzleFlash]) {
           if (mf?.mesh) {
             tempShow(mf.mesh);
             if (mf.slots?.[0]?.group) tempShow(mf.slots[0].group, false);
             if (mf.slots?.[0]?.states) {
-              for (const st of mf.slots[0].states) tempShow(st?.mesh, false);
+              for (const st of mf.slots[0].states) {
+                tempShow(st?.mesh, false);
+                if (st?.material && st.material.opacity === 0) {
+                  restoreOpacities.push({ mat: st.material, op: 0 });
+                  st.material.opacity = 0.01;
+                }
+              }
             }
           }
         }
         const exSys = this.app?.world?.explosionSystem;
         if (exSys?.effects) {
           for (const ef of exSys.effects) {
+            if (ef?.mesh) tempShow(ef.mesh);
             if (ef?.group) tempShow(ef.group);
             if (ef?.pyramidPools) {
               ef.pyramidPools.forEach(p => p?.meshes?.forEach(m => tempShow(m)));
@@ -139,7 +152,16 @@ export class EngineBridge {
         }
       }
 
-      rdr.compile(sc, cam);
+      if (typeof rdr.compile === 'function') {
+        rdr.compile(sc, cam);
+      }
+      if (typeof rdr.render === 'function') {
+        rdr.render(sc, cam);
+      }
+
+      for (const it of restoreOpacities) {
+        it.mat.opacity = it.op;
+      }
 
       for (const it of restoreVis) {
         it.obj.visible = it.vis;
@@ -477,6 +499,7 @@ export class EngineBridge {
 
     this._syncAudioGain();
     this._notifyMenuState();
+    this.warmActiveScene(true);
     this.requestPointerLock();
   }
 
