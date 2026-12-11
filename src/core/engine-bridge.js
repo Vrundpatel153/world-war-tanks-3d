@@ -100,37 +100,36 @@ export class EngineBridge {
 
       if (includePools) {
         const bm = this.app?.world?.bulletSystem;
-        const expSys = this.app?.world?.explosionSystem;
-        const bSmoke = this.app?.world?.bulletSmoke;
         const vfx = window.__wwt?.vfxPool;
         tempShow(this.app?.world?.boostEngine?.mesh);
         tempShow(bm?.pools?.DEFAULT?.[0]?.mesh);
         tempShow(bm?.pools?.FODDER?.[0]?.mesh);
         tempShow(bm?.pools?.BOSS?.[0]?.mesh);
+        tempShow(bm?.particlePool?.[0]?.sprite);
         for (const mf of [bm?.muzzleFlash, bm?.fodderMuzzleFlash, bm?.bossMuzzleFlash]) {
           if (mf?.mesh) {
             tempShow(mf.mesh);
-            if (mf.slots?.[0]?.group) {
-              tempShow(mf.slots[0].group, false);
-              if (Array.isArray(mf.slots[0].states)) {
-                for (const st of mf.slots[0].states) {
-                  if (st?.mesh) tempShow(st.mesh, false);
-                }
-              }
+            if (mf.slots?.[0]?.group) tempShow(mf.slots[0].group, false);
+            if (mf.slots?.[0]?.states) {
+              for (const st of mf.slots[0].states) tempShow(st?.mesh, false);
             }
           }
         }
-        if (expSys && Array.isArray(expSys.effects)) {
-          for (const ef of expSys.effects) {
-            if (typeof ef?.warmup === 'function') {
-              try { ef.warmup(rdr, cam); } catch {}
+        const exSys = this.app?.world?.explosionSystem;
+        if (exSys?.effects) {
+          for (const ef of exSys.effects) {
+            if (ef?.group) tempShow(ef.group);
+            if (ef?.pyramidPools) {
+              ef.pyramidPools.forEach(p => p?.meshes?.forEach(m => tempShow(m)));
+            }
+            if (ef?.batches) {
+              ef.batches.forEach(b => tempShow(b?.mesh, false));
             }
           }
         }
-        if (bSmoke?.mesh) {
-          tempShow(bSmoke.mesh);
-          if (bSmoke.batch?.mesh) tempShow(bSmoke.batch.mesh, false);
-        }
+        const smSys = this.app?.world?.smokeSystem;
+        if (smSys?.mesh) tempShow(smSys.mesh);
+        if (smSys?.group) tempShow(smSys.group);
         tempShow(vfx?._tracerPool?.[0]?.mesh);
         tempShow(vfx?._explosionPool?.[0]?.mesh);
         tempShow(vfx?._dustPool?.[0]?.mesh);
@@ -141,17 +140,6 @@ export class EngineBridge {
       }
 
       rdr.compile(sc, cam);
-
-      if (includePools) {
-        const expSys = this.app?.world?.explosionSystem;
-        if (expSys && Array.isArray(expSys.effects)) {
-          for (const ef of expSys.effects) {
-            if (typeof ef?.restoreWarmup === 'function') {
-              try { ef.restoreWarmup(); } catch {}
-            }
-          }
-        }
-      }
 
       for (const it of restoreVis) {
         it.obj.visible = it.vis;
@@ -293,22 +281,6 @@ export class EngineBridge {
 
     this.applySettings();
     this.warmActiveScene(true);
-
-    // Ensure async VFX textures (.ktx2 / smoke / explosions) compile cleanly once ready
-    const asyncWarmups = [
-      this.app?.world?.bulletSystem?.muzzleFlash?.readyPromise,
-      this.app?.world?.bulletSystem?.fodderMuzzleFlash?.readyPromise,
-      this.app?.world?.bulletSystem?.bossMuzzleFlash?.readyPromise,
-      this.app?.world?.explosionSystem?.readyPromise,
-      this.app?.world?.bulletSmoke?.readyPromise
-    ].filter(Boolean);
-    if (asyncWarmups.length > 0) {
-      Promise.allSettled(asyncWarmups).then(() => {
-        if (!this.hasStartedGame || this.isMenuOpen) {
-          this.warmActiveScene(true);
-        }
-      });
-    }
 
     if (!this.hasStartedGame) {
       this.openMenu();
