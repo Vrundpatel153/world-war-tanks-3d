@@ -320,12 +320,17 @@ export class EngineBridge {
         if (!this.hasStartedGame && this.isMenuOpen) {
           const r = this.app?.world?.robot;
           if (r?.model?.default) {
+            r.joyTween?.kill?.();
+            r.joyTween = null;
+            r.isJoyActive = false;
             r.model.default.visible = true;
-            if (r.model.default.scale.x < 0.1) r.model.default.scale.setScalar(0.9);
+            r.model.default.scale.setScalar(0.9);
+            r.model.default.position.set(0, r.modelGroundOffsetY || 0, 0);
+            r.model.default.quaternion.identity();
+            r.handleHopAnimation?.();
           }
-          r?.handleHopAnimation?.();
         }
-      }, 420);
+      }, 450);
     }
 
     for (const fn of this._readyCallbacks) {
