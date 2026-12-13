@@ -3662,7 +3662,7 @@ body.craze-mode-active:not(.in-menu-mode) #craze-dmg-numbers {
 }
 
 #solo-wave-banner {
-  top: 44px !important;
+  top: 72px !important;
   background: rgba(0, 0, 0, 0.38) !important;
   border: none !important;
   clip-path: none !important;
@@ -3673,7 +3673,7 @@ body.craze-mode-active:not(.in-menu-mode) #craze-dmg-numbers {
 }
 
 body.mobile-controls-visible #solo-wave-banner {
-  top: 78px !important;
+  top: 98px !important;
   font-size: 10px !important;
 }
 
