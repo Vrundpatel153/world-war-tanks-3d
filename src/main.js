@@ -17,6 +17,7 @@ import { AimDpadController } from './input/aim-dpad.js';
 import { P2PNetworkManager } from './net/p2p-network.js';
 import { CareerTracker } from './game/game-modes.js';
 import { CrazeFeaturesController } from './game/craze-arena.js';
+import { EquipmentManager } from './game/equipment-manager.js';
 import { MultiplayerArena } from './net/multiplayer-arena.js';
 import { SoloGrasslandPatrol } from './world/solo-grassland-patrol.js';
 import { ChatController } from './ui/chat-controller.js';
@@ -36,6 +37,7 @@ function bootstrap() {
   const aimDpad = new AimDpadController(bridge);
   const p2pNetwork = new P2PNetworkManager();
   const craze = new CrazeFeaturesController(bridge, p2pNetwork, career);
+  const equipment = new EquipmentManager(bridge);
 
   const mpArena = new MultiplayerArena(p2pNetwork, bridge, { vfxPool, collision, craze, career });
   const chat = new ChatController(bridge, p2pNetwork);
@@ -65,6 +67,7 @@ function bootstrap() {
   mpArena.mount();
   chat.mount();
   soloPatrol.mount();
+  equipment.mount();
   menus.mount();
   hud.start();
   bridge.startBootWatch(progress => menus.updateBootProgress(progress));
@@ -78,6 +81,7 @@ function bootstrap() {
     collision,
     career,
     craze,
+    equipment,
     mobile,
     aimDpad,
     p2pNetwork,

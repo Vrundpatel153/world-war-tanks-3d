@@ -49,7 +49,8 @@ if(this.cinematic) this.cinematic.weight = 0;
 this.instance.position.copy(this.viewAPosition);
 this.instance.lookAt(this.viewAFocus);
 let isAimActive=this.isAiming||this.isAimFixed;
-let targetFov=isAimActive?24:(document.body.classList.contains("is-boosting")?41:35);
+let isSniper = window.__wwt?.equipment?.activeWeapon === 'sniper';
+let targetFov=isAimActive ? (isSniper ? (this._sniperFov ?? 14) : 24) : (document.body.classList.contains("is-boosting")?41:35);
 if(Math.abs(this.instance.fov-targetFov)>0.1){
     this.instance.fov+=(targetFov-this.instance.fov)*0.18;
     this.instance.updateProjectionMatrix();
@@ -164,7 +165,11 @@ this.instance.updateMatrixWorld(!0),this.updateOptimalArea()})}initZoom(){this.z
             if(ev.target && ev.target.closest && ev.target.closest(".about-page, .statue-page, .case-study-page, .hanzii-page, .email-popup, .submit-item-popup, [role='dialog'], textarea, input, select, button")) return;
             const delta = ev.deltaY > 0 ? 0.55 : -0.55;
             if(this.isAiming || this.isAimFixed){
-                this._userZoomAim = Math.max(2.0, Math.min(6.2, (this._userZoomAim || 4.2) + delta));
+                if(window.__wwt?.equipment?.activeWeapon === 'sniper'){
+                    this._sniperFov = Math.max(8, Math.min(24, (this._sniperFov ?? 14) + (ev.deltaY > 0 ? 2.5 : -2.5)));
+                } else {
+                    this._userZoomAim = Math.max(2.0, Math.min(6.2, (this._userZoomAim || 4.2) + delta));
+                }
             } else {
                 this._userZoomDrive = Math.max(4.2, Math.min(10.5, (this._userZoomDrive || 6.8) + delta));
             }

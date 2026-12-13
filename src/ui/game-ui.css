@@ -1487,7 +1487,93 @@ body[data-mob-mode="stick"] #mob-move-zone {
 }
 
 /* Mobile Landscape HUD Layout Cleanup (Compact, thumb-free corners) */
-body.mobile-controls-visible .tank-controls-bar {
+body.mobile-controls-visible /* Hide legacy prebuilt HUD containers & gameplay controls bar (controls live in Pause/Menu -> Controls) */
+.health-container,
+.items-container,
+.tank-controls-bar {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* 4-Slot Tactical Equipment Dock (Bottom Center) */
+.equip-dock {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 88;
+  pointer-events: auto;
+}
+
+.equip-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 74px;
+  padding: 6px 10px;
+  background: rgba(9, 13, 19, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-top: 2px solid var(--eq-c, #38bdf8);
+  border-radius: 5px;
+  color: #f8fafc;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.equip-slot:hover {
+  transform: translateY(-2px);
+  border-color: var(--eq-c, #38bdf8);
+}
+
+.equip-slot.is-active {
+  border-color: var(--eq-c, #38bdf8);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+  background: rgba(15, 23, 42, 0.95);
+}
+
+.equip-slot.is-empty {
+  opacity: 0.42;
+}
+
+.eq-key {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  font-size: 8px;
+  font-weight: 900;
+  color: #94a3b8;
+}
+
+.eq-name {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #f1f5f9;
+  margin-top: 2px;
+}
+
+.eq-meta {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--eq-c, #38bdf8);
+}
+
+body.mobile-controls-visible .equip-dock {
+  bottom: 10px;
+  gap: 5px;
+}
+
+body.mobile-controls-visible .equip-slot {
+  min-width: 58px;
+  padding: 4px 6px;
+}
+
+.tank-controls-bar-disabled {
   display: none !important;
 }
 
@@ -3678,7 +3764,93 @@ body.craze-mode-active:not(.in-menu-mode) #craze-dmg-numbers {
   display: none !important;
 }
 
+/* Hide legacy prebuilt HUD containers & gameplay controls bar (controls live in Pause/Menu -> Controls) */
+.health-container,
+.items-container,
 .tank-controls-bar {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* 4-Slot Tactical Equipment Dock (Bottom Center) */
+.equip-dock {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 88;
+  pointer-events: auto;
+}
+
+.equip-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 74px;
+  padding: 6px 10px;
+  background: rgba(9, 13, 19, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-top: 2px solid var(--eq-c, #38bdf8);
+  border-radius: 5px;
+  color: #f8fafc;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.equip-slot:hover {
+  transform: translateY(-2px);
+  border-color: var(--eq-c, #38bdf8);
+}
+
+.equip-slot.is-active {
+  border-color: var(--eq-c, #38bdf8);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+  background: rgba(15, 23, 42, 0.95);
+}
+
+.equip-slot.is-empty {
+  opacity: 0.42;
+}
+
+.eq-key {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  font-size: 8px;
+  font-weight: 900;
+  color: #94a3b8;
+}
+
+.eq-name {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #f1f5f9;
+  margin-top: 2px;
+}
+
+.eq-meta {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--eq-c, #38bdf8);
+}
+
+body.mobile-controls-visible .equip-dock {
+  bottom: 10px;
+  gap: 5px;
+}
+
+body.mobile-controls-visible .equip-slot {
+  min-width: 58px;
+  padding: 4px 6px;
+}
+
+.tank-controls-bar-disabled {
   background: rgba(10, 13, 12, 0.66) !important;
   border: 1px solid rgba(255, 255, 255, 0.10) !important;
   border-radius: 4px !important;

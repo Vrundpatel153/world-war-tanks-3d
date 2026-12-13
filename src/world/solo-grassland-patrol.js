@@ -511,6 +511,10 @@ export class SoloGrasslandPatrol {
     const world = this.bridge.app?.world;
     const robot = world?.robot;
     if (!robot || robot.isDead) return;
+    if (window.__wwt?.equipment?.isShieldActive?.()) {
+      this.vfxPool?.spawnExplosion?.(world.scene, hitPos, '#38bdf8', 0.95);
+      return;
+    }
     robot.maxHealth = robot.maxHealth || 100;
     robot.health = Math.max(0, (robot.health ?? 100) - dmg);
     this.vfxPool?.spawnExplosion?.(world.scene, hitPos, '#ef4444', 1.15);
@@ -830,8 +834,11 @@ export class SoloGrasslandPatrol {
 
       if (hitEnemy) {
         p.userData._soloHitConsumed = true;
-        const shotDist = getProjectileTravelDistance(p, pos);
-        const scaledDmg = computeBallisticDamage(baseDmg, shotDist);
+        const shotDist = p.userData._sniperShot ? 10 : getProjectileTravelDistance(p, pos);
+        const effBase = p.userData._shotgunPellet
+          ? (window.__wwt?.equipment?.getActiveShotDamageScale?.(baseDmg, true) ?? Math.round(baseDmg * 0.48))
+          : baseDmg;
+        const scaledDmg = computeBallisticDamage(effBase, shotDist);
         this._damageEnemy(hitEnemy, scaledDmg, pos);
         p.destroy?.();
         list.splice(i, 1);

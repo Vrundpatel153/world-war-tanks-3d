@@ -506,6 +506,7 @@ export class EngineBridge {
       if (app.world?.controller) app.world.controller.inputEnabled = true;
       if (!this.hasStartedGame) {
         this.resetAmmo();
+        window.__wwt?.equipment?.resetForMatch?.();
       }
 
       const pw = app.world?.physicsWorld;

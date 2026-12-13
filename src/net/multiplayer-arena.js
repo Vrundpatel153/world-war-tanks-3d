@@ -800,6 +800,12 @@ export class MultiplayerArena {
     }
 
     if (ev.targetId === this.net.peerId) {
+      if (window.__wwt?.equipment?.isShieldActive?.()) {
+        if (ev.px !== undefined) {
+          this.vfxPool?.spawnExplosion?.(scene, this._tmpVecA.set(ev.px, ev.py || 3.6, ev.pz), '#38bdf8', 0.95);
+        }
+        return;
+      }
       this._localHp = ev.hp;
       this._syncLocalHealthToEngine(ev.hp);
       if (this._hitVignette) {
@@ -1302,8 +1308,11 @@ export class MultiplayerArena {
         if (hitRt) {
           p.userData._mpHitSent = true;
           const baseDmg = this.craze?.isActive ? this.craze.getActiveShotDamage() : DEFAULT_SHOT_DAMAGE;
-          const shotDist = getProjectileTravelDistance(p, pos);
-          const scaledDmg = computeBallisticDamage(baseDmg, shotDist);
+          const shotDist = p.userData._sniperShot ? 10 : getProjectileTravelDistance(p, pos);
+          const effBase = p.userData._shotgunPellet
+            ? (window.__wwt?.equipment?.getActiveShotDamageScale?.(baseDmg, true) ?? Math.round(baseDmg * 0.48))
+            : baseDmg;
+          const scaledDmg = computeBallisticDamage(effBase, shotDist);
           this._reportLocalHitOnRemote(hitRt, pos, scaledDmg, false);
           p.destroy?.();
           nativeProjectiles.splice(i, 1);

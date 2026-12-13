@@ -87,6 +87,7 @@ export class HudController {
     } else if (this.soloPatrol?.enabled && world) {
       this.soloPatrol.step(now, world);
     }
+    window.__wwt?.equipment?.step?.(dt, world);
 
     // Real-time chamber & 6-round magazine reload timer
     const rem = this.bridge.stepReload(dt);
