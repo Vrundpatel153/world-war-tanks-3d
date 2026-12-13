@@ -582,12 +582,14 @@ export class EngineBridge {
   }
 
   _playUiClick() {
-    if (this.settings.state.audioMuted) return;
+    const s = this.settings.state;
+    if (s.audioMuted || s.sfxEnabled === false) return;
     try {
       if (!this._clickAudio) {
         this._clickAudio = new Audio('/assets/audio/ui/cta-button-click.mp3');
       }
-      this._clickAudio.volume = 0.4;
+      const vol = ((s.masterVolume ?? 100) / 100) * ((s.sfxVolume ?? 100) / 100);
+      this._clickAudio.volume = Math.max(0, Math.min(1, 0.4 * vol));
       this._clickAudio.currentTime = 0;
       this._clickAudio.play().catch(() => {});
     } catch {}

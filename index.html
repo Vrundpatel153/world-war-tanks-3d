@@ -1492,20 +1492,60 @@
 
         <!-- TAB 3: AUDIO -->
         <div id="tab-audio" class="settings-tab-pane">
-          <!-- Master SFX Toggle -->
+          <!-- Background Music Toggle & Volume -->
           <div class="setting-row">
             <div class="setting-label-row">
-              <span class="setting-title">SOUND EFFECTS (SFX)</span>
-              <span id="opt-txt-audio" class="setting-current-val">ENABLED</span>
+              <span class="setting-title">BACKGROUND MUSIC ("STEEL PLATED SWAGGER")</span>
+              <span id="opt-txt-music" class="setting-current-val">ON</span>
             </div>
-            <p class="setting-desc">Toggles tank diesel engine roar, 88mm cannon breech firing, track suspension clatter, and UI sounds.</p>
+            <p class="setting-desc">Original looping soundtrack for menu and combat.</p>
             <div class="opt-btn-group">
-              <button class="opt-btn active" id="btn-audio-on" type="button" data-action="set-muted" data-muted="false">SFX ENABLED</button>
-              <button class="opt-btn" id="btn-audio-off" type="button" data-action="set-muted" data-muted="true">SFX MUTED</button>
+              <button class="opt-btn active" id="btn-music-on" type="button" data-action="set-music" data-music="true">MUSIC ON</button>
+              <button class="opt-btn" id="btn-music-off" type="button" data-action="set-music" data-music="false">MUSIC OFF</button>
             </div>
           </div>
 
-          <!-- Volume Slider -->
+          <div class="setting-row">
+            <div class="setting-label-row">
+              <span class="setting-title">MUSIC VOLUME</span>
+              <span id="txt-music-vol-val" class="setting-current-val">55%</span>
+            </div>
+            <input id="slider-music-vol" type="range" min="0" max="100" value="55" class="setting-slider" />
+          </div>
+
+          <!-- Effects (SFX) Toggle & Volume -->
+          <div class="setting-row">
+            <div class="setting-label-row">
+              <span class="setting-title">COMBAT &amp; ENGINE EFFECTS (SFX)</span>
+              <span id="opt-txt-sfx" class="setting-current-val">ON</span>
+            </div>
+            <p class="setting-desc">Toggles cannon fire, engine roar, track clatter, hit markers, and UI sounds.</p>
+            <div class="opt-btn-group">
+              <button class="opt-btn active" id="btn-sfx-on" type="button" data-action="set-sfx" data-sfx="true">EFFECTS ON</button>
+              <button class="opt-btn" id="btn-sfx-off" type="button" data-action="set-sfx" data-sfx="false">EFFECTS OFF</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-row">
+              <span class="setting-title">EFFECTS VOLUME</span>
+              <span id="txt-sfx-vol-val" class="setting-current-val">100%</span>
+            </div>
+            <input id="slider-sfx-vol" type="range" min="0" max="100" value="100" class="setting-slider" />
+          </div>
+
+          <!-- Master Mute & Volume -->
+          <div class="setting-row">
+            <div class="setting-label-row">
+              <span class="setting-title">MASTER AUDIO</span>
+              <span id="opt-txt-audio" class="setting-current-val">ENABLED</span>
+            </div>
+            <div class="opt-btn-group">
+              <button class="opt-btn active" id="btn-audio-on" type="button" data-action="set-muted" data-muted="false">ALL ENABLED</button>
+              <button class="opt-btn" id="btn-audio-off" type="button" data-action="set-muted" data-muted="true">MUTE ALL</button>
+            </div>
+          </div>
+
           <div class="setting-row">
             <div class="setting-label-row">
               <span class="setting-title">MASTER AUDIO VOLUME</span>

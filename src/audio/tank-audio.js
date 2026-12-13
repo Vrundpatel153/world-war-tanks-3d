@@ -20,7 +20,9 @@ export class TankAudioEngine {
     this._lastGear = 'NEUT';
     this._lastCollideMs = 0;
 
+    this._bgm = null;
     this._bindUnlock();
+    this.settings?.subscribe?.(() => this.syncMusic());
   }
 
   _bindUnlock() {
@@ -31,9 +33,43 @@ export class TankAudioEngine {
         this._ctx.resume().catch(() => {});
       }
       if (!this._started) this._startEngineSynth();
+      this.syncMusic();
     };
     window.addEventListener('pointerdown', unlock, { passive: true, once: false });
     window.addEventListener('keydown', unlock, { passive: true, once: false });
+  }
+
+  _ensureMusic() {
+    if (this._bgm) return this._bgm;
+    try {
+      const a = new Audio('/assets/audio/music/steel-plated-swagger.mp3');
+      a.loop = true;
+      a.preload = 'auto';
+      this._bgm = a;
+    } catch {
+      this._bgm = null;
+    }
+    return this._bgm;
+  }
+
+  _effectiveMusicVolume() {
+    const cfg = this.settings?.state;
+    if (!cfg || cfg.audioMuted || cfg.musicEnabled === false) return 0;
+    const master = Math.max(0, Math.min(1, (cfg.masterVolume ?? 100) / 100));
+    const music = Math.max(0, Math.min(1, (cfg.musicVolume ?? 55) / 100));
+    return master * music;
+  }
+
+  syncMusic() {
+    const bgm = this._ensureMusic();
+    if (!bgm) return;
+    const vol = this._effectiveMusicVolume();
+    bgm.volume = Math.max(0, Math.min(1, vol));
+    if (vol <= 0.001) {
+      if (!bgm.paused) bgm.pause();
+    } else if (this._unlocked && bgm.paused) {
+      bgm.play().catch(() => {});
+    }
   }
 
   _ensureContext() {
@@ -95,8 +131,10 @@ export class TankAudioEngine {
 
   _effectiveVolume() {
     const cfg = this.settings?.state;
-    if (!cfg || cfg.audioMuted) return 0;
-    return Math.max(0, Math.min(1, (cfg.masterVolume ?? 100) / 100));
+    if (!cfg || cfg.audioMuted || cfg.sfxEnabled === false) return 0;
+    const master = Math.max(0, Math.min(1, (cfg.masterVolume ?? 100) / 100));
+    const sfx = Math.max(0, Math.min(1, (cfg.sfxVolume ?? 100) / 100));
+    return master * sfx;
   }
 
   /**

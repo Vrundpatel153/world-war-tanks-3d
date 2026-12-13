@@ -22,6 +22,10 @@ const DEFAULTS = Object.freeze({
   invertY: false,
   audioMuted: false,
   masterVolume: 100,
+  musicEnabled: true,
+  musicVolume: 55,
+  sfxEnabled: true,
+  sfxVolume: 100,
   shadingStyle: 'realistic'
 });
 
@@ -49,6 +53,10 @@ function sanitizeSettings(raw) {
     invertY: Boolean(src.invertY),
     audioMuted: Boolean(src.audioMuted),
     masterVolume: Number.isFinite(Number(src.masterVolume)) ? clamp(Math.round(Number(src.masterVolume)), 0, 100) : DEFAULTS.masterVolume,
+    musicEnabled: typeof src.musicEnabled === 'boolean' ? src.musicEnabled : DEFAULTS.musicEnabled,
+    musicVolume: Number.isFinite(Number(src.musicVolume)) ? clamp(Math.round(Number(src.musicVolume)), 0, 100) : DEFAULTS.musicVolume,
+    sfxEnabled: typeof src.sfxEnabled === 'boolean' ? src.sfxEnabled : DEFAULTS.sfxEnabled,
+    sfxVolume: Number.isFinite(Number(src.sfxVolume)) ? clamp(Math.round(Number(src.sfxVolume)), 0, 100) : DEFAULTS.sfxVolume,
     shadingStyle: VALID_STYLES.includes(src.shadingStyle) ? src.shadingStyle : DEFAULTS.shadingStyle
   };
 }

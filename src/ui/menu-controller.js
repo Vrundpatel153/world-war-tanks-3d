@@ -480,6 +480,24 @@ export class MenuController {
     if (sliderVol) sliderVol.value = String(s.masterVolume);
     const txtVol = document.getElementById('txt-vol-val');
     if (txtVol) txtVol.textContent = s.masterVolume + '%';
+
+    document.getElementById('btn-music-on')?.classList.toggle('active', s.musicEnabled !== false);
+    document.getElementById('btn-music-off')?.classList.toggle('active', s.musicEnabled === false);
+    const optTxtMusic = document.getElementById('opt-txt-music');
+    if (optTxtMusic) optTxtMusic.textContent = s.musicEnabled === false ? 'OFF' : 'ON';
+    const sliderMusic = document.getElementById('slider-music-vol');
+    if (sliderMusic) sliderMusic.value = String(s.musicVolume ?? 55);
+    const txtMusic = document.getElementById('txt-music-vol-val');
+    if (txtMusic) txtMusic.textContent = (s.musicVolume ?? 55) + '%';
+
+    document.getElementById('btn-sfx-on')?.classList.toggle('active', s.sfxEnabled !== false);
+    document.getElementById('btn-sfx-off')?.classList.toggle('active', s.sfxEnabled === false);
+    const optTxtSfx = document.getElementById('opt-txt-sfx');
+    if (optTxtSfx) optTxtSfx.textContent = s.sfxEnabled === false ? 'OFF' : 'ON';
+    const sliderSfx = document.getElementById('slider-sfx-vol');
+    if (sliderSfx) sliderSfx.value = String(s.sfxVolume ?? 100);
+    const txtSfx = document.getElementById('txt-sfx-vol-val');
+    if (txtSfx) txtSfx.textContent = (s.sfxVolume ?? 100) + '%';
   }
 
   _bindDelegatedEvents() {
@@ -585,6 +603,8 @@ export class MenuController {
         case 'set-sens': this.settings.update({ mouseSens: parseFloat(actionEl.getAttribute('data-sens')) }); break;
         case 'set-invert': this.settings.update({ invertY: actionEl.getAttribute('data-invert') === 'true' }); break;
         case 'set-muted': this.settings.update({ audioMuted: actionEl.getAttribute('data-muted') === 'true' }); break;
+        case 'set-music': this.settings.update({ musicEnabled: actionEl.getAttribute('data-music') === 'true' }); break;
+        case 'set-sfx': this.settings.update({ sfxEnabled: actionEl.getAttribute('data-sfx') === 'true' }); break;
         case 'set-mob-mode': this.mobile.setMode(actionEl.getAttribute('data-mob-mode')); break;
       }
     });
@@ -593,6 +613,18 @@ export class MenuController {
     if (volSlider) {
       volSlider.addEventListener('input', () => {
         this.settings.update({ masterVolume: parseInt(volSlider.value, 10) });
+      });
+    }
+    const musicSlider = document.getElementById('slider-music-vol');
+    if (musicSlider) {
+      musicSlider.addEventListener('input', () => {
+        this.settings.update({ musicVolume: parseInt(musicSlider.value, 10) });
+      });
+    }
+    const sfxSlider = document.getElementById('slider-sfx-vol');
+    if (sfxSlider) {
+      sfxSlider.addEventListener('input', () => {
+        this.settings.update({ sfxVolume: parseInt(sfxSlider.value, 10) });
       });
     }
   }
