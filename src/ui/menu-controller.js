@@ -564,10 +564,10 @@ export class MenuController {
         case 'set-style': {
           const st = actionEl.getAttribute('data-style');
           this._pendingSettings = { ...(this._pendingSettings || this.settings.state), shadingStyle: st };
-          document.getElementById('opt-style-pbr')?.classList.toggle('active', st === 'realistic');
-          document.getElementById('opt-style-comic')?.classList.toggle('active', st === 'comic');
-          const lbl = document.getElementById('opt-txt-style');
-          if (lbl) lbl.textContent = st === 'comic' ? 'COMIC (CEL SHADED)' : 'REALISTIC HD (PBR)';
+          document.getElementById('btn-style-pbr')?.classList.toggle('active', st === 'realistic');
+          document.getElementById('btn-style-comic')?.classList.toggle('active', st === 'comic');
+          const lbl = document.getElementById('txt-style-val');
+          if (lbl) lbl.textContent = st === 'comic' ? 'COMIC BOOK HD (MANGA NOIR)' : 'REALISTIC HD (SMOOTH PBR)';
           break;
         }
         case 'set-preset': this.settings.applyPreset(actionEl.getAttribute('data-preset')); break;
