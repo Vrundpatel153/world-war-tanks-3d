@@ -385,9 +385,9 @@ export class SoloGrasslandPatrol {
 
     this._syncHudBadge();
     if (isBlitz) {
-      this._showBanner(`12-TANK ARENA BLITZ — ELIMINATE 20 TANKS IN 3:00!`);
+      this._showBanner(`BLITZ · 20 KILLS / 3:00`);
     } else {
-      this._showBanner(`GRASSLAND PATROL WAVE ${waveNum}: ${this.enemies.length} HOSTILE TANKS IN OUTER MEADOWS`);
+      this._showBanner(`WAVE ${waveNum} · ${this.enemies.length} HOSTILES`);
     }
   }
 
@@ -454,7 +454,7 @@ export class SoloGrasslandPatrol {
     if (!en || !en.alive) return;
     if (en.state === 'dormant') {
       en.state = 'active';
-      this._showBanner(`⚠ ${en.name} ENGAGED IN GRASSLANDS!`);
+      this._showBanner(`${en.name} ENGAGED`);
     }
     en.hp = Math.max(0, en.hp - dmg);
     en.recoilKick = 0.14;
@@ -486,10 +486,10 @@ export class SoloGrasslandPatrol {
       } else {
         const left = this.enemies.filter(e => e.alive).length;
         if (left > 0) {
-          this._showBanner(`HOSTILE ${en.name} DESTROYED · ${left} REMAINING`);
+          this._showBanner(`${en.name} DESTROYED · ${left} LEFT`);
         } else {
           this.career?.recordWave?.(this.wave + 1);
-          this._showBanner(`★ GRASSLAND WAVE ${this.wave} CLEARED — NEW SQUADRON IN 4s!`);
+          this._showBanner(`WAVE ${this.wave} CLEARED`);
           clearTimeout(this._waveRespawnTimer);
           this._waveRespawnTimer = setTimeout(() => {
             if (!this.enabled || this.mpArena?.isMultiplayer) return;
@@ -639,7 +639,7 @@ export class SoloGrasslandPatrol {
       if (en.state === 'dormant' && dist <= ACTIVATION_RADIUS) {
         en.state = 'active';
         activatedAnyNew = true;
-        this._showBanner(`⚠ ${en.name} DETECTED YOU — ENGAGING!`);
+        this._showBanner(`${en.name} ENGAGED`);
       }
 
       if (en.recoilKick > 0.002) {
