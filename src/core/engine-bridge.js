@@ -309,12 +309,12 @@ export class EngineBridge {
       // Frame Hangar camera on the 3D tank and play its signature jump-flip once loader clears
       const cam = this.app?.camera;
       if (cam) {
-        cam._orbitYaw = 0.58;
-        cam._targetOrbitYaw = 0.58;
-        cam._orbitPitch = 0.22;
-        cam._targetOrbitPitch = 0.22;
-        cam._orbitDistance = 5.1;
-        cam._targetOrbitDistance = 5.1;
+        cam._orbitYaw = 5.15;
+        cam._targetOrbitYaw = 5.15;
+        cam._orbitPitch = 0.20;
+        cam._targetOrbitPitch = 0.20;
+        cam._orbitDistance = 5.4;
+        cam._targetOrbitDistance = 5.4;
       }
       setTimeout(() => {
         if (!this.hasStartedGame && this.isMenuOpen) {
