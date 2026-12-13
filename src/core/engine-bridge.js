@@ -316,21 +316,19 @@ export class EngineBridge {
         cam._orbitDistance = 5.4;
         cam._targetOrbitDistance = 5.4;
       }
+      // Let native initSpawnAnimation() play its smooth signature jump-flip undisturbed;
+      // only restore scale cleanly after 2.6s if startup:ready was somehow skipped.
       setTimeout(() => {
         if (!this.hasStartedGame && this.isMenuOpen) {
           const r = this.app?.world?.robot;
-          if (r?.model?.default) {
-            r.joyTween?.kill?.();
-            r.joyTween = null;
-            r.isJoyActive = false;
+          if (r?.model?.default && !r.isJoyActive && !r.spawnTween?.isActive?.() && r.model.default.scale.x < 0.05) {
             r.model.default.visible = true;
             r.model.default.scale.setScalar(0.9);
             r.model.default.position.set(0, r.modelGroundOffsetY || 0, 0);
             r.model.default.quaternion.identity();
-            r.handleHopAnimation?.();
           }
         }
-      }, 450);
+      }, 2600);
     }
 
     for (const fn of this._readyCallbacks) {
