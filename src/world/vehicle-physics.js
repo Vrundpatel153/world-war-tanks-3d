@@ -44,10 +44,10 @@ export class TankVehiclePhysics {
       airYawFactor: 0.32,
 
       // Suspension visuals on chassis body node
-      maxSquatRad: 0.068,        // ~3.9 deg pitch squat/dive
-      maxRollRad: 0.075,         // ~4.3 deg cornering lean
-      suspensionStiffness: 18.0,
-      suspensionDamping: 7.2,
+      maxSquatRad: 0.088,        // ~5.0 deg pitch squat/dive & ramp lean
+      maxRollRad: 0.095,         // ~5.4 deg cornering lean & track roll
+      suspensionStiffness: 22.0,
+      suspensionDamping: 6.8,
       trackHalfGauge: 0.62,      // half distance between left and right tracks for differential spin
 
       // Boost Energy Capacitor (strategic bursts + fast recharge)
@@ -458,55 +458,12 @@ export class TankVehiclePhysics {
       if (Math.abs(nextVLat) < 0.01) nextVLat = 0;
     }
 
-    // Disable nimble robot ledge-climbing so heavy tanks drive on drivable terrain, never up steep cliffs or props
-    robot.maxClimbHeight = 0.24;
-    if (robot.isClimbing) {
-      robot.isClimbing = false;
-    }
+    // Flexible caterpillar treads: allow smooth climbing over ramps, curbs, pipes & rocks up to 1.15m
+    robot.maxClimbHeight = 1.15;
 
-    // Reconstruct world XZ linear velocity + strict steep-slope & step-height barrier
-    let outVx = dir.x * nextVFwd + rightX * nextVLat;
-    let outVz = dir.z * nextVFwd + rightZ * nextVLat;
-
-    const tnNow = robot.worldTerrainNormal;
-    const physW = robotControl.world?.physicsWorld;
-    const spdXZ = Math.hypot(outVx, outVz);
-
-    // Block climbing steep embankments / rocks / crates (> ~25 deg slope or > 0.34m sudden rise ahead)
-    if (!robot.isAirborne && physW?.sampleSurfaceBelow && spdXZ > 0.25) {
-      const lookX = pos.x + (outVx / spdXZ) * 1.15;
-      const lookZ = pos.z + (outVz / spdXZ) * 1.15;
-      const ahead = physW.sampleSurfaceBelow(
-        { x: lookX, y: pos.y + 2.8, z: lookZ },
-        { castHeight: 0, maxDistance: 6.0, excludeRigidBody: rb }
-      );
-      if (ahead) {
-        const rise = ahead.y - pos.y;
-        const steepAhead = ahead.normal && ahead.normal.y < 0.90;
-        if (rise > 0.34 || (steepAhead && rise > 0.12)) {
-          outVx *= 0.12;
-          outVz *= 0.12;
-          nextVFwd *= 0.15;
-        }
-      }
-    }
-
-    if (!robot.isAirborne && tnNow && tnNow.y < 0.90) {
-      // Standing on steep cliff/embankment (> ~25.8 deg): prevent uphill climb & slide smoothly downhill
-      const nx = tnNow.x;
-      const nz = tnNow.z;
-      const nLen = Math.hypot(nx, nz) || 1;
-      const uphillX = -nx / nLen;
-      const uphillZ = -nz / nLen;
-      const uphillDot = outVx * uphillX + outVz * uphillZ;
-      if (uphillDot > 0) {
-        outVx -= uphillX * uphillDot * 1.15;
-        outVz -= uphillZ * uphillDot * 1.15;
-      }
-      const downPush = 5.5 * (1 - tnNow.y);
-      outVx += (nx / nLen) * downPush * dt * 8;
-      outVz += (nz / nLen) * downPush * dt * 8;
-    }
+    // Reconstruct world XZ linear velocity cleanly; allow climbing terrain ramps up to ~62 deg (normal.y >= 0.46)
+    const outVx = dir.x * nextVFwd + rightX * nextVLat;
+    const outVz = dir.z * nextVFwd + rightZ * nextVLat;
 
     rb.setLinvel({ x: outVx, y: lin.y, z: outVz }, true);
     rb.setAngvel({ x: 0, y: nextYawRate, z: 0 }, true);
@@ -646,12 +603,14 @@ export class TankVehiclePhysics {
     const clampedLat = Math.max(-26, Math.min(26, s.latAccel));
     const targetRoll = Math.max(-c.maxRollRad, Math.min(c.maxRollRad, clampedLat * 0.0026));
 
-    // Bump / curb step impulse into vertical suspension spring
+    // Bump / pipe / ramp climb impulse into vertical suspension spring (flexible tread absorption)
     const supY = sharedTrackSurfaceSolver.lastMetrics.supportY;
+    let climbPitchBias = 0;
     if (Number.isFinite(supY) && s.lastSupportY !== null) {
       const dy = supY - s.lastSupportY;
-      if (Math.abs(dy) > 0.002 && Math.abs(dy) < 0.35) {
-        s.suspHeaveVel -= dy * 4.5;
+      if (Math.abs(dy) > 0.002 && Math.abs(dy) < 0.65) {
+        s.suspHeaveVel -= dy * 5.2;
+        climbPitchBias = Math.max(-0.12, Math.min(0.12, -dy * 2.2));
       }
     }
     if (Number.isFinite(supY)) s.lastSupportY = supY;
@@ -659,11 +618,11 @@ export class TankVehiclePhysics {
     // Damped spring integrator for heave
     const springAcc = -c.suspensionStiffness * s.suspHeave - c.suspensionDamping * s.suspHeaveVel;
     s.suspHeaveVel += springAcc * dt;
-    s.suspHeave = Math.max(-0.045, Math.min(0.045, s.suspHeave + s.suspHeaveVel * dt));
+    s.suspHeave = Math.max(-0.085, Math.min(0.085, s.suspHeave + s.suspHeaveVel * dt));
 
-    const pitchAlpha = 1 - Math.exp(-9.5 * dt);
-    const rollAlpha = 1 - Math.exp(-8.5 * dt);
-    s.suspPitch += (targetPitch - s.suspPitch) * pitchAlpha;
+    const pitchAlpha = 1 - Math.exp(-11.0 * dt);
+    const rollAlpha = 1 - Math.exp(-9.5 * dt);
+    s.suspPitch += ((targetPitch + climbPitchBias) - s.suspPitch) * pitchAlpha;
     s.suspRoll += (targetRoll - s.suspRoll) * rollAlpha;
 
     // Only apply dynamic suspension when idle animation isn't actively tweening body
@@ -671,6 +630,14 @@ export class TankVehiclePhysics {
       body.position.y = body.userData.baseY + s.suspHeave;
       body.rotation.x = body.userData.baseRotX + s.suspRoll;
       body.rotation.z = body.userData.baseRotZ + s.suspPitch;
+    }
+
+    // Articulate track covers subtly with suspension flex over ramps & pipes
+    if (Array.isArray(robot.model.trackCovers)) {
+      for (const tc of robot.model.trackCovers) {
+        if (tc.userData.baseRotX === undefined) tc.userData.baseRotX = tc.rotation.x;
+        tc.rotation.x = tc.userData.baseRotX + s.suspPitch * 0.65;
+      }
     }
 
     // Feed real differential left/right track speeds into mechanic wheel/tread renderer
