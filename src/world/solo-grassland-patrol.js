@@ -4,6 +4,7 @@ import {
   Lt as Mesh
 } from '../../assets/C2vT0KxV.js';
 import { applyLiveryToTankRoot } from '../net/tank-liveries.js';
+import { computeBallisticDamage, getProjectileTravelDistance } from './ballistics.js';
 
 /**
  * 6 Verified Outer-Grassland Patrol Coordinates (open flat meadows y ≈ 0.0)
@@ -775,7 +776,7 @@ export class SoloGrasslandPatrol {
     const list = world.bulletSystem?.projectiles;
     if (!Array.isArray(list)) return;
 
-    const dmg = this.craze?.isActive ? this.craze.getActiveShotDamage() : DEFAULT_PLAYER_SHOT_DAMAGE;
+    const baseDmg = this.craze?.isActive ? this.craze.getActiveShotDamage() : DEFAULT_PLAYER_SHOT_DAMAGE;
 
     for (let i = list.length - 1; i >= 0; i--) {
       const p = list[i];
@@ -822,7 +823,9 @@ export class SoloGrasslandPatrol {
 
       if (hitEnemy) {
         p.userData._soloHitConsumed = true;
-        this._damageEnemy(hitEnemy, dmg, pos);
+        const shotDist = getProjectileTravelDistance(p, pos);
+        const scaledDmg = computeBallisticDamage(baseDmg, shotDist);
+        this._damageEnemy(hitEnemy, scaledDmg, pos);
         p.destroy?.();
         list.splice(i, 1);
       }

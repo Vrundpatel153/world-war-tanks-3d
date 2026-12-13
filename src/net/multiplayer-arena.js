@@ -7,6 +7,7 @@ import {
   Wt as PlaneGeometry
 } from '../../assets/C2vT0KxV.js';
 import { applyLiveryToTankRoot, getLiveryById } from './tank-liveries.js';
+import { computeBallisticDamage, getProjectileTravelDistance } from '../world/ballistics.js';
 
 /**
  * 12 Pre-surveyed Arena Roadway Spawn Slots (Combat Zone Alpha & Nightfall).
@@ -729,7 +730,7 @@ export class MultiplayerArena {
       }
     }
 
-    const dmg = Math.max(10, Math.min(80, Number(ev.dmg) || DEFAULT_SHOT_DAMAGE));
+    const dmg = Math.max(8, Math.min(80, Number(ev.dmg) || DEFAULT_SHOT_DAMAGE));
     targetEntry.hp = Math.max(0, (targetEntry.hp ?? 100) - dmg);
 
     const dmgEvt = {
@@ -1298,7 +1299,10 @@ export class MultiplayerArena {
 
         if (hitRt) {
           p.userData._mpHitSent = true;
-          this._reportLocalHitOnRemote(hitRt, pos);
+          const baseDmg = this.craze?.isActive ? this.craze.getActiveShotDamage() : DEFAULT_SHOT_DAMAGE;
+          const shotDist = getProjectileTravelDistance(p, pos);
+          const scaledDmg = computeBallisticDamage(baseDmg, shotDist);
+          this._reportLocalHitOnRemote(hitRt, pos, scaledDmg, false);
           p.destroy?.();
           nativeProjectiles.splice(i, 1);
         }
