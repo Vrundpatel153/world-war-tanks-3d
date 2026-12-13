@@ -51,6 +51,7 @@ export class EquipmentManager {
 
   mount() {
     this._ensureDockUI();
+    this._ensureScopeOverlay();
     window.addEventListener('keydown', this._onKeyDown);
     this._syncDockUI();
   }
@@ -222,6 +223,15 @@ export class EquipmentManager {
         this.bridge._playUiClick?.();
         this._syncDockUI();
       }
+    }
+
+    // 4. Sync Sniper Optical Scope HUD vignette & live magnification readout
+    const sniperOn = this.activeWeapon === 'sniper' && this.weaponAmmo > 0;
+    document.body.classList.toggle('sniper-scope-active', sniperOn);
+    if (sniperOn && this._scopeBadgeEl) {
+      const fov = world?.camera?.instance?.fov || 14;
+      const mag = Math.max(2.0, Math.min(8.0, 48 / Math.max(7, fov)));
+      this._scopeBadgeEl.textContent = `SNIPER ${mag.toFixed(1)}× · SCROLL WHEEL ZOOM · ZERO FALLOFF`;
     }
   }
 
@@ -409,10 +419,24 @@ export class EquipmentManager {
     }
   }
 
+  _ensureScopeOverlay() {
+    if (document.getElementById('sniper-scope-overlay')) return;
+    const ov = document.createElement('div');
+    ov.id = 'sniper-scope-overlay';
+    ov.innerHTML = `
+      <div class="sniper-scope-ring">
+        <div class="sniper-scope-hline"></div>
+        <div class="sniper-scope-vline"></div>
+        <div id="sniper-scope-badge" class="sniper-scope-badge">SNIPER 3.4× · SCROLL WHEEL ZOOM</div>
+      </div>
+    `;
+    document.body.appendChild(ov);
+    this._scopeBadgeEl = ov.querySelector('#sniper-scope-badge');
+  }
+
   _ensureDockUI() {
-    if (this._dockEl) return;
-    const hud = document.getElementById('tank-hud-overlay');
-    if (!hud) return;
+    if (this._dockEl && this._dockEl.isConnected) return;
+    const hud = document.getElementById('tank-hud') || document.body;
     const dock = document.createElement('div');
     dock.id = 'equip-dock';
     dock.className = 'equip-dock';

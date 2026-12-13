@@ -1486,14 +1486,85 @@ body[data-mob-mode="stick"] #mob-move-zone {
   color: var(--ww-ready);
 }
 
-/* Mobile Landscape HUD Layout Cleanup (Compact, thumb-free corners) */
-body.mobile-controls-visible /* Hide legacy prebuilt HUD containers & gameplay controls bar (controls live in Pause/Menu -> Controls) */
+/* Hide legacy prebuilt HUD overlays & gameplay controls bar (controls live in Menu -> Controls) */
+.layout-hud-root,
+.game-health-container,
+.item-collapsed,
+.item-collapsed--touch,
+.item-expanded,
+.ui-setting,
+.settings-hud__button,
+.skip-gameplay,
 .health-container,
 .items-container,
 .tank-controls-bar {
   display: none !important;
   visibility: hidden !important;
   pointer-events: none !important;
+  opacity: 0 !important;
+}
+
+/* Sniper Optical Scope Vignette Overlay (Shown on Right-Click when Sniper Kit equipped) */
+#sniper-scope-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 84;
+  background: radial-gradient(circle at 50% 50%,
+    transparent 0%,
+    transparent 31%,
+    rgba(6, 10, 16, 0.72) 34%,
+    rgba(2, 6, 12, 0.96) 54%);
+}
+
+body.sniper-scope-active.aim-mode-active #sniper-scope-overlay {
+  display: block;
+}
+
+.sniper-scope-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(64vh, 64vw);
+  height: min(64vh, 64vw);
+  transform: translate(-50%, -50%);
+  border: 2px solid rgba(56, 189, 248, 0.75);
+  border-radius: 50%;
+  box-shadow: inset 0 0 28px rgba(14, 165, 233, 0.25), 0 0 20px rgba(0, 0, 0, 0.8);
+}
+
+.sniper-scope-hline {
+  position: absolute;
+  top: 50%;
+  left: 4%;
+  right: 4%;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.65), transparent 44%, transparent 56%, rgba(56, 189, 248, 0.65));
+}
+
+.sniper-scope-vline {
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  bottom: 4%;
+  width: 1px;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.65), transparent 44%, transparent 56%, rgba(56, 189, 248, 0.65));
+}
+
+.sniper-scope-badge {
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(9, 13, 19, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  color: #38bdf8;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  padding: 3px 10px;
+  border-radius: 4px;
 }
 
 /* 4-Slot Tactical Equipment Dock (Bottom Center) */

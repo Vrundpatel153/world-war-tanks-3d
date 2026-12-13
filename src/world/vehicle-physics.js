@@ -458,9 +458,55 @@ export class TankVehiclePhysics {
       if (Math.abs(nextVLat) < 0.01) nextVLat = 0;
     }
 
-    // Reconstruct world XZ linear velocity
-    const outVx = dir.x * nextVFwd + rightX * nextVLat;
-    const outVz = dir.z * nextVFwd + rightZ * nextVLat;
+    // Disable nimble robot ledge-climbing so heavy tanks drive on drivable terrain, never up steep cliffs or props
+    robot.maxClimbHeight = 0.24;
+    if (robot.isClimbing) {
+      robot.isClimbing = false;
+    }
+
+    // Reconstruct world XZ linear velocity + strict steep-slope & step-height barrier
+    let outVx = dir.x * nextVFwd + rightX * nextVLat;
+    let outVz = dir.z * nextVFwd + rightZ * nextVLat;
+
+    const tnNow = robot.worldTerrainNormal;
+    const physW = robotControl.world?.physicsWorld;
+    const spdXZ = Math.hypot(outVx, outVz);
+
+    // Block climbing steep embankments / rocks / crates (> ~25 deg slope or > 0.34m sudden rise ahead)
+    if (!robot.isAirborne && physW?.sampleSurfaceBelow && spdXZ > 0.25) {
+      const lookX = pos.x + (outVx / spdXZ) * 1.15;
+      const lookZ = pos.z + (outVz / spdXZ) * 1.15;
+      const ahead = physW.sampleSurfaceBelow(
+        { x: lookX, y: pos.y + 2.8, z: lookZ },
+        { castHeight: 0, maxDistance: 6.0, excludeRigidBody: rb }
+      );
+      if (ahead) {
+        const rise = ahead.y - pos.y;
+        const steepAhead = ahead.normal && ahead.normal.y < 0.90;
+        if (rise > 0.34 || (steepAhead && rise > 0.12)) {
+          outVx *= 0.12;
+          outVz *= 0.12;
+          nextVFwd *= 0.15;
+        }
+      }
+    }
+
+    if (!robot.isAirborne && tnNow && tnNow.y < 0.90) {
+      // Standing on steep cliff/embankment (> ~25.8 deg): prevent uphill climb & slide smoothly downhill
+      const nx = tnNow.x;
+      const nz = tnNow.z;
+      const nLen = Math.hypot(nx, nz) || 1;
+      const uphillX = -nx / nLen;
+      const uphillZ = -nz / nLen;
+      const uphillDot = outVx * uphillX + outVz * uphillZ;
+      if (uphillDot > 0) {
+        outVx -= uphillX * uphillDot * 1.15;
+        outVz -= uphillZ * uphillDot * 1.15;
+      }
+      const downPush = 5.5 * (1 - tnNow.y);
+      outVx += (nx / nLen) * downPush * dt * 8;
+      outVz += (nz / nLen) * downPush * dt * 8;
+    }
 
     rb.setLinvel({ x: outVx, y: lin.y, z: outVz }, true);
     rb.setAngvel({ x: 0, y: nextYawRate, z: 0 }, true);
