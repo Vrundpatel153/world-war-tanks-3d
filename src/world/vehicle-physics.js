@@ -361,7 +361,42 @@ export class TankVehiclePhysics {
 
     // Reverse steering inversion (realistic car/tank reverse turn feel)
     const isReversing = forwardAxis < -0.05 || (forwardAxis === 0 && vFwd < -1.1);
-    const effectiveSteerCmd = isReversing ? -steerAxis : steerAxis;
+    let effectiveSteerCmd = isReversing ? -steerAxis : steerAxis;
+
+    // Auto-Hull-Follow-Turret Mode: when driving forward (W / Mobile Fwd / Boost) without manual A/D,
+    // smoothly rotate the hull to align behind the turret aim direction so boost is always behind aim.
+    const wantAutoHull = window.__wwtAutoHullAlign !== false;
+    const isDrivingForward = (!window.__mobileDriveState?.active && rawFwdAxis < -0.05) ||
+      (window.__mobileDriveState?.active && rawFwdAxis > 0.05) ||
+      (boostActive && rawFwdAxis === 0);
+    if (wantAutoHull && isDrivingForward && Math.abs(steerAxis) < 0.05) {
+      let aimX = 0;
+      let aimZ = 0;
+      if (robotControl.aimDir && robotControl.aimDir.lengthSq() > 0.01) {
+        aimX = robotControl.aimDir.x;
+        aimZ = robotControl.aimDir.z;
+      } else if (robotControl.camera?.instance) {
+        const cd = this._tmpCamDir ||= new dir.constructor();
+        robotControl.camera.instance.getWorldDirection(cd);
+        aimX = cd.x;
+        aimZ = cd.z;
+      }
+      const aimLen = Math.hypot(aimX, aimZ);
+      if (aimLen > 0.01) {
+        aimX /= aimLen;
+        aimZ /= aimLen;
+        const frontX = -dir.x;
+        const frontZ = -dir.z;
+        const curFrontYaw = Math.atan2(-frontZ, frontX);
+        const tgtYaw = Math.atan2(-aimZ, aimX);
+        let err = tgtYaw - curFrontYaw;
+        if (err > Math.PI) err -= Math.PI * 2;
+        if (err < -Math.PI) err += Math.PI * 2;
+        if (Math.abs(err) > 0.035) {
+          effectiveSteerCmd = Math.max(-1, Math.min(1, err * 2.35));
+        }
+      }
+    }
     const strRate = Math.abs(effectiveSteerCmd) >= Math.abs(s.steer) ? c.steerAttackRate : c.steerReleaseRate;
     s.steer += (effectiveSteerCmd - s.steer) * (1 - Math.exp(-strRate * dt));
     if (Math.abs(s.steer) < 0.005 && effectiveSteerCmd === 0) s.steer = 0;

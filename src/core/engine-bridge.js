@@ -15,6 +15,8 @@ export class EngineBridge {
     this.selectedArenaTheme = 'alpha'; // 'alpha' | 'nightfall'
     this.isMenuOpen = true;
     this.isBoosting = false;
+    this.autoHullAlign = true;
+    window.__wwtAutoHullAlign = true;
 
     this._baseReloadSec = 0.25;
     this._overdriveUntilMs = 0;
@@ -44,6 +46,10 @@ export class EngineBridge {
         const t = ev.target;
         if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
         this.startMagazineReload();
+      } else if (ev.code === 'KeyC' && !ev.repeat && !this.isMenuOpen && !window.__wwtChatOpen) {
+        const t = ev.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+        this.toggleAutoHullAlign();
       }
     });
     this._bindLifecycleGuards();
@@ -52,6 +58,8 @@ export class EngineBridge {
   _bindLifecycleGuards() {
     const clearTransientInputs = () => {
       this.isBoosting = false;
+    this.autoHullAlign = true;
+    window.__wwtAutoHullAlign = true;
       document.body.classList.remove('is-boosting');
       if (this.app?.controller?.keyPressed) {
         this.app.controller.keyPressed.clear();
@@ -193,6 +201,8 @@ export class EngineBridge {
     canvas.addEventListener('webglcontextlost', ev => {
       ev.preventDefault();
       this.isBoosting = false;
+    this.autoHullAlign = true;
+    window.__wwtAutoHullAlign = true;
       console.warn('[WebGL] Context lost — pausing until GPU restores context');
       let banner = document.getElementById('ww-context-lost-banner');
       if (!banner) {
@@ -580,6 +590,19 @@ export class EngineBridge {
       this._clickAudio.currentTime = 0;
       this._clickAudio.play().catch(() => {});
     } catch {}
+  }
+
+  toggleAutoHullAlign() {
+    this.autoHullAlign = !this.autoHullAlign;
+    window.__wwtAutoHullAlign = this.autoHullAlign;
+    this._playUiClick();
+    const btn = document.getElementById('btn-auto-hull');
+    if (btn) {
+      btn.textContent = `AUTO-HULL [C]: ${this.autoHullAlign ? 'ON' : 'OFF'}`;
+      btn.style.color = this.autoHullAlign ? '#a3e635' : '#94a3b8';
+      btn.style.borderColor = this.autoHullAlign ? 'rgba(163,230,53,0.45)' : 'rgba(148,163,184,0.3)';
+    }
+    return this.autoHullAlign;
   }
 
   resetAmmo() {
