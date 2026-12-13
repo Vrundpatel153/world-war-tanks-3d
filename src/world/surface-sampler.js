@@ -259,43 +259,54 @@ export class TrackSurfaceSolver {
   sampleCompositePoint(robot, x, z, currentY, opts = {}) {
     const base = robot.sampleSupportSurface(x, z, currentY, { ...opts, updateSlopeState: opts.updateSlopeState === true });
     const maxSnapUp = Number.isFinite(opts.maxSnapUp) ? opts.maxSnapUp : (robot.maxSurfaceSnapUp ?? 0.6);
+    const maxTerrainSnap = Number.isFinite(opts.maxTerrainSnapUp) ? opts.maxTerrainSnapUp : Math.max(maxSnapUp, 3.45);
 
     let area = null;
     if (this.ensureAreaIndex(robot)) {
-      area = this.areaIndex.sampleAt(x, z, currentY, maxSnapUp, 4.0);
+      area = this.areaIndex.sampleAt(x, z, currentY, maxTerrainSnap, 4.0);
     }
 
-    if (!base && !area) return null;
-    if (!base) {
-      return {
+    let terrSample = null;
+    const terr = robot?.terrain;
+    if (terr && typeof terr.getHeightAt === 'function') {
+      const th = terr.getHeightAt(x, z, null);
+      if (th && Number.isFinite(th.y) && th.y <= currentY + maxTerrainSnap) {
+        terrSample = {
+          y: th.y,
+          normal: th.normal || this._tempUp,
+          source: 'terrain',
+          supportType: 'floor',
+          collider: null,
+          isDynamic: false
+        };
+      }
+    }
+
+    let best = base;
+    if (terrSample && (!best || best.y < terrSample.y - 0.008)) {
+      best = terrSample;
+    }
+    if (area && (!best || best.y < area.y - 0.008)) {
+      best = {
         y: area.y,
         normal: area.normal,
         source: 'area',
-        supportType: 'floor',
-        collider: null,
+        supportType: best?.supportType === 'object' ? 'object' : 'floor',
+        collider: best?.collider || null,
         isDynamic: false
       };
     }
-    if (!area) return base;
-
-    if (base.y >= area.y - 0.008) return base;
-
-    return {
-      y: area.y,
-      normal: area.normal,
-      source: 'area',
-      supportType: base.supportType === 'object' ? 'object' : 'floor',
-      collider: base.collider || null,
-      isDynamic: false
-    };
+    return best;
   }
 
   /**
    * Always-active 5-corner + mid-track footprint solver for genuine terrain & curb climbing.
    */
   solveSupport(robot, rootPos, currentY, opts = {}) {
+    const maxTerrainSnapUp = 3.45;
     const center = this.sampleCompositePoint(robot, rootPos.x, rootPos.z, currentY, {
       ...opts,
+      maxTerrainSnapUp,
       updateSlopeState: opts.updateSlopeState !== false
     });
     if (!center) return null;
@@ -308,17 +319,16 @@ export class TrackSurfaceSolver {
 
     const halfL = this.trackHalfLength;
     const halfW = this.trackHalfWidth;
-    const maxSnapUp = Number.isFinite(opts.maxSnapUp) ? opts.maxSnapUp : (robot.maxSurfaceSnapUp ?? 0.6);
-    const maxCornerJump = (robot.isClimbing || robot.isObjectSupportActive) ? maxSnapUp : Math.min(maxSnapUp, 0.55);
+    const maxCornerJump = 3.45;
     const centerY = center.y;
     const centerNormal = center.normal || this._tempUp;
     const useFullPhysics = Boolean(robot.isClimbing || robot.isObjectSupportActive || center.supportType === 'object' || centerY > 0.12);
 
     const probeCorner = (px, pz) => {
       const s = useFullPhysics
-        ? this.sampleCompositePoint(robot, px, pz, currentY, { ...opts, updateSlopeState: false })
+        ? this.sampleCompositePoint(robot, px, pz, currentY, { ...opts, maxTerrainSnapUp, updateSlopeState: false })
         : this.sampleFastCornerPoint(robot, px, pz, currentY, maxCornerJump, center);
-      if (!s || (s.y - centerY) > maxCornerJump || (centerY - s.y) > maxSnapUp) {
+      if (!s || (s.y - centerY) > maxCornerJump || (centerY - s.y) > maxCornerJump) {
         return { y: centerY, normal: centerNormal, source: 'fallback', supportType: center.supportType };
       }
       return s;
@@ -341,8 +351,8 @@ export class TrackSurfaceSolver {
     const effFront = (fl.y + fr.y) * 0.5;
     const effRear = (rl.y + rr.y) * 0.5;
 
-    const pitchSlope = Math.max(-0.24, Math.min(0.24, (effFront - effRear) / (2 * halfL)));
-    const rollSlope = Math.max(-0.24, Math.min(0.24, (effRight - effLeft) / (2 * halfW)));
+    const pitchSlope = Math.max(-0.55, Math.min(0.55, (effFront - effRear) / (2 * halfL)));
+    const rollSlope = Math.max(-0.38, Math.min(0.38, (effRight - effLeft) / (2 * halfW)));
 
     const body = robot.model?.object3D?.rigidBody;
     if (body) {
@@ -353,9 +363,16 @@ export class TrackSurfaceSolver {
     }
 
     this._tempNormal.set(-pitchSlope, 1, -rollSlope).normalize().applyQuaternion(this._tempQuat).normalize();
-    if (this._tempNormal.y < 0.45) {
+    if (this._tempNormal.y < 0.2) {
       this._tempNormal.copy(centerNormal);
     }
+
+    const anyObject =
+      center.supportType === 'object' ||
+      fl.supportType === 'object' ||
+      fr.supportType === 'object' ||
+      rl.supportType === 'object' ||
+      rr.supportType === 'object';
 
     // Fit hull plane to track footprint and reject isolated single-corner prop spikes
     const avgPlaneY = centerY * 0.42 + effLeft * 0.29 + effRight * 0.29;
@@ -379,34 +396,38 @@ export class TrackSurfaceSolver {
       }
     }
 
-    const rawSupportY = avgPlaneY + Math.min(curbLift, 0.14) * 0.55 + this.trackPadClearance;
+    let rawSupportY = avgPlaneY + Math.min(curbLift, 0.14) * 0.55 + this.trackPadClearance;
+    // Never sink below ground directly under tank center; lift front hull onto steep sand slopes cleanly
+    if (!anyObject) {
+      rawSupportY = Math.max(rawSupportY, centerY + this.trackPadClearance);
+      const climbAhead = effFront - centerY;
+      const climbBehind = effRear - centerY;
+      if (climbAhead > 0.08 && climbAhead <= 3.35) {
+        rawSupportY = Math.max(rawSupportY, effFront - 0.12 + this.trackPadClearance);
+      } else if (climbBehind > 0.08 && climbBehind <= 3.35 && centerY < effRear) {
+        rawSupportY = Math.max(rawSupportY, centerY + (effRear - centerY) * 0.35 + this.trackPadClearance);
+      }
+    }
+
     const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const dt = this._lastSolveMs > 0 ? Math.min(0.05, Math.max(0.004, (nowMs - this._lastSolveMs) * 0.001)) : (1 / 60);
     this._lastSolveMs = nowMs;
 
     let supportY = rawSupportY;
-    if (this._smoothedSupportY === null || Math.abs(rawSupportY - this._smoothedSupportY) > 1.2) {
+    if (this._smoothedSupportY === null || Math.abs(rawSupportY - this._smoothedSupportY) > 2.6) {
       this._smoothedSupportY = rawSupportY;
     } else {
       const dy = rawSupportY - this._smoothedSupportY;
-      // Smooth armored climb UP (capped at 4.8 m/s so treads climb realistically, not fly)
-      // and brisk natural gravity settle DOWN (13.5 m/s so tanks never hover between pipes/gaps)
-      const rate = dy > 0 ? 12.5 : 18.0;
+      const rate = dy > 0 ? (anyObject ? 12.5 : 24.0) : 18.0;
       let step = dy * (1 - Math.exp(-rate * dt));
       const maxRate = dy > 0
-        ? (robot.isClimbing ? 4.8 : 3.2)
-        : 13.5;
+        ? (anyObject || robot.isClimbing ? 6.5 : 16.0)
+        : 14.0;
       const maxStep = maxRate * dt;
       if (Math.abs(step) > maxStep) step = Math.sign(step) * maxStep;
       this._smoothedSupportY += step;
       supportY = this._smoothedSupportY;
     }
-    const anyObject =
-      center.supportType === 'object' ||
-      fl.supportType === 'object' ||
-      fr.supportType === 'object' ||
-      rl.supportType === 'object' ||
-      rr.supportType === 'object';
 
     this.lastMetrics.centerY = centerY;
     this.lastMetrics.supportY = supportY;

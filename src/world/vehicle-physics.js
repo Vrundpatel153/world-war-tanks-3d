@@ -501,7 +501,7 @@ export class TankVehiclePhysics {
     // Preserve slope constraints from original engine tail
     if (robot.isAirborne) {
       rb.setEnabledRotations(false, true, false, true);
-      if (robot.isOnSteepSlope) {
+      if (robot.isOnSteepSlope && robot.steepNormal.y < 0.06) {
         const n = robot.steepNormal;
         const nLen = Math.hypot(n.x, n.z) || 1;
         const ix = -n.x / nLen;
@@ -511,7 +511,7 @@ export class TankVehiclePhysics {
           rb.setLinvel({ x: outVx - ix * d, y: lin.y, z: outVz - iz * d }, true);
         }
       }
-    } else if (robot.isOnSteepSlope) {
+    } else if (robot.isOnSteepSlope && robot.steepNormal.y < 0.06) {
       const n = robot.steepNormal;
       const nLen = Math.hypot(n.x, n.z) || 1;
       const ix = -n.x / nLen;
