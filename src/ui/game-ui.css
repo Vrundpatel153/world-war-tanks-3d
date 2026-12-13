@@ -3405,122 +3405,108 @@ body.craze-mode-active:not(.in-menu-mode) #craze-dmg-numbers {
 }
 
 /* ==========================================================================
-   13. BORDERLESS AAA GAME UI (ZERO SAAS CARDS, FLOATING TELEMETRY & CLEAN MENU)
+   13. REAL GAME GARAGE, BATTLE DRAWER & HIGH-CONTRAST COMPACT HUD
    ========================================================================== */
 
-/* Home Screen: Pure Atmospheric Vignette + Typographic Menu Stack (No Cards) */
+/* Hangar / Garage Home Screen (Smash Karts / WoT Blitz Layout) */
 #game-home-screen {
   background:
-    linear-gradient(95deg, rgba(7, 9, 8, 0.84) 0%, rgba(7, 9, 8, 0.42) 30%, transparent 58%),
-    linear-gradient(180deg, rgba(7, 9, 8, 0.45) 0%, transparent 18%, transparent 82%, rgba(7, 9, 8, 0.55) 100%) !important;
+    linear-gradient(180deg, rgba(8, 10, 9, 0.62) 0%, transparent 22%, transparent 74%, rgba(8, 10, 9, 0.72) 100%) !important;
 }
 
-.lobby-nav-rail {
-  gap: 6px !important;
-  max-width: 300px !important;
+.lobby-main {
+  align-items: flex-end !important;
+  justify-content: flex-start !important;
+  padding-bottom: 8px !important;
+}
+
+.lobby-action-dock {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .btn-game-play {
-  background: transparent !important;
+  background: linear-gradient(180deg, #fbbf24 0%, #ea580c 100%) !important;
   border: none !important;
-  border-left: 4px solid #fbbf24 !important;
+  border-bottom: 5px solid #9a3412 !important;
+  border-radius: 7px !important;
   clip-path: none !important;
-  box-shadow: none !important;
-  padding: 6px 0 6px 16px !important;
-  transition: transform 0.16s ease, letter-spacing 0.16s ease !important;
+  box-shadow: 0 8px 24px rgba(234, 88, 12, 0.42) !important;
+  padding: 10px 42px !important;
+  min-width: 190px;
+  justify-content: center !important;
+  transition: transform 0.08s ease, filter 0.12s ease !important;
 }
 
 .btn-game-play:hover {
-  transform: translateX(8px) !important;
-  background: linear-gradient(90deg, rgba(251, 191, 36, 0.14) 0%, transparent 90%) !important;
+  transform: translateY(-1px) !important;
+  filter: brightness(1.06);
+}
+
+.btn-game-play:active {
+  transform: translateY(3px) !important;
+  border-bottom-width: 2px !important;
 }
 
 .btn-game-play__title {
   font-family: var(--ww-display) !important;
-  font-size: 46px !important;
-  color: #fbbf24 !important;
-  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.9) !important;
-}
-
-.btn-game-play__sub,
-.btn-game-play__arrow {
-  display: none !important;
+  font-size: 38px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em !important;
+  color: #14120b !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) !important;
 }
 
 .btn-game-secondary {
-  background: transparent !important;
-  border: none !important;
-  border-left: 2px solid transparent !important;
+  background: rgba(16, 20, 18, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-bottom: 4px solid #090b0a !important;
+  border-radius: 7px !important;
   clip-path: none !important;
-  padding: 6px 14px !important;
-  font-family: var(--ww-display) !important;
-  font-size: 26px !important;
-  font-weight: 600 !important;
+  padding: 15px 22px !important;
+  font-family: var(--ww-font) !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
   letter-spacing: 0.12em !important;
-  color: rgba(245, 245, 244, 0.68) !important;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9) !important;
-  justify-content: flex-start !important;
-  transition: transform 0.14s ease, color 0.14s ease, border-color 0.14s ease !important;
-}
-
-.btn-game-secondary span:last-child {
-  display: none !important;
+  color: #f5f5f4 !important;
+  transition: transform 0.08s ease, border-color 0.12s ease !important;
 }
 
 .btn-game-secondary:hover {
-  background: transparent !important;
-  border-left-color: #fbbf24 !important;
-  color: #ffffff !important;
-  transform: translateX(6px) !important;
+  border-color: #fbbf24 !important;
+  color: #fbbf24 !important;
+  transform: translateY(-1px) !important;
+}
+
+.lobby-top-actions {
+  gap: 8px !important;
 }
 
 .lobby-icon-btn {
-  background: transparent !important;
-  border: none !important;
+  background: rgba(12, 15, 13, 0.78) !important;
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 5px !important;
   clip-path: none !important;
-  color: rgba(245, 245, 244, 0.72) !important;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95) !important;
-  padding: 4px 10px !important;
+  color: #e7e5e4 !important;
+  padding: 7px 12px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
 }
 
 .lobby-icon-btn:hover {
-  background: transparent !important;
+  border-color: #fbbf24 !important;
   color: #fbbf24 !important;
 }
 
-.lobby-hangar-pill {
-  background: transparent !important;
-  border: none !important;
-  clip-path: none !important;
-  box-shadow: none !important;
-  padding: 0 !important;
-}
-
-.lobby-vehicle-tag {
-  display: none !important;
-}
-
-.lobby-style-toggle {
-  background: rgba(0, 0, 0, 0.35) !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
-}
-
-.lobby-footer {
-  background: transparent !important;
-  border: none !important;
-  clip-path: none !important;
-  padding: 0 !important;
-  color: rgba(245, 245, 244, 0.55) !important;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95) !important;
-}
-
-/* Map Selection: Pure Full-Bleed Map Artwork Tiles (No SaaS Text Cards) */
+/* Map Selection: Pure Full-Bleed Map Artwork Tiles */
 .map-card {
-  background: #0e110e !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background: #101311 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
   clip-path: none !important;
-  border-radius: 2px !important;
-  min-height: 220px !important;
+  border-radius: 6px !important;
+  min-height: 215px !important;
 }
 
 .map-card--active:hover {
@@ -3529,13 +3515,13 @@ body.craze-mode-active:not(.in-menu-mode) #craze-dmg-numbers {
 }
 
 .map-preview {
-  height: 156px !important;
+  height: 152px !important;
   border-bottom: none !important;
 }
 
 .map-card-content {
   padding: 10px 14px 12px !important;
-  background: linear-gradient(180deg, rgba(14, 17, 14, 0.85) 0%, rgba(9, 11, 9, 0.98) 100%) !important;
+  background: linear-gradient(180deg, rgba(16, 19, 17, 0.88) 0%, rgba(10, 12, 11, 0.98) 100%) !important;
 }
 
 .map-card-sub,
@@ -3546,96 +3532,146 @@ body.craze-mode-active:not(.in-menu-mode) #craze-dmg-numbers {
 .map-deploy-btn,
 .map-soon-btn {
   clip-path: none !important;
-  padding: 7px 12px !important;
+  border-radius: 5px !important;
+  padding: 8px 12px !important;
   font-size: 11px !important;
   margin-top: 6px !important;
 }
 
-/* Modals (Deploy Mode & MP Lobby): Clean Translucent Overlay, Minimal 1-Line Pills */
+/* Battle Launch Modal (Real Game Segmented Drawer, Zero SaaS Pricing Cards) */
 .menu-modal {
-  background: rgba(10, 12, 10, 0.88) !important;
+  background: rgba(13, 16, 14, 0.94) !important;
   backdrop-filter: blur(14px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
   clip-path: none !important;
-  border-radius: 2px !important;
+  border-radius: 8px !important;
 }
 
-.mode-pill span,
-.mp-mode-desc {
+.mp-mode-modal {
+  max-width: 560px !important;
+  padding: 20px 24px !important;
+  gap: 14px !important;
+}
+
+.mode-pill span {
   display: none !important;
 }
 
 .mode-pill,
-.class-pill,
-.mp-mode-card {
+.class-pill {
   clip-path: none !important;
-  background: rgba(255, 255, 255, 0.04) !important;
+  border-radius: 5px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  padding: 9px 12px !important;
+  padding: 10px 12px !important;
 }
 
 .mode-pill.active,
 .class-pill.active {
-  background: rgba(234, 179, 8, 0.16) !important;
+  background: rgba(234, 179, 8, 0.18) !important;
   border-color: #fbbf24 !important;
 }
 
-.mp-mode-card {
-  padding: 14px 16px !important;
+.deploy-actions-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 4px;
 }
 
-.mp-mode-card--p2p {
-  background: rgba(234, 179, 8, 0.08) !important;
-  border-color: rgba(234, 179, 8, 0.5) !important;
+.deploy-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 6px;
+  font-family: var(--ww-font);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.08s ease, filter 0.12s ease;
 }
 
-/* In-Game HUD: 100% Transparent Borderless Telemetry (No Opaque Boxes Over 3D View) */
+.deploy-cta-btn:active {
+  transform: translateY(2px);
+}
+
+.deploy-cta-btn--solo {
+  background: linear-gradient(180deg, #fbbf24 0%, #ea580c 100%);
+  border: none;
+  border-bottom: 4px solid #9a3412;
+  color: #14120b;
+}
+
+.deploy-cta-btn--mp {
+  background: rgba(24, 30, 26, 0.95);
+  border: 1px solid rgba(163, 230, 53, 0.45);
+  border-bottom: 4px solid #166534;
+  color: #ecfccb;
+}
+
+.mp-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #84cc16;
+  box-shadow: 0 0 8px #84cc16;
+}
+
+/* High-Contrast Compact In-Game HUD (Readable Against Bright Sky & White Pipes) */
 .tank-status-panel,
 .tank-weapon-panel,
 .tank-top-bar,
-.tank-controls-bar,
 #craze-hud-match-bar {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
+  background: rgba(10, 13, 12, 0.78) !important;
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 6px !important;
   clip-path: none !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.48) !important;
 }
 
-.tank-status-panel,
+.tank-status-panel {
+  width: 224px !important;
+  padding: 9px 12px !important;
+  border-left: 3px solid #84cc16 !important;
+}
+
 .tank-weapon-panel {
-  padding: 0 !important;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.96), 0 0 2px rgba(0, 0, 0, 0.95) !important;
+  width: 184px !important;
+  padding: 9px 12px !important;
+  border-right: 3px solid #fbbf24 !important;
 }
 
 .tank-status-title {
+  font-size: 11px !important;
   margin-bottom: 5px !important;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.96) !important;
 }
 
 .tank-hp-bar-shell {
   height: 8px !important;
-  background: rgba(0, 0, 0, 0.45) !important;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.75) !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: none !important;
 }
 
 .tank-boost-bar-shell {
   height: 5px !important;
-  background: rgba(0, 0, 0, 0.45) !important;
+  background: rgba(255, 255, 255, 0.12) !important;
   border: none !important;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75) !important;
 }
 
 .tank-telemetry-row,
 .tank-ammo-counts {
-  border-top: none !important;
-  padding-top: 3px !important;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.96) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.10) !important;
+  padding-top: 4px !important;
 }
 
 .tank-top-bar {
-  padding: 4px 12px !important;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.96) !important;
+  padding: 5px 14px !important;
+  gap: 10px !important;
 }
 
 .tank-top-bar .badge {
@@ -3643,48 +3679,54 @@ body.craze-mode-active:not(.in-menu-mode) #craze-dmg-numbers {
 }
 
 .tank-controls-bar {
-  opacity: 0.62 !important;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95) !important;
-}
-
-.tank-controls-bar span {
-  background: rgba(0, 0, 0, 0.4) !important;
-  border-color: rgba(255, 255, 255, 0.2) !important;
+  background: rgba(10, 13, 12, 0.66) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 4px !important;
+  clip-path: none !important;
 }
 
 #btn-return-menu {
-  background: rgba(0, 0, 0, 0.28) !important;
+  background: rgba(10, 13, 12, 0.78) !important;
+  backdrop-filter: blur(6px);
   border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 5px !important;
   clip-path: none !important;
-  box-shadow: none !important;
-  padding: 5px 12px !important;
-  border-radius: 2px !important;
+  padding: 6px 12px !important;
 }
 
 #solo-wave-banner {
   top: 72px !important;
-  background: rgba(0, 0, 0, 0.38) !important;
-  border: none !important;
+  background: rgba(10, 13, 12, 0.80) !important;
+  border: 1px solid rgba(234, 179, 8, 0.42) !important;
+  border-radius: 5px !important;
   clip-path: none !important;
   padding: 4px 14px !important;
   font-size: 11px !important;
-  letter-spacing: 0.14em !important;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95) !important;
+  letter-spacing: 0.12em !important;
 }
 
 body.mobile-controls-visible #solo-wave-banner {
-  top: 98px !important;
+  top: 96px !important;
   font-size: 10px !important;
 }
 
 body.mobile-controls-visible .tank-status-panel {
-  width: 172px !important;
-  padding: 0 !important;
+  width: 164px !important;
+  padding: 6px 9px !important;
+}
+
+body.mobile-controls-visible .tank-telemetry-row {
+  grid-template-columns: 1fr 1fr !important;
+}
+
+body.mobile-controls-visible .tank-telemetry-row > div:nth-child(3) {
+  display: none !important;
 }
 
 body.mobile-controls-visible .tank-weapon-panel {
-  width: 172px !important;
-  padding: 0 !important;
+  width: 152px !important;
+  padding: 6px 9px !important;
 }
+
 
 

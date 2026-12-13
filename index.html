@@ -969,52 +969,24 @@
       </div>
 
       <div class="lobby-top-actions">
+        <button class="lobby-icon-btn" type="button" data-action="open-modal" data-modal="modal-options">SETTINGS</button>
+        <button class="lobby-icon-btn" type="button" data-action="open-modal" data-modal="modal-controls">CONTROLS</button>
         <button id="lobby-audio-btn" class="lobby-icon-btn" type="button" data-action="toggle-audio">SFX: ON</button>
         <button class="lobby-icon-btn" type="button" data-action="toggle-fullscreen">FULLSCREEN</button>
       </div>
     </div>
 
     <div class="lobby-main">
-      <div class="lobby-nav-rail">
+      <div class="lobby-action-dock">
         <button class="btn-game-play" type="button" data-action="play">
-          <div class="btn-game-play__left">
-            <span id="btn-deck-play-txt" class="btn-game-play__title">PLAY</span>
-            <span id="btn-deck-play-sub" class="btn-game-play__sub">SELECT ARENA &amp; DEPLOY</span>
-          </div>
-          <span class="btn-game-play__arrow">&rsaquo;</span>
+          <span id="btn-deck-play-txt" class="btn-game-play__title">BATTLE</span>
         </button>
-
-        <button class="btn-game-secondary" type="button" data-action="open-maps">
-          <span>BATTLEFIELDS</span>
-          <span>&rsaquo;</span>
-        </button>
-
-        <button class="btn-game-secondary" type="button" data-action="open-modal" data-modal="modal-options">
-          <span>SETTINGS</span>
-          <span>&rsaquo;</span>
-        </button>
-
-        <button class="btn-game-secondary" type="button" data-action="open-modal" data-modal="modal-controls">
-          <span>CONTROLS</span>
-          <span>&rsaquo;</span>
-        </button>
-      </div>
-
-      <div class="lobby-hangar-pill">
-        <div class="lobby-vehicle-tag">
-          <div class="lobby-vehicle-tag__name">T-84 BATTLE TANK</div>
-          <div class="lobby-vehicle-tag__spec">88MM KwK &middot; 360&deg; TURRET</div>
-        </div>
-        <div class="lobby-style-toggle" aria-label="Art Style Quick Switch">
-          <button id="lobby-style-pbr" class="lobby-style-btn active" type="button" data-action="set-style" data-style="realistic">REALISTIC HD</button>
-          <button id="lobby-style-comic" class="lobby-style-btn" type="button" data-action="set-style" data-style="comic">COMIC STYLE</button>
-        </div>
+        <button class="btn-game-secondary" type="button" data-action="open-maps">BATTLEFIELDS</button>
       </div>
     </div>
 
-    <div class="lobby-footer">
-      <div><strong>WASD</strong> DRIVE &middot; <strong>MOUSE</strong> TURRET LOOK &middot; <strong>CLICK / SPACE</strong> FIRE &middot; <strong>R-CLICK</strong> SCOPE</div>
-      <div id="lobby-career-line">CAREER // 0 KILLS &middot; 0 WINS &middot; 0% ACC</div>
+    <div class="lobby-footer" style="display:none;">
+      <div id="lobby-career-line"></div>
     </div>
   </div>
 
@@ -1022,13 +994,8 @@
   <div id="map-select-screen" aria-label="Battlefield Map Selection">
     <div class="map-select-header">
       <div class="map-header-left">
-        <button class="map-back-btn" type="button" data-action="close-maps">&larr; BACK</button>
+        <button class="map-back-btn" type="button" data-action="close-maps">&larr; GARAGE</button>
         <span class="map-header-title">SELECT BATTLEFIELD</span>
-      </div>
-      <div class="map-style-switch">
-        <span class="map-style-label">STYLE:</span>
-        <button id="map-style-pbr" class="map-style-pill active" type="button" data-action="set-style" data-style="realistic">REALISTIC HD</button>
-        <button id="map-style-comic" class="map-style-pill" type="button" data-action="set-style" data-style="comic">COMIC STYLE</button>
       </div>
     </div>
 
@@ -1133,10 +1100,9 @@
   <div id="modal-deploy-mode" class="menu-modal-overlay">
     <div class="menu-modal mp-mode-modal">
       <div class="menu-modal-header">
-        <h2 id="deploy-modal-title" class="menu-modal-title">COMBAT ZONE ALPHA // DEPLOYMENT MODE</h2>
+        <h2 id="deploy-modal-title" class="menu-modal-title">COMBAT ZONE ALPHA</h2>
         <button class="menu-close-btn" type="button" data-action="close-modal" data-modal="modal-deploy-mode">&times;</button>
       </div>
-      <p class="mp-mode-subtitle">Choose single-player mode or live WebRTC Peer-to-Peer tank warfare (up to 12 tanks).</p>
 
       <!-- Separate Mode Types + Tank Class Selector (keeps Classic Free-Roam clean from Full Craze modes!) -->
       <div class="mode-selector-block">
@@ -1175,19 +1141,9 @@
         </div>
       </div>
 
-      <div class="mp-mode-grid">
-        <button id="btn-mode-solo" class="mp-mode-card" type="button" data-action="deploy-solo">
-          <div class="mp-mode-badge">SINGLE PLAYER</div>
-          <div class="mp-mode-name">SOLO</div>
-          <div id="solo-mode-active-desc" class="mp-mode-desc">Instant free-roam driving, physics playground &amp; outer grassland patrols.</div>
-          <span class="mp-mode-cta">LAUNCH SOLO &rarr;</span>
-        </button>
-        <button id="btn-mode-multiplayer" class="mp-mode-card mp-mode-card--p2p" type="button" data-action="open-multiplayer">
-          <div class="mp-mode-badge mp-mode-badge--live">● WEBRTC P2P · UP TO 12 TANKS</div>
-          <div class="mp-mode-name">MULTIPLAYER</div>
-          <div class="mp-mode-desc">Host Classic Skirmish, Arcade Craze FFA, or 6v6 Team Deathmatch with friends!</div>
-          <span class="mp-mode-cta">CREATE / JOIN ROOM &rarr;</span>
-        </button>
+      <div class="deploy-actions-bar">
+        <button id="btn-mode-solo" class="deploy-cta-btn deploy-cta-btn--solo" type="button" data-action="deploy-solo">DEPLOY SOLO</button>
+        <button id="btn-mode-multiplayer" class="deploy-cta-btn deploy-cta-btn--mp" type="button" data-action="open-multiplayer"><span class="mp-live-dot"></span>MULTIPLAYER P2P (12P)</button>
       </div>
     </div>
   </div>
@@ -1559,10 +1515,10 @@
         </div>
 
         <!-- Modal Footer -->
-        <div style="margin-top: 24px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #272935; padding-top: 16px;">
-          <span style="font-size: 11px; color: #686a77; font-weight: 700;">SETTINGS SAVED AUTOMATICALLY</span>
-          <button class="btn-modal-close-cta" type="button" data-action="close-modal" data-modal="modal-options">
-            <span>CLOSE</span>
+        <div style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 14px;">
+          <span style="font-size: 11px; color: #9ca3af; font-weight: 700;">STYLE &amp; GRAPHICS APPLY ON SAVE</span>
+          <button class="btn-modal-close-cta" type="button" data-action="apply-settings" data-modal="modal-options">
+            <span>APPLY &amp; SAVE</span>
           </button>
         </div>
       </div>

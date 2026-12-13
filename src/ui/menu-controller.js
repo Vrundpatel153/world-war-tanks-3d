@@ -120,9 +120,9 @@ export class MenuController {
     if (mapId) this._selectedMapId = mapId;
     const theme = ARENA_THEMES.find(a => a.id === this._selectedMapId) || ARENA_THEMES[0];
     const titleEl = document.getElementById('deploy-modal-title');
-    if (titleEl) titleEl.textContent = `${theme.name} // DEPLOYMENT MODE`;
+    if (titleEl) titleEl.textContent = theme.name;
     const lobbyTitle = document.getElementById('mp-lobby-title');
-    if (lobbyTitle) lobbyTitle.textContent = `P2P LIVE LOBBY // ${theme.name} (MAX 12 TANKS)`;
+    if (lobbyTitle) lobbyTitle.textContent = `P2P LOBBY · ${theme.name}`;
     document.getElementById('modal-deploy-mode')?.classList.add('active');
     this._syncModeAndClassUI();
   }
@@ -543,12 +543,33 @@ export class MenuController {
         }
         case 'soon-map': this.showComingSoonToast(actionEl.getAttribute('data-map-name') || 'ARENA'); break;
         case 'open-menu': this.bridge.openMenu(); break;
-        case 'open-modal': this.openModal(actionEl.getAttribute('data-modal')); break;
+        case 'open-modal': {
+          const mid = actionEl.getAttribute('data-modal');
+          if (mid === 'modal-options') this._pendingSettings = { ...this.settings.state };
+          this.openModal(mid);
+          break;
+        }
         case 'close-modal': this.closeModal(actionEl.getAttribute('data-modal')); break;
+        case 'apply-settings': {
+          if (this._pendingSettings && Object.keys(this._pendingSettings).length) {
+            this.settings.update(this._pendingSettings);
+            this._pendingSettings = null;
+          }
+          this.closeModal(actionEl.getAttribute('data-modal') || 'modal-options');
+          break;
+        }
         case 'switch-tab': this.switchSettingsTab(actionEl.getAttribute('data-tab')); break;
         case 'toggle-audio': this.settings.update({ audioMuted: !this.settings.state.audioMuted }); break;
         case 'toggle-fullscreen': this.toggleFullscreen(); break;
-        case 'set-style': this.settings.update({ shadingStyle: actionEl.getAttribute('data-style') }); break;
+        case 'set-style': {
+          const st = actionEl.getAttribute('data-style');
+          this._pendingSettings = { ...(this._pendingSettings || this.settings.state), shadingStyle: st };
+          document.getElementById('opt-style-pbr')?.classList.toggle('active', st === 'realistic');
+          document.getElementById('opt-style-comic')?.classList.toggle('active', st === 'comic');
+          const lbl = document.getElementById('opt-txt-style');
+          if (lbl) lbl.textContent = st === 'comic' ? 'COMIC (CEL SHADED)' : 'REALISTIC HD (PBR)';
+          break;
+        }
         case 'set-preset': this.settings.applyPreset(actionEl.getAttribute('data-preset')); break;
         case 'set-scale': this.settings.update({ renderScale: parseFloat(actionEl.getAttribute('data-scale')), preset: 'custom' }); break;
         case 'set-foliage': this.settings.update({ foliageDensity: actionEl.getAttribute('data-foliage'), preset: 'custom' }); break;
