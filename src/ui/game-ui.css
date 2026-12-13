@@ -3621,23 +3621,28 @@ body.craze-mode-active:not(.in-menu-mode) #craze-dmg-numbers {
   box-shadow: 0 0 8px #84cc16;
 }
 
-/* High-Contrast Compact In-Game HUD (Readable Against Bright Sky & White Pipes) */
+/* High-Contrast Compact In-Game HUD (Readable Against Bright Sky & White Pipes, Zero Blur GPU Cost) */
 .tank-status-panel,
 .tank-weapon-panel,
 .tank-top-bar,
 #craze-hud-match-bar {
-  background: rgba(10, 13, 12, 0.78) !important;
-  backdrop-filter: blur(8px);
+  background: rgba(10, 13, 12, 0.84) !important;
+  backdrop-filter: none !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   border-radius: 6px !important;
   clip-path: none !important;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.48) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45) !important;
 }
 
 .tank-status-panel {
-  width: 224px !important;
+  width: 246px !important;
   padding: 9px 12px !important;
   border-left: 3px solid #84cc16 !important;
+}
+
+.tank-status-title {
+  white-space: nowrap !important;
+  gap: 8px !important;
 }
 
 .tank-weapon-panel {
