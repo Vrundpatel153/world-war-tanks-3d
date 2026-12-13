@@ -1,9 +1,11 @@
 import {
   cn as Vector3,
+  Et as Group,
   ft as CanvasTexture,
   ht as Color,
   Lt as Mesh,
   Rt as MeshBasicMaterial,
+  tn as SphereGeometry,
   Wt as PlaneGeometry
 } from '../../assets/C2vT0KxV.js';
 
@@ -112,7 +114,8 @@ export class PooledVfxManager {
     this._smokeTex ||= createSoftSmokeTexture();
     this._tracerTex ||= createTracerTexture();
 
-    this._sharedTracerGeom ||= new PlaneGeometry(0.34, 1.45);
+    this._sharedTracerGeom ||= new PlaneGeometry(0.48, 2.35);
+    this._sharedTracerCoreGeom ||= new SphereGeometry(0.18, 8, 8);
     this._sharedExplosionGeom ||= new PlaneGeometry(1.5, 1.5);
     this._sharedDustGeom ||= new PlaneGeometry(0.75, 0.75);
 
@@ -120,20 +123,31 @@ export class PooledVfxManager {
       for (let i = 0; i < 64; i++) {
         const mat = new MeshBasicMaterial({
           map: this._tracerTex,
-          color: new Color('#fbbf24'),
+          color: new Color('#ff6b2b'),
           transparent: true,
-          opacity: 0.96,
+          opacity: 0.98,
           blending: 2, // Additive glow streak
           side: 2,
           depthWrite: false
         });
-        const mesh = new Mesh(this._sharedTracerGeom, mat);
+        const coreMat = new MeshBasicMaterial({
+          color: new Color('#fff3c4'),
+          transparent: false
+        });
+        const mesh = new Group();
+        const planeA = new Mesh(this._sharedTracerGeom, mat);
+        const planeB = new Mesh(this._sharedTracerGeom, mat);
+        planeB.rotation.y = Math.PI * 0.5;
+        const core = new Mesh(this._sharedTracerCoreGeom, coreMat);
+        core.position.y = 0.55;
+        mesh.add(planeA, planeB, core);
         mesh.visible = false;
         mesh.frustumCulled = false;
         scene.add(mesh);
         this._tracerPool.push({
           mesh,
           mat,
+          coreMat,
           pos: new Vector3(),
           vel: new Vector3(),
           ownerId: '',
@@ -221,6 +235,7 @@ export class PooledVfxManager {
     slot.life = life;
     slot.active = true;
     slot.mat.color.set(colorHex);
+    if (slot.coreMat) slot.coreMat.color.set('#fff7d6');
     slot.mesh.position.copy(origin);
     slot.mesh.quaternion.setFromUnitVectors(this._upVec, this._tmpDir);
     slot.mesh.visible = true;

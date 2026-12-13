@@ -325,6 +325,7 @@ export class SoloGrasslandPatrol {
         }
       }
 
+      const barrelBaseX = barrelNode ? barrelNode.position.x : 0;
       applyLiveryToTankRoot(world, modelClone, sp.colorId);
 
       root.position.set(sp.x, groundY + 0.02, sp.z);
@@ -357,6 +358,7 @@ export class SoloGrasslandPatrol {
         mesh: modelClone,
         turretNode,
         barrelNode,
+        barrelBaseX,
         bodyNode,
         wheelNodes,
         yaw: sp.yaw,
@@ -432,10 +434,11 @@ export class SoloGrasslandPatrol {
     if (!scene || !this.vfxPool) return;
     enemy.recoilKick = 0.22;
     this.craze?.onRadarFirePing?.(origin.x, origin.z);
+    this.vfxPool.spawnDust?.(scene, origin, dir.x * 2.2, 0.7, dir.z * 2.2, false, 0.9, '#e5e7eb');
     this.vfxPool.spawnTracer(scene, origin, dir, {
       ownerId: `bot_${enemy.id}`,
-      colorHex: enemy.isBoss ? '#fbbf24' : '#ff4b3a',
-      speed: enemy.isBoss ? 32 : 28,
+      colorHex: enemy.isBoss ? '#fbbf24' : '#ff5722',
+      speed: enemy.isBoss ? 40 : 36,
       life: 2.2
     });
   }
@@ -479,6 +482,7 @@ export class SoloGrasslandPatrol {
       if (en.npWrap) en.npWrap.style.display = 'none';
       en._lastShown = false;
       this.playerKills++;
+      this.bridge.addReserveAmmo?.(6);
       this.vfxPool?.spawnExplosion?.(scene, en.root.position, '#ff4500', en.isBoss ? 3.4 : 2.8);
 
       if (this.modeId === 'solo_blitz') {
@@ -645,7 +649,10 @@ export class SoloGrasslandPatrol {
 
       if (en.recoilKick > 0.002) {
         en.recoilKick *= Math.exp(-14 * dt);
-        if (en.barrelNode) en.barrelNode.position.x = -en.recoilKick;
+        if (en.barrelNode) en.barrelNode.position.x = (en.barrelBaseX || 0) - en.recoilKick;
+      } else if (en.recoilKick !== 0) {
+        en.recoilKick = 0;
+        if (en.barrelNode) en.barrelNode.position.x = en.barrelBaseX || 0;
       }
 
       if (en.state !== 'active') continue;
@@ -881,10 +888,11 @@ export class SoloGrasslandPatrol {
     const w = this._viewW;
     const h = this._viewH;
 
+    const visible = [];
     for (const en of this.enemies) {
       if (!en.npWrap) continue;
       const dist = Math.hypot(playerPos.x - en.root.position.x, playerPos.z - en.root.position.z);
-      if (!en.alive || dist > 75) {
+      if (!en.alive || dist > 56) {
         if (en._lastShown) {
           en.npWrap.style.display = 'none';
           en._lastShown = false;
@@ -912,14 +920,37 @@ export class SoloGrasslandPatrol {
         continue;
       }
 
+      visible.push({ en, sx, sy, dist });
+    }
+
+    // Sort near-to-far and de-overlap stacked screen-space nameplates cleanly
+    visible.sort((a, b) => a.dist - b.dist);
+    const placed = [];
+    for (const item of visible) {
+      let { sx, sy } = item;
+      for (let pass = 0; pass < 4; pass++) {
+        let bumped = false;
+        for (const p of placed) {
+          if (Math.abs(sx - p.sx) < 90 && Math.abs(sy - p.sy) < 25) {
+            sy = p.sy - 26;
+            bumped = true;
+          }
+        }
+        if (!bumped) break;
+      }
+      placed.push({ sx, sy });
+
+      const en = item.en;
+      const scale = Math.max(0.76, Math.min(1.0, 1.04 - item.dist / 110));
       if (!en._lastShown) {
         en.npWrap.style.display = 'flex';
         en._lastShown = true;
       }
-      if (sx !== en._lastSx || sy !== en._lastSy) {
+      if (sx !== en._lastSx || sy !== en._lastSy || Math.abs(scale - (en._lastScale || 1)) > 0.04) {
         en._lastSx = sx;
         en._lastSy = sy;
-        en.npWrap.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -100%)`;
+        en._lastScale = scale;
+        en.npWrap.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -100%) scale(${scale.toFixed(2)})`;
       }
 
       const pct = Math.max(0, Math.min(100, Math.round((en.hp / en.maxHp) * 100)));

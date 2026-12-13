@@ -2302,34 +2302,35 @@ body.mp-session-active .mp-hud-tab-btn {
   display: none;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
-  padding: 4px 10px;
-  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
-  background: rgba(9, 13, 19, 0.84);
-  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  gap: 2px;
+  padding: 2px 7px;
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+  background: rgba(9, 13, 19, 0.80);
+  border-top: 1px solid rgba(255, 255, 255, 0.20);
   pointer-events: none;
-  min-width: 96px;
+  min-width: 74px;
 }
 
 .mp-np-header {
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 10px;
+  gap: 4px;
+  font-size: 9px;
   font-weight: 900;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.06em;
   color: #f3f4f6;
+  white-space: nowrap;
 }
 
 .mp-np-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   transform: rotate(45deg);
 }
 
 .mp-np-hp-track {
-  width: 82px;
-  height: 5px;
+  width: 68px;
+  height: 4px;
   background: rgba(255, 255, 255, 0.14);
   overflow: hidden;
 }
@@ -2632,13 +2633,7 @@ body.in-menu-mode #solo-wave-banner {
 }
 
 .solo-np-tag {
-  font-size: 8px;
-  font-weight: 900;
-  padding: 1px 4px;
-  border-radius: 2px;
-  background: rgba(245, 158, 11, 0.2);
-  color: #fbbf24;
-  letter-spacing: 0.06em;
+  display: none;
 }
 
 .solo-np-tag.is-engaged {

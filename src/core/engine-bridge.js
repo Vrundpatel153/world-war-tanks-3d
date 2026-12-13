@@ -19,6 +19,12 @@ export class EngineBridge {
     this._baseReloadSec = 0.25;
     this._overdriveUntilMs = 0;
     this._reloadSeconds = 0;
+    this.magSize = 6;
+    this.magAmmo = 6;
+    this.reserveAmmo = 36;
+    this.magReloadDuration = 1.65;
+    this.magReloadRemaining = 0;
+    this.isReloadingMag = false;
     this._readyCallbacks = new Set();
     this._menuCallbacks = new Set();
     this._fireCallbacks = new Set();
@@ -33,6 +39,13 @@ export class EngineBridge {
     document.body.classList.add('in-menu-mode');
 
     this.settings.subscribe(() => this.applySettings());
+    window.addEventListener('keydown', ev => {
+      if (ev.code === 'KeyR' && !ev.repeat && !this.isMenuOpen && !window.__wwtChatOpen) {
+        const t = ev.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+        this.startMagazineReload();
+      }
+    });
     this._bindLifecycleGuards();
   }
 
@@ -481,6 +494,9 @@ export class EngineBridge {
       app.world?.time?.setTimeScale?.(1);
       if (app.controller) app.controller.inputEnabled = true;
       if (app.world?.controller) app.world.controller.inputEnabled = true;
+      if (!this.hasStartedGame) {
+        this.resetAmmo();
+      }
 
       const pw = app.world?.physicsWorld;
       if (pw) {
@@ -566,35 +582,90 @@ export class EngineBridge {
     } catch {}
   }
 
-  fireCannon() {
-    if (this.isMenuOpen || this._reloadSeconds > 0) return false;
+  resetAmmo() {
+    this.magAmmo = this.magSize;
+    this.reserveAmmo = 36;
+    this.isReloadingMag = false;
+    this.magReloadRemaining = 0;
+    this._reloadSeconds = 0;
+  }
+
+  addReserveAmmo(amount = 6) {
+    this.reserveAmmo = Math.min(60, this.reserveAmmo + Math.max(0, Number(amount) || 0));
+  }
+
+  startMagazineReload() {
+    if (this.isMenuOpen || this.isReloadingMag) return false;
+    if (this.magAmmo >= this.magSize || this.reserveAmmo <= 0) return false;
+    const isOverdrive = performance.now() < this._overdriveUntilMs;
+    this.isReloadingMag = true;
+    this.magReloadRemaining = isOverdrive ? 0.95 : this.magReloadDuration;
+    this._playUiClick();
+    return true;
+  }
+
+  consumeShotFromEngine() {
+    if (this.isMenuOpen || this._reloadSeconds > 0 || this.isReloadingMag) return false;
+    if (this.magAmmo <= 0) {
+      if (this.reserveAmmo > 0) this.startMagazineReload();
+      return false;
+    }
     const isOverdrive = performance.now() < this._overdriveUntilMs;
     const effectiveReload = isOverdrive ? Math.max(0.11, this._baseReloadSec * 0.5) : this._baseReloadSec;
     this._reloadSeconds = effectiveReload;
+    this.magAmmo = Math.max(0, this.magAmmo - 1);
+
+    if (this.magAmmo === 0 && this.reserveAmmo > 0) {
+      this.startMagazineReload();
+    }
+
     try {
       const bm = this.app?.world?.bulletSystem;
-      if (bm) {
-        // Keep internal BulletSystem cooldown strictly in sync with Tank Class & Overdrive reload!
-        bm.fireRate = effectiveReload;
-        bm.shootCooldown = 0;
-        bm.sequenceState.isShooting = false;
-        bm.handleBurstShot?.();
-      }
+      if (bm) bm.fireRate = effectiveReload;
       const turret = this.app?.world?.robot?.model?.turret;
       if (turret) {
         const wp = turret.getWorldPosition(this._tmpLightPos ||= new turret.position.constructor());
         window.__wwt?.vfxPool?.pulseMuzzleLight?.(wp, isOverdrive ? 8.5 : 5.5);
       }
     } catch {}
+
     for (const fn of this._fireCallbacks) {
       try { fn(this._reloadSeconds); } catch {}
     }
     return true;
   }
 
+  fireCannon() {
+    if (this.isMenuOpen || this._reloadSeconds > 0 || this.isReloadingMag) return false;
+    if (this.magAmmo <= 0) {
+      if (this.reserveAmmo > 0) this.startMagazineReload();
+      return false;
+    }
+    try {
+      const bm = this.app?.world?.bulletSystem;
+      if (bm) {
+        bm.shootCooldown = 0;
+        bm.sequenceState.isShooting = false;
+        bm.handleBurstShot?.();
+        return true;
+      }
+    } catch {}
+    return this.consumeShotFromEngine();
+  }
+
   stepReload(deltaSec) {
-    if (this._reloadSeconds <= 0) return 0;
-    this._reloadSeconds = Math.max(0, this._reloadSeconds - deltaSec);
+    if (this._reloadSeconds > 0) {
+      this._reloadSeconds = Math.max(0, this._reloadSeconds - deltaSec);
+    }
+    if (this.isReloadingMag) {
+      this.magReloadRemaining = Math.max(0, this.magReloadRemaining - deltaSec);
+      if (this.magReloadRemaining <= 0) {
+        const needed = Math.min(this.magSize - this.magAmmo, this.reserveAmmo);
+        this.magAmmo += needed;
+        this.reserveAmmo -= needed;
+        this.isReloadingMag = false;
+      }
+    }
     return this._reloadSeconds;
   }
 

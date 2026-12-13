@@ -622,6 +622,7 @@ export class MultiplayerArena {
       mesh: modelClone,
       turretNode,
       barrelNode,
+      barrelBaseX: barrelNode ? barrelNode.position.x : 0,
       bodyNode,
       wheelNodes,
       flameMesh,
@@ -1202,9 +1203,10 @@ export class MultiplayerArena {
         rt.barrelNode.rotation.z += (rt.targetBarrelPitch - rt.barrelNode.rotation.z) * followRot;
         if (rt.recoilKick > 0.002) {
           rt.recoilKick *= Math.exp(-14 * dt);
-          rt.barrelNode.position.x = -rt.recoilKick;
-        } else {
+          rt.barrelNode.position.x = (rt.barrelBaseX || 0) - rt.recoilKick;
+        } else if (rt.recoilKick !== 0) {
           rt.recoilKick = 0;
+          rt.barrelNode.position.x = rt.barrelBaseX || 0;
         }
       }
 
@@ -1367,6 +1369,7 @@ export class MultiplayerArena {
     const w = this._viewW;
     const h = this._viewH;
 
+    const visible = [];
     this.remoteTanks.forEach(rt => {
       if (!rt.npWrap) return;
       if (!rt.alive || this.bridge.isMenuOpen) {
@@ -1399,6 +1402,26 @@ export class MultiplayerArena {
         return;
       }
 
+      visible.push({ rt, sx, sy, depth: this._tmpVecB.z });
+    });
+
+    visible.sort((a, b) => a.depth - b.depth);
+    const placed = [];
+    for (const item of visible) {
+      let { sx, sy } = item;
+      for (let pass = 0; pass < 4; pass++) {
+        let bumped = false;
+        for (const p of placed) {
+          if (Math.abs(sx - p.sx) < 90 && Math.abs(sy - p.sy) < 25) {
+            sy = p.sy - 26;
+            bumped = true;
+          }
+        }
+        if (!bumped) break;
+      }
+      placed.push({ sx, sy });
+
+      const rt = item.rt;
       if (!rt._lastShown) {
         rt.npWrap.style.display = 'flex';
         rt._lastShown = true;
@@ -1421,7 +1444,7 @@ export class MultiplayerArena {
         rt.dotEl.style.background = liv.hex;
         rt.dotEl.style.boxShadow = `0 0 8px ${liv.hex}`;
       }
-    });
+    }
   }
 
   _publishDebugMetrics() {

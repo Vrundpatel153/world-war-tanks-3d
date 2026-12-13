@@ -21,6 +21,8 @@ export class HudController {
     this._lastBoostPct = -1;
     this._lastBoostOverheat = false;
     this._lastReloadReady = true;
+    this._lastMagAmmo = -1;
+    this._lastReserveAmmo = -1;
     this._lastFps = -1;
 
     this._el = {};
@@ -43,6 +45,7 @@ export class HudController {
       boostTxt: document.getElementById('tank-boost-txt'),
       reload: document.getElementById('tank-reload-status'),
       apCount: document.getElementById('tank-ap-count'),
+      heCount: document.getElementById('tank-he-count'),
       fpsBadge: document.getElementById('live-fps-badge'),
       fpsVal: document.getElementById('live-fps-val'),
       crosshair: document.getElementById('aim-circle')
@@ -53,16 +56,6 @@ export class HudController {
     if (!this._el.reload) this._cacheElements();
     this._lastReloadReady = false;
 
-    if (this._el.reload) {
-      this._el.reload.textContent = '○ RELOADING...';
-      this._el.reload.style.color = '#fbbf24';
-    }
-    if (this._el.apCount) {
-      const cur = parseInt(this._el.apCount.textContent, 10);
-      if (!Number.isNaN(cur) && cur > 0) {
-        this._el.apCount.textContent = String(cur - 1);
-      }
-    }
     if (this._el.crosshair) {
       const ch = this._el.crosshair;
       ch.style.transform = 'translate(-50%, -54%) scale(1.18)';
@@ -95,13 +88,39 @@ export class HudController {
       this.soloPatrol.step(now, world);
     }
 
-    // Real-time cannon reload timer
+    // Real-time chamber & 6-round magazine reload timer
     const rem = this.bridge.stepReload(dt);
-    if (rem <= 0 && !this._lastReloadReady) {
-      this._lastReloadReady = true;
-      if (this._el.reload) {
-        this._el.reload.textContent = '● LOADED & READY';
-        this._el.reload.style.color = '#a3e635';
+    const mag = this.bridge.magAmmo ?? 6;
+    const magSize = this.bridge.magSize ?? 6;
+    const res = this.bridge.reserveAmmo ?? 0;
+
+    if (mag !== this._lastMagAmmo && this._el.apCount) {
+      this._lastMagAmmo = mag;
+      this._el.apCount.textContent = `${mag} / ${magSize}`;
+      this._el.apCount.style.color = mag === 0 ? '#f87171' : (mag <= 2 ? '#fbbf24' : '#ffffff');
+    }
+    if (res !== this._lastReserveAmmo && this._el.heCount) {
+      this._lastReserveAmmo = res;
+      this._el.heCount.textContent = String(res);
+      this._el.heCount.style.color = res === 0 ? '#f87171' : '#a3e635';
+    }
+    if (this._el.reload) {
+      if (this.bridge.isReloadingMag) {
+        this._lastReloadReady = false;
+        this._el.reload.textContent = `↻ RELOADING MAG (${this.bridge.magReloadRemaining.toFixed(1)}s)...`;
+        this._el.reload.style.color = '#fbbf24';
+      } else if (mag === 0 && res === 0) {
+        this._lastReloadReady = false;
+        this._el.reload.textContent = '✕ OUT OF AMMO';
+        this._el.reload.style.color = '#f87171';
+      } else if (rem > 0) {
+        this._lastReloadReady = false;
+        this._el.reload.textContent = '○ CHAMBERING...';
+        this._el.reload.style.color = '#fbbf24';
+      } else {
+        this._lastReloadReady = true;
+        this._el.reload.textContent = mag <= 2 && res > 0 ? `● LOW (${mag}/${magSize}) [R]` : '● LOADED & READY';
+        this._el.reload.style.color = mag <= 2 && res > 0 ? '#fbbf24' : '#a3e635';
       }
     }
 
