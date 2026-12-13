@@ -3,8 +3,8 @@
   "short_name": "WW Tanks 3D",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b0f15",
-  "theme_color": "#00ffaa",
+  "background_color": "#141612",
+  "theme_color": "#eab308",
   "icons": [
     {
       "src": "/assets/elements/app-icon.svg",
