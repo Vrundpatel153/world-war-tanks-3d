@@ -50,7 +50,7 @@ this.instance.position.copy(this.viewAPosition);
 this.instance.lookAt(this.viewAFocus);
 let isAimActive=this.isAiming||this.isAimFixed;
 let isSniper = window.__wwt?.equipment?.activeWeapon === 'sniper';
-let targetFov=isAimActive ? (isSniper ? (this._sniperFov ?? 14) : 24) : (document.body.classList.contains("is-boosting")?41:35);
+let targetFov=isAimActive ? (isSniper ? (this._sniperFov ?? 11.0) : 24) : (document.body.classList.contains("is-boosting")?41:35);
 if(Math.abs(this.instance.fov-targetFov)>0.1){
     this.instance.fov+=(targetFov-this.instance.fov)*0.18;
     this.instance.updateProjectionMatrix();
@@ -166,7 +166,7 @@ this.instance.updateMatrixWorld(!0),this.updateOptimalArea()})}initZoom(){this.z
             const delta = ev.deltaY > 0 ? 0.55 : -0.55;
             if(this.isAiming || this.isAimFixed){
                 if(window.__wwt?.equipment?.activeWeapon === 'sniper'){
-                    this._sniperFov = Math.max(8, Math.min(24, (this._sniperFov ?? 14) + (ev.deltaY > 0 ? 2.5 : -2.5)));
+                    this._sniperFov = Math.max(5.0, Math.min(22.0, (this._sniperFov ?? 11.0) + (ev.deltaY > 0 ? 2.2 : -2.2)));
                 } else {
                     this._userZoomAim = Math.max(2.0, Math.min(6.2, (this._userZoomAim || 4.2) + delta));
                 }

@@ -1504,7 +1504,7 @@ body[data-mob-mode="stick"] #mob-move-zone {
   opacity: 0 !important;
 }
 
-/* Sniper Optical Scope Vignette Overlay (Shown on Right-Click when Sniper Kit equipped) */
+/* Simple Tactical Sniper Scope Vignette + Outer Blur (Clear Sharp Focus Center, 2x-8x Scroll Zoom) */
 #sniper-scope-overlay {
   display: none;
   position: fixed;
@@ -1513,58 +1513,67 @@ body[data-mob-mode="stick"] #mob-move-zone {
   z-index: 84;
   background: radial-gradient(circle at 50% 50%,
     transparent 0%,
-    transparent 31%,
-    rgba(6, 10, 16, 0.72) 34%,
-    rgba(2, 6, 12, 0.96) 54%);
+    transparent 28vmin,
+    rgba(4, 7, 12, 0.72) 30.5vmin,
+    rgba(2, 4, 8, 0.96) 44vmin);
+}
+
+#sniper-scope-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 27.5vmin, #000 31.5vmin);
+  mask-image: radial-gradient(circle at 50% 50%, transparent 27.5vmin, #000 31.5vmin);
 }
 
 body.sniper-scope-active.aim-mode-active #sniper-scope-overlay {
   display: block;
 }
 
-.sniper-scope-ring {
+.sniper-scope-lens {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: min(64vh, 64vw);
-  height: min(64vh, 64vw);
+  width: 58vmin;
+  height: 58vmin;
   transform: translate(-50%, -50%);
-  border: 2px solid rgba(56, 189, 248, 0.75);
+  border: 2px solid rgba(15, 23, 42, 0.95);
   border-radius: 50%;
-  box-shadow: inset 0 0 28px rgba(14, 165, 233, 0.25), 0 0 20px rgba(0, 0, 0, 0.8);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.55);
 }
 
 .sniper-scope-hline {
   position: absolute;
   top: 50%;
-  left: 4%;
-  right: 4%;
+  left: 0;
+  right: 0;
   height: 1px;
-  background: linear-gradient(90deg, rgba(56, 189, 248, 0.65), transparent 44%, transparent 56%, rgba(56, 189, 248, 0.65));
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.35) 42%, transparent 47%, transparent 53%, rgba(0, 0, 0, 0.35) 58%, rgba(0, 0, 0, 0.85));
 }
 
 .sniper-scope-vline {
   position: absolute;
   left: 50%;
-  top: 4%;
-  bottom: 4%;
+  top: 0;
+  bottom: 0;
   width: 1px;
-  background: linear-gradient(180deg, rgba(56, 189, 248, 0.65), transparent 44%, transparent 56%, rgba(56, 189, 248, 0.65));
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.35) 42%, transparent 47%, transparent 53%, rgba(0, 0, 0, 0.35) 58%, rgba(0, 0, 0, 0.85));
 }
 
 .sniper-scope-badge {
   position: absolute;
-  bottom: 8%;
+  bottom: 6%;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(9, 13, 19, 0.88);
-  border: 1px solid rgba(56, 189, 248, 0.55);
-  color: #38bdf8;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 0.12em;
-  padding: 3px 10px;
-  border-radius: 4px;
+  color: rgba(241, 245, 249, 0.88);
+  background: rgba(0, 0, 0, 0.55);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  border-radius: 3px;
 }
 
 /* 4-Slot Tactical Equipment Dock (Bottom Center) */
