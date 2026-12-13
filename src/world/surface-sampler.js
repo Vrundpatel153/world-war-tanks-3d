@@ -309,10 +309,10 @@ export class TrackSurfaceSolver {
     const halfL = this.trackHalfLength;
     const halfW = this.trackHalfWidth;
     const maxSnapUp = Number.isFinite(opts.maxSnapUp) ? opts.maxSnapUp : (robot.maxSurfaceSnapUp ?? 0.6);
-    const maxCornerJump = (robot.isClimbing || robot.isObjectSupportActive) ? maxSnapUp : Math.min(maxSnapUp, 0.18);
+    const maxCornerJump = (robot.isClimbing || robot.isObjectSupportActive) ? maxSnapUp : Math.min(maxSnapUp, 0.55);
     const centerY = center.y;
     const centerNormal = center.normal || this._tempUp;
-    const useFullPhysics = Boolean(robot.isClimbing || robot.isObjectSupportActive || center.supportType === 'object');
+    const useFullPhysics = Boolean(robot.isClimbing || robot.isObjectSupportActive || center.supportType === 'object' || centerY > 0.12);
 
     const probeCorner = (px, pz) => {
       const s = useFullPhysics
@@ -389,10 +389,13 @@ export class TrackSurfaceSolver {
       this._smoothedSupportY = rawSupportY;
     } else {
       const dy = rawSupportY - this._smoothedSupportY;
-      // Exponential ground hug + strict vertical rate limit so curbs & prop lips glide smoothly without popping
-      const rate = dy > 0 ? 16.0 : 14.0;
+      // Smooth armored climb UP (capped at 4.8 m/s so treads climb realistically, not fly)
+      // and brisk natural gravity settle DOWN (13.5 m/s so tanks never hover between pipes/gaps)
+      const rate = dy > 0 ? 12.5 : 18.0;
       let step = dy * (1 - Math.exp(-rate * dt));
-      const maxRate = (robot.isClimbing || robot.isAirborne) ? 7.5 : 2.2;
+      const maxRate = dy > 0
+        ? (robot.isClimbing ? 4.8 : 3.2)
+        : 13.5;
       const maxStep = maxRate * dt;
       if (Math.abs(step) > maxStep) step = Math.sign(step) * maxStep;
       this._smoothedSupportY += step;

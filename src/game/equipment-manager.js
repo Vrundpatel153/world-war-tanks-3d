@@ -10,6 +10,7 @@ import {
   tn as SphereGeometry,
   zt as MeshLambertMaterial
 } from '../../assets/C2vT0KxV.js';
+import { a as engineEvents } from '../../assets/BW6YWG0R.js';
 
 const EQUIP_CRATE_SLOTS = [
   { id: 0, kind: 'medkit',  label: '+110% MEDKIT',   color: '#10b981', x: -12.0, z: -12.0 },
@@ -52,9 +53,37 @@ export class EquipmentManager {
     this._crates = [];
     this._crateGeom = null;
     this._crateRingGeom = null;
+    this._worldPickups = [];
     this._dockEl = null;
     this._scopeBadgeEl = null;
     this._onKeyDown = e => this._handleKeyDown(e);
+
+    // Auto-track prebuilt world 'PICK' interactables (fuel cells, tools, gears, circuits)
+    engineEvents.on('interaction:register', data => {
+      if (data && data.type === 'PICK' && data.object && typeof data.handler === 'function') {
+        this._worldPickups.push({ ...data, collected: false });
+      }
+    });
+    engineEvents.on('item:collected', ({ type } = {}) => this._onWorldItemCollected(type));
+  }
+
+  _onWorldItemCollected(type) {
+    if (type === 'fuel') {
+      window.__wwtVehiclePhysics?.refillBoost?.(100);
+      this.counts.shield = Math.min(3, (this.counts.shield || 0) + 1);
+      this._showBanner('ENERGY CELL PICKED UP · TURBO 100% + SHIELD');
+    } else if (type === 'tools') {
+      this.counts.medkit = Math.min(3, (this.counts.medkit || 0) + 1);
+      this._showBanner('REPAIR TOOLS COLLECTED · +1 MEDKIT');
+    } else if (type === 'gear') {
+      this.bridge.addReserveAmmo?.(6);
+      this.counts.shotgun = Math.min(3, (this.counts.shotgun || 0) + 1);
+      this._showBanner('ARMORY GEAR COLLECTED · +6 AMMO & SHOTGUN');
+    } else if (type === 'circuit') {
+      this.counts.sniper = Math.min(3, (this.counts.sniper || 0) + 1);
+      this._showBanner('OPTICAL CIRCUIT COLLECTED · +1 SNIPER KIT');
+    }
+    this._syncDockUI();
   }
 
   mount() {
@@ -238,6 +267,19 @@ export class EquipmentManager {
         this._showBanner(`PICKED UP ${cr.label}`);
         this.bridge._playUiClick?.();
         this._syncDockUI();
+      }
+    }
+
+    // 3B. Auto-collect prebuilt world collectibles (blue fuel cylinders, tools, gears) on drive-over
+    if (pPos && this._worldPickups.length > 0) {
+      for (const wp of this._worldPickups) {
+        if (wp.collected || !wp.object || !wp.object.visible || !wp.object.parent) continue;
+        const op = wp.object.position;
+        if (Math.hypot(pPos.x - op.x, pPos.z - op.z) < 2.6 && Math.abs(pPos.y - op.y) < 3.0) {
+          wp.collected = true;
+          try { wp.handler(); } catch {}
+          this.bridge._playUiClick?.();
+        }
       }
     }
 

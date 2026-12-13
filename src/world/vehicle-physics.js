@@ -436,8 +436,10 @@ export class TankVehiclePhysics {
         }
       }
 
-      // Clamp hard max velocity caps smoothly
-      nextVFwd = Math.max(-c.maxReverseSpeed, Math.min(boostTarget, nextVFwd));
+      // Clamp hard max velocity caps smoothly; throttle horizontal surge while climbing pipes/steep objects
+      const isObstacleClimb = Boolean(robot.isClimbing || robot.isObjectSupportActive);
+      const climbFwdCap = isObstacleClimb ? Math.max(4.8, topFwd * 0.52) : boostTarget;
+      nextVFwd = Math.max(-c.maxReverseSpeed, Math.min(climbFwdCap, nextVFwd));
 
       // 2. Speed-mapped steering & angular momentum
       const absSteer = Math.abs(s.steer);
@@ -537,8 +539,14 @@ export class TankVehiclePhysics {
       rb.setEnabledRotations(false, true, false, true);
       if (!robot.isClimbing) {
         const tn = robot.worldTerrainNormal;
-        if (tn && tn.y > 0.25) {
-          const cur = rb.linvel();
+        const centerGroundY = sharedTrackSurfaceSolver.lastMetrics?.centerY;
+        const gapDrop = Number.isFinite(centerGroundY) ? (pos.y - centerGroundY) : 0;
+        const cur = rb.linvel();
+        if (gapDrop > 0.14) {
+          // Tank is above ground gap (e.g. between pipes): apply crisp natural gravity settle instead of hovering
+          const dropVy = Math.max(-14, Math.min(cur.y - 22.0 * dt, -3.2));
+          rb.setLinvel({ x: cur.x, y: dropVy, z: cur.z }, true);
+        } else if (tn && tn.y > 0.25) {
           const ny = Math.max(tn.y, 0.3);
           const projY = Math.max(-5, Math.min(5, -(tn.x * cur.x + tn.z * cur.z) / ny));
           rb.setLinvel({ x: cur.x, y: projY, z: cur.z }, true);
