@@ -306,6 +306,26 @@ export class EngineBridge {
 
     if (!this.hasStartedGame) {
       this.openMenu();
+      // Frame Hangar camera on the 3D tank and play its signature jump-flip once loader clears
+      const cam = this.app?.camera;
+      if (cam) {
+        cam._orbitYaw = 0.58;
+        cam._targetOrbitYaw = 0.58;
+        cam._orbitPitch = 0.22;
+        cam._targetOrbitPitch = 0.22;
+        cam._orbitDistance = 5.1;
+        cam._targetOrbitDistance = 5.1;
+      }
+      setTimeout(() => {
+        if (!this.hasStartedGame && this.isMenuOpen) {
+          const r = this.app?.world?.robot;
+          if (r?.model?.default) {
+            r.model.default.visible = true;
+            if (r.model.default.scale.x < 0.1) r.model.default.scale.setScalar(0.9);
+          }
+          r?.handleHopAnimation?.();
+        }
+      }, 420);
     }
 
     for (const fn of this._readyCallbacks) {

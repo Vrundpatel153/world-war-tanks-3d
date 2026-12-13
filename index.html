@@ -1104,9 +1104,22 @@
         <button class="menu-close-btn" type="button" data-action="close-modal" data-modal="modal-deploy-mode">&times;</button>
       </div>
 
+      <!-- Arena Selector (No 4-Card Webpage) -->
+      <div class="mode-selector-block">
+        <div class="mode-selector-label">ARENA</div>
+        <div class="mode-type-pills" id="deploy-arena-pills" style="grid-template-columns: 1fr 1fr;">
+          <button type="button" class="mode-pill active" data-action="pick-arena" data-map="alpha">
+            <strong>COMBAT ZONE ALPHA</strong>
+          </button>
+          <button type="button" class="mode-pill" data-action="pick-arena" data-map="nightfall">
+            <strong>REFINERY NIGHTFALL</strong>
+          </button>
+        </div>
+      </div>
+
       <!-- Separate Mode Types + Tank Class Selector (keeps Classic Free-Roam clean from Full Craze modes!) -->
       <div class="mode-selector-block">
-        <div class="mode-selector-label">SOLO GAMEPLAY MODE TYPE</div>
+        <div class="mode-selector-label">MODE</div>
         <div class="mode-type-pills" id="solo-mode-type-pills">
           <button type="button" class="mode-pill active" data-action="pick-solo-mode" data-mode="solo_free_roam">
             <strong>FREE ROAM + PATROL</strong>

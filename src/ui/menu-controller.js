@@ -84,8 +84,7 @@ export class MenuController {
   }
 
   openMapSelection() {
-    document.getElementById('map-select-screen')?.classList.add('active');
-    this.syncSettingsUI();
+    this.openDeployModeSelector(this._selectedMapId || 'alpha');
   }
 
   closeMapSelection() {
@@ -96,7 +95,7 @@ export class MenuController {
     if (this.bridge.hasStartedGame) {
       this.bridge.startGame();
     } else {
-      this.openMapSelection();
+      this.openDeployModeSelector(this._selectedMapId || 'alpha');
     }
   }
 
@@ -128,6 +127,9 @@ export class MenuController {
   }
 
   _syncModeAndClassUI() {
+    document.querySelectorAll('#deploy-arena-pills .mode-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-map') === (this._selectedMapId || 'alpha'));
+    });
     document.querySelectorAll('#solo-mode-type-pills .mode-pill').forEach(btn => {
       btn.classList.toggle('active', btn.getAttribute('data-mode') === this._selectedSoloMode);
     });
@@ -500,6 +502,11 @@ export class MenuController {
         case 'open-maps': this.openMapSelection(); break;
         case 'close-maps': this.closeMapSelection(); break;
         case 'deploy-map': this.deployToMap(actionEl.getAttribute('data-map') || 'alpha'); break;
+        case 'pick-arena': {
+          this._selectedMapId = actionEl.getAttribute('data-map') || 'alpha';
+          this.openDeployModeSelector(this._selectedMapId);
+          break;
+        }
         case 'select-deploy-mode': this.openDeployModeSelector(actionEl.getAttribute('data-map')); break;
         case 'pick-solo-mode': {
           this._selectedSoloMode = actionEl.getAttribute('data-mode') || 'solo_free_roam';

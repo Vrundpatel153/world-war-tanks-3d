@@ -6,10 +6,10 @@ if(this.mousePanOffset.distanceToSquared(this.targetMousePan)<1e-6){
 }
 let isAim = this.isAiming || this.isAimFixed;
 let isMenu = !!window.isGameMenuOpen;
-let camDist = this._orbitDistance || (isMenu ? 5.3 : (isAim ? 4.2 : 6.8));
-let pivotY = isMenu ? 0.65 : 1.0;
-let camH = isMenu ? 0.85 : (isAim ? 1.1 : 1.45);
-let focusDist = isMenu ? 1.2 : 35.0;
+let camDist = this._orbitDistance || (isMenu ? 5.1 : (isAim ? 4.2 : 6.8));
+let pivotY = isMenu ? 0.35 : 1.0;
+let camH = isMenu ? 0.65 : (isAim ? 1.1 : 1.45);
+let focusDist = isMenu ? 0.0 : 35.0;
 
 let cosP = Math.cos(this._orbitPitch);
 let sinP = Math.sin(this._orbitPitch);
@@ -32,9 +32,9 @@ this.viewAFocus.copy(this.targetEased);
 this.viewAFocus.y += pivotY;
 this.viewAFocus.addScaledVector(this.forwardVec, focusDist);
 if(isMenu){
-    // Shift camera target left of tank so the 3D tank displays cleanly right-of-center in lobby
-    this.viewAFocus.x -= cosY * 1.15;
-    this.viewAFocus.z += sinY * 1.15;
+    // Gently frame the 3D tank right-of-center on the road in the Hangar
+    this.viewAFocus.x -= cosY * 0.55;
+    this.viewAFocus.z += sinY * 0.55;
 }
 
 // Disable all cinematic sequences
