@@ -616,7 +616,6 @@ export class EquipmentManager {
 
   _ensureDockUI() {
     if (this._dockEl && this._dockEl.isConnected) return;
-    const hud = document.getElementById('tank-hud') || document.body;
     const dock = document.createElement('div');
     dock.id = 'equip-dock';
     dock.className = 'equip-dock';
@@ -632,20 +631,33 @@ export class EquipmentManager {
         <span class="eq-meta" id="eq-meta-${it.kind}">x1</span>
       </button>
     `).join('');
+
+    let lastPtrMs = 0;
+    dock.addEventListener('pointerdown', e => {
+      const btn = e.target.closest('[data-equip]');
+      if (!btn || this.bridge?.isMenuOpen) return;
+      e.preventDefault();
+      e.stopPropagation();
+      lastPtrMs = performance.now();
+      btn.blur?.();
+      this.useSlot(btn.dataset.equip);
+    }, { passive: false });
+
     dock.addEventListener('click', e => {
       const btn = e.target.closest('[data-equip]');
-      if (btn) {
-        btn.blur?.();
-        this.useSlot(btn.dataset.equip);
-      }
+      if (!btn || this.bridge?.isMenuOpen) return;
+      if (performance.now() - lastPtrMs < 380) return;
+      btn.blur?.();
+      this.useSlot(btn.dataset.equip);
     });
-    hud.appendChild(dock);
+    document.body.appendChild(dock);
     this._dockEl = dock;
   }
 
   _syncDockUI() {
     if (!this._dockEl) this._ensureDockUI();
     if (!this._dockEl) return;
+    document.body.classList.toggle('sniper-equipped', this.activeWeapon === 'sniper' && this.weaponAmmo > 0);
     for (const kind of ['medkit', 'shield', 'sniper', 'shotgun']) {
       const btn = this._dockEl.querySelector(`[data-equip="${kind}"]`);
       const meta = document.getElementById(`eq-meta-${kind}`);

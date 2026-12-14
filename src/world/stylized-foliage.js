@@ -264,8 +264,8 @@ export class StylizedFoliageManager {
   applyConfig(densityPreset = 'med', shadingStyle = 'realistic') {
     if (!this._mounted || !this.boulderMesh || !this.tuftMesh) return;
 
-    const rockRatio = densityPreset === 'low' ? 0.35 : (densityPreset === 'high' ? 1.0 : 0.68);
-    const tuftRatio = densityPreset === 'low' ? 0.25 : (densityPreset === 'high' ? 1.0 : 0.65);
+    const rockRatio = densityPreset === 'off' ? 0 : (densityPreset === 'low' ? 0.3 : (densityPreset === 'high' ? 1.0 : 0.68));
+    const tuftRatio = densityPreset === 'off' ? 0 : (densityPreset === 'low' ? 0.2 : (densityPreset === 'high' ? 1.0 : 0.65));
 
     this.boulderMesh.count = Math.floor(this.maxBoulders * rockRatio);
     this.tuftMesh.count = Math.floor(this.maxTufts * tuftRatio);

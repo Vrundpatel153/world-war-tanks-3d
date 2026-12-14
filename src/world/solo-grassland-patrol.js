@@ -3,7 +3,7 @@ import {
   Et as Group,
   Lt as Mesh
 } from '../../assets/C2vT0KxV.js';
-import { applyLiveryToTankRoot } from '../net/tank-liveries.js';
+import { applyLiveryToTankRoot, getLiveryById } from '../net/tank-liveries.js';
 import { computeBallisticDamage, getProjectileTravelDistance } from './ballistics.js';
 
 /**
@@ -437,8 +437,9 @@ export class SoloGrasslandPatrol {
     this.vfxPool.spawnDust?.(scene, origin, dir.x * 2.2, 0.7, dir.z * 2.2, false, 0.9, '#e5e7eb');
     this.vfxPool.spawnTracer(scene, origin, dir, {
       ownerId: `bot_${enemy.id}`,
-      colorHex: enemy.isBoss ? '#fbbf24' : '#ff5722',
-      speed: enemy.isBoss ? 40 : 36,
+      colorHex: enemy.isBoss ? '#a855f7' : (getLiveryById(enemy.colorId).hex || '#ff5722'),
+      speed: enemy.isBoss ? 58 : 50,
+      scale: enemy.isBoss ? 1.32 : 1.05,
       life: 2.2
     });
   }

@@ -204,6 +204,8 @@ export class MobileInputController {
 
     zone.addEventListener('pointerdown', e => {
       if (this.bridge.isMenuOpen || window.__mobileDriveState.mode !== 'dpad' || this._dpadPointerId !== null) return;
+      const t = e.target instanceof Element ? e.target : null;
+      if (t && t.closest('#equip-dock, .equip-slot, #btn-return-menu, #mp-btn-scoreboard')) return;
       e.preventDefault();
       e.stopPropagation();
       this._dpadPointerId = e.pointerId;
@@ -365,6 +367,8 @@ export class MobileInputController {
 
     zone.addEventListener('pointerdown', e => {
       if (this.bridge.isMenuOpen || window.__mobileDriveState.mode !== 'stick' || this._stickPointerId !== null) return;
+      const t = e.target instanceof Element ? e.target : null;
+      if (t && t.closest('#equip-dock, .equip-slot, #btn-return-menu, #mp-btn-scoreboard')) return;
       e.preventDefault();
       e.stopPropagation();
       this._stickPointerId = e.pointerId;
@@ -413,7 +417,7 @@ export class MobileInputController {
     zone.addEventListener('pointerdown', e => {
       if (this.bridge.isMenuOpen) return;
       const t = e.target instanceof Element ? e.target : null;
-      if (t && t.closest('.mob-btn, .mob-pedal-btn, .mob-mode-btn, .mob-steer-btn')) return;
+      if (t && t.closest('#equip-dock, .equip-slot, #btn-return-menu, #mp-btn-scoreboard, .mob-btn, .mob-pedal-btn, .mob-mode-btn, .mob-steer-btn, .mob-aim-arm')) return;
       if (this._lookPointerId !== null) return;
       e.preventDefault();
       e.stopPropagation();
@@ -479,11 +483,41 @@ export class MobileInputController {
     const scopeBtn = document.getElementById('mob-btn-scope');
     const boostBtn = document.getElementById('mob-btn-boost');
     const alignBtn = document.getElementById('mob-btn-center-turret');
+    const reloadBtn = document.getElementById('mob-btn-reload');
+    const autoHullBtn = document.getElementById('mob-btn-autohull');
+    const magBtn = document.getElementById('mob-btn-sniper-mag');
 
     this._bindTapAction(alignBtn, () => {
       alignBtn.classList.add('is-pressed');
       this.bridge.alignTurretToHull();
       setTimeout(() => alignBtn.classList.remove('is-pressed'), 120);
+    });
+
+    this._bindTapAction(reloadBtn, () => {
+      reloadBtn.classList.add('is-pressed');
+      this.bridge.startMagazineReload?.();
+      setTimeout(() => reloadBtn.classList.remove('is-pressed'), 150);
+    });
+
+    this._bindTapAction(autoHullBtn, () => {
+      const on = this.bridge.toggleAutoHullAlign?.();
+      autoHullBtn.classList.toggle('is-active', Boolean(on));
+      const span = autoHullBtn.querySelector('span');
+      if (span) span.textContent = on ? 'HULL: ON' : 'HULL: OFF';
+    });
+
+    this._bindTapAction(magBtn, () => {
+      const cam = this.bridge.app?.world?.camera || this.bridge.app?.camera;
+      if (!cam) return;
+      const steps = [2, 4, 6, 8];
+      const cur = cam._sniperZoom || 4;
+      const next = steps[(steps.indexOf(Math.round(cur)) + 1) % steps.length];
+      cam._sniperZoom = next;
+      cam._sniperFov = 35 / next;
+      if (!cam.isAimFixed && typeof window.toggleCombatAim === 'function') window.toggleCombatAim();
+      scopeBtn?.classList.add('is-active');
+      const span = magBtn.querySelector('span');
+      if (span) span.textContent = `${next}× ZOOM`;
     });
 
     this._bindTapAction(scopeBtn, () => {

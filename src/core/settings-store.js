@@ -7,13 +7,64 @@ const SETTINGS_KEY = 'world_war_tanks_settings_v2';
 const MOBILE_MODE_KEY = 'ww_tanks_mob_drive_mode';
 
 export const VALID_MOBILE_MODES = Object.freeze(['dpad', 'buttons', 'stick']);
-export const VALID_PRESETS = Object.freeze(['low', 'med', 'high', 'ultra', 'custom']);
+export const VALID_PRESETS = Object.freeze(['potato', 'low', 'med', 'high', 'ultra', 'custom']);
 export const VALID_STYLES = Object.freeze(['realistic', 'comic']);
-export const VALID_FOLIAGE_LEVELS = Object.freeze(['low', 'med', 'high']);
+export const VALID_FOLIAGE_LEVELS = Object.freeze(['off', 'low', 'med', 'high']);
+
+const PRESET_PROFILES = Object.freeze({
+  potato: Object.freeze({ renderScale: 0.50, antialias: false, shadows: false, bloom: false, anisotropy: 1, chromaticAberration: 0.0, foliageDensity: 'off' }),
+  low:    Object.freeze({ renderScale: 0.65, antialias: false, shadows: false, bloom: false, anisotropy: 2, chromaticAberration: 0.0, foliageDensity: 'low' }),
+  med:    Object.freeze({ renderScale: 1.00, antialias: true,  shadows: false, bloom: false, anisotropy: 4, chromaticAberration: 0.0, foliageDensity: 'med' }),
+  high:   Object.freeze({ renderScale: 1.15, antialias: true,  shadows: true,  bloom: true,  anisotropy: 8, chromaticAberration: 0.0015, foliageDensity: 'high' }),
+  ultra:  Object.freeze({ renderScale: 1.35, antialias: true,  shadows: true,  bloom: true,  anisotropy: 16, chromaticAberration: 0.0028, foliageDensity: 'high' })
+});
+
+export function getAutoGpuInfo() {
+  if (window.__wwtGpuInfo) return window.__wwtGpuInfo;
+  let renderer = 'Unknown GPU';
+  let tier = 'med';
+  let isIntegrated = false;
+  try {
+    const c = document.createElement('canvas');
+    c.width = 1;
+    c.height = 1;
+    const gl = c.getContext('webgl2') || c.getContext('webgl');
+    if (gl) {
+      const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+      if (dbg) {
+        renderer = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || renderer);
+      } else {
+        renderer = String(gl.getParameter(gl.RENDERER) || renderer);
+      }
+      gl.getExtension('WEBGL_lose_context')?.loseContext?.();
+    } else {
+      tier = 'potato';
+      isIntegrated = true;
+    }
+  } catch {
+    tier = 'low';
+    isIntegrated = true;
+  }
+
+  const mem = Number(navigator.deviceMemory || 0);
+  const cores = Number(navigator.hardwareConcurrency || 0);
+  if (/swiftshader|llvmpipe|softpipe|microsoft basic|warp/i.test(renderer) || (mem > 0 && mem <= 2)) {
+    tier = 'potato';
+    isIntegrated = true;
+  } else if (/intel.*(uhd|hd graphics|iris|gma)|mesa intel|radeon\(tm\) graphics|vega [3-8]|mali|adreno|powervr/i.test(renderer) || (mem > 0 && mem <= 4) || (cores > 0 && cores <= 4)) {
+    tier = 'low';
+    isIntegrated = true;
+  }
+  window.__wwtGpuInfo = { renderer, tier, isIntegrated };
+  return window.__wwtGpuInfo;
+}
 
 const DEFAULTS = Object.freeze({
   preset: 'med',
   renderScale: 1.0,
+  antialias: true,
+  shadows: false,
+  bloom: false,
   anisotropy: 4,
   chromaticAberration: 0.0,
   foliageDensity: 'med',
@@ -29,25 +80,23 @@ const DEFAULTS = Object.freeze({
   shadingStyle: 'realistic'
 });
 
-const PRESET_PROFILES = Object.freeze({
-  low: Object.freeze({ renderScale: 0.85, anisotropy: 2, chromaticAberration: 0.0, foliageDensity: 'low' }),
-  med: Object.freeze({ renderScale: 1.0, anisotropy: 4, chromaticAberration: 0.0, foliageDensity: 'med' }),
-  high: Object.freeze({ renderScale: 1.15, anisotropy: 8, chromaticAberration: 0.0015, foliageDensity: 'high' }),
-  ultra: Object.freeze({ renderScale: 1.35, anisotropy: 16, chromaticAberration: 0.0028, foliageDensity: 'high' })
-});
-
 function clamp(val, min, max) {
   return Math.max(min, Math.min(max, val));
 }
 
 function sanitizeSettings(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
+  const preset = VALID_PRESETS.includes(src.preset) ? src.preset : DEFAULTS.preset;
+  const prof = PRESET_PROFILES[preset] || PRESET_PROFILES.med;
   return {
-    preset: VALID_PRESETS.includes(src.preset) ? src.preset : DEFAULTS.preset,
-    renderScale: Number.isFinite(Number(src.renderScale)) ? clamp(Number(src.renderScale), 0.75, 1.5) : DEFAULTS.renderScale,
-    anisotropy: Number.isFinite(Number(src.anisotropy)) ? clamp(Number(src.anisotropy), 1, 16) : DEFAULTS.anisotropy,
-    chromaticAberration: Number.isFinite(Number(src.chromaticAberration)) ? clamp(Number(src.chromaticAberration), 0, 0.01) : DEFAULTS.chromaticAberration,
-    foliageDensity: VALID_FOLIAGE_LEVELS.includes(src.foliageDensity) ? src.foliageDensity : DEFAULTS.foliageDensity,
+    preset,
+    renderScale: Number.isFinite(Number(src.renderScale)) ? clamp(Number(src.renderScale), 0.45, 1.5) : prof.renderScale,
+    antialias: typeof src.antialias === 'boolean' ? src.antialias : prof.antialias,
+    shadows: typeof src.shadows === 'boolean' ? src.shadows : prof.shadows,
+    bloom: typeof src.bloom === 'boolean' ? src.bloom : prof.bloom,
+    anisotropy: Number.isFinite(Number(src.anisotropy)) ? clamp(Number(src.anisotropy), 1, 16) : prof.anisotropy,
+    chromaticAberration: Number.isFinite(Number(src.chromaticAberration)) ? clamp(Number(src.chromaticAberration), 0, 0.01) : prof.chromaticAberration,
+    foliageDensity: VALID_FOLIAGE_LEVELS.includes(src.foliageDensity) ? src.foliageDensity : prof.foliageDensity,
     showFps: typeof src.showFps === 'boolean' ? src.showFps : DEFAULTS.showFps,
     mouseSens: Number.isFinite(Number(src.mouseSens)) ? clamp(Number(src.mouseSens), 0.25, 3.0) : DEFAULTS.mouseSens,
     invertY: Boolean(src.invertY),
@@ -64,9 +113,11 @@ function sanitizeSettings(raw) {
 export class SettingsStore {
   constructor() {
     this._listeners = new Set();
+    this._autoAppliedTier = null;
     this._state = this._load();
     this._mobileMode = this._loadMobileMode();
     window._gameSettings = this._state;
+    window.__wwtInitialGpuCfg = this._state;
     window.gameMouseSensMultiplier = this._state.mouseSens;
     window.gameInvertY = this._state.invertY;
   }
@@ -74,7 +125,14 @@ export class SettingsStore {
   _load() {
     try {
       const saved = localStorage.getItem(SETTINGS_KEY);
-      return sanitizeSettings(saved ? JSON.parse(saved) : null);
+      if (saved) {
+        return sanitizeSettings(JSON.parse(saved));
+      }
+      const gpu = getAutoGpuInfo();
+      const tierPreset = gpu.tier === 'potato' ? 'potato' : (gpu.tier === 'low' ? 'low' : 'med');
+      if (tierPreset !== 'med') this._autoAppliedTier = tierPreset;
+      const prof = PRESET_PROFILES[tierPreset] || PRESET_PROFILES.med;
+      return sanitizeSettings({ ...DEFAULTS, ...prof, preset: tierPreset });
     } catch {
       return { ...DEFAULTS };
     }

@@ -445,6 +445,7 @@ export class MultiplayerArena {
     if (!this.isMultiplayer || !pos || !dir) return;
     const evt = {
       type: 'shoot',
+      cls: Number.isFinite(Number(this.net.localProfile.classId)) ? Number(this.net.localProfile.classId) : 1,
       x: +pos.x.toFixed(3),
       y: +pos.y.toFixed(3),
       z: +pos.z.toFixed(3),
@@ -701,15 +702,20 @@ export class MultiplayerArena {
     }
     this.craze?.onRadarFirePing?.(ev.x, ev.z);
     const scene = this.bridge.app?.world?.scene;
+    const dx = Number(ev.dx) || 0;
+    const dy = Number(ev.dy) || 0;
+    const dz = Number(ev.dz) || 0;
+    const clsId = Number(ev.cls);
     this.vfxPool?.spawnTracer?.(
       scene,
-      this._tmpVecA.set(ev.x, ev.y, ev.z),
-      this._tmpVecB.set(ev.dx, ev.dy, ev.dz),
+      this._tmpVecA.set((Number(ev.x) || 0) + dx * 0.9, (Number(ev.y) || 0) + dy * 0.9, (Number(ev.z) || 0) + dz * 0.9),
+      this._tmpVecB.set(dx, dy, dz),
       {
         ownerId: shooterId,
-        colorHex: rt ? getLiveryById(rt.colorId).accent : '#fbbf24',
-        speed: 36,
-        life: 1.6
+        colorHex: rt ? getLiveryById(rt.colorId).hex : '#ff6b2b',
+        speed: clsId === 0 ? 52 : (clsId === 2 ? 42 : 46),
+        scale: clsId === 2 ? 1.32 : (clsId === 0 ? 1.0 : 1.12),
+        life: 1.8
       }
     );
   }
@@ -1367,7 +1373,6 @@ export class MultiplayerArena {
 
       pr.pos.addScaledVector(pr.vel, dt);
       pr.mesh.position.copy(pr.pos);
-      if (camPos) pr.mesh.lookAt(camPos);
 
       const terrHit = world.terrain?.getHeightAt?.(pr.pos.x, pr.pos.z);
       if (terrHit && Number.isFinite(terrHit.y) && pr.pos.y <= terrHit.y + 0.08) {

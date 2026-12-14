@@ -1486,6 +1486,42 @@ body[data-mob-mode="stick"] #mob-move-zone {
   color: var(--ww-ready);
 }
 
+.mob-btn--reload {
+  right: 98px;
+  bottom: 128px;
+  width: 48px;
+  height: 48px;
+  background: radial-gradient(circle at 35% 30%, #374151 0%, #161b22 80%);
+  border: 2px solid rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  font-size: 7.5px;
+}
+
+.mob-btn--mag {
+  display: none;
+  right: 160px;
+  bottom: 66px;
+  width: 58px;
+  height: 34px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1.5px solid #a78bfa;
+  color: #ddd6fe;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+  font-size: 9px;
+}
+
+body.sniper-equipped .mob-btn--mag {
+  display: flex;
+}
+
+#mob-btn-autohull.is-active {
+  background: rgba(16, 185, 129, 0.22);
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  color: #6ee7b7;
+}
+
 /* Hide legacy prebuilt HUD overlays & gameplay controls bar (controls live in Menu -> Controls) */
 .layout-hud-root,
 .game-health-container,
@@ -1576,7 +1612,7 @@ body.sniper-scope-active.aim-mode-active #sniper-scope-overlay {
   border-radius: 3px;
 }
 
-/* 4-Slot Tactical Equipment Dock (Bottom Center) */
+/* 4-Slot Tactical Equipment Dock (Bottom Center — Above Mobile Touch Zones) */
 .equip-dock {
   position: fixed;
   bottom: 14px;
@@ -1584,8 +1620,13 @@ body.sniper-scope-active.aim-mode-active #sniper-scope-overlay {
   transform: translateX(-50%);
   display: flex;
   gap: 8px;
-  z-index: 88;
-  pointer-events: auto;
+  z-index: 185 !important;
+  pointer-events: auto !important;
+  touch-action: manipulation;
+}
+
+body.in-menu-mode .equip-dock {
+  display: none !important;
 }
 
 .equip-slot {
@@ -1602,6 +1643,9 @@ body.sniper-scope-active.aim-mode-active #sniper-scope-overlay {
   border-radius: 5px;
   color: #f8fafc;
   cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -1644,13 +1688,47 @@ body.sniper-scope-active.aim-mode-active #sniper-scope-overlay {
 }
 
 body.mobile-controls-visible .equip-dock {
-  bottom: 10px;
+  bottom: max(8px, env(safe-area-inset-bottom));
   gap: 5px;
 }
 
 body.mobile-controls-visible .equip-slot {
-  min-width: 58px;
-  padding: 4px 6px;
+  min-width: 56px;
+  padding: 5px 6px;
+}
+
+body.mobile-controls-visible .eq-key {
+  display: none !important;
+}
+
+body.mobile-controls-visible #fps-mode-badge {
+  top: 76px !important;
+  font-size: 9px !important;
+  padding: 3px 10px !important;
+}
+
+body.mobile-controls-visible .tank-ammo-counts {
+  white-space: nowrap;
+  gap: 6px;
+}
+
+@media (max-height: 440px) {
+  body.mobile-controls-visible .mob-dpad {
+    width: 132px;
+    height: 132px;
+    left: max(14px, env(safe-area-inset-left));
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  body.mobile-controls-visible .mob-aim-dpad {
+    width: 92px;
+    height: 92px;
+    right: max(18px, env(safe-area-inset-right));
+    bottom: max(184px, calc(env(safe-area-inset-bottom) + 184px));
+  }
+  body.mobile-controls-visible .mob-actions-cluster {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
 }
 
 .tank-controls-bar-disabled {
@@ -1948,6 +2026,16 @@ body.mobile-controls-visible #btn-return-menu {
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
   margin-top: 4px;
+}
+
+.preset-card-group--5 {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+@media (max-width: 620px) {
+  .preset-card-group--5 {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 .preset-card {
@@ -3872,7 +3960,7 @@ body.craze-mode-active:not(.in-menu-mode) #craze-dmg-numbers {
   pointer-events: none !important;
 }
 
-/* 4-Slot Tactical Equipment Dock (Bottom Center) */
+/* 4-Slot Tactical Equipment Dock (Bottom Center — Above Mobile Touch Zones) */
 .equip-dock {
   position: fixed;
   bottom: 14px;
@@ -3880,8 +3968,13 @@ body.craze-mode-active:not(.in-menu-mode) #craze-dmg-numbers {
   transform: translateX(-50%);
   display: flex;
   gap: 8px;
-  z-index: 88;
-  pointer-events: auto;
+  z-index: 185 !important;
+  pointer-events: auto !important;
+  touch-action: manipulation;
+}
+
+body.in-menu-mode .equip-dock {
+  display: none !important;
 }
 
 .equip-slot {
@@ -3898,6 +3991,9 @@ body.craze-mode-active:not(.in-menu-mode) #craze-dmg-numbers {
   border-radius: 5px;
   color: #f8fafc;
   cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -3940,13 +4036,47 @@ body.craze-mode-active:not(.in-menu-mode) #craze-dmg-numbers {
 }
 
 body.mobile-controls-visible .equip-dock {
-  bottom: 10px;
+  bottom: max(8px, env(safe-area-inset-bottom));
   gap: 5px;
 }
 
 body.mobile-controls-visible .equip-slot {
-  min-width: 58px;
-  padding: 4px 6px;
+  min-width: 56px;
+  padding: 5px 6px;
+}
+
+body.mobile-controls-visible .eq-key {
+  display: none !important;
+}
+
+body.mobile-controls-visible #fps-mode-badge {
+  top: 76px !important;
+  font-size: 9px !important;
+  padding: 3px 10px !important;
+}
+
+body.mobile-controls-visible .tank-ammo-counts {
+  white-space: nowrap;
+  gap: 6px;
+}
+
+@media (max-height: 440px) {
+  body.mobile-controls-visible .mob-dpad {
+    width: 132px;
+    height: 132px;
+    left: max(14px, env(safe-area-inset-left));
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  body.mobile-controls-visible .mob-aim-dpad {
+    width: 92px;
+    height: 92px;
+    right: max(18px, env(safe-area-inset-right));
+    bottom: max(184px, calc(env(safe-area-inset-bottom) + 184px));
+  }
+  body.mobile-controls-visible .mob-actions-cluster {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
 }
 
 .tank-controls-bar-disabled {

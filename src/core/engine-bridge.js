@@ -88,6 +88,8 @@ export class EngineBridge {
 
   warmActiveScene(includePools = true) {
     try {
+      const cfg = this.settings.state;
+      const isUltraLow = cfg.preset === 'potato' || cfg.preset === 'low';
       const sc = this.app?.world?.scene || this.app?.scene;
       if (!sc) return;
       if (includePools) {
@@ -96,6 +98,7 @@ export class EngineBridge {
           window.__wwtSurfaceSolver?.ensureAreaIndex?.(this.app.world.robot);
         }
       }
+      if (isUltraLow) return; // Defer multi-pass burst shader compilation on Intel UHD / low-end GPUs so startup never stalls!
       const rdr = this.app?.renderer?.instance || this.app?.renderer;
       const cam = this.app?.camera?.activeInstance || this.app?.camera?.instance;
       if (!rdr || !cam || (typeof rdr.compile !== 'function' && typeof rdr.compileAsync !== 'function')) return;
@@ -407,13 +410,34 @@ export class EngineBridge {
       this.foliage.applyConfig(cfg.foliageDensity, cfg.shadingStyle);
     }
 
+    if (app.world?.grass?.setGrassMode) {
+      try { app.world.grass.setGrassMode(cfg.foliageDensity); } catch {}
+    }
+
+    // Optimize expensive environmental extras on Potato/Low GPUs
+    const isPotato = cfg.preset === 'potato';
+    const isLowTier = isPotato || cfg.preset === 'low';
+    try {
+      if (app.world?.windLeaves?.mesh) app.world.windLeaves.mesh.visible = !isPotato;
+      if (app.world?.chimney?.batch?.mesh) app.world.chimney.batch.mesh.visible = !isPotato;
+      const cam = app.camera?.instance || app.world?.camera?.instance;
+      if (cam && cam.isPerspectiveCamera) {
+        const wantFar = isPotato ? 155 : (isLowTier ? 215 : 340);
+        if (Math.abs(cam.far - wantFar) > 5) {
+          cam.far = wantFar;
+          cam.updateProjectionMatrix();
+        }
+      }
+    } catch {}
+
     if (app.renderer) {
       try {
-        const dpr = Math.min(window.devicePixelRatio || 1, cfg.renderScale || 1.0);
-        app.maxRenderPixelRatio = dpr;
+        const scale = Math.max(0.45, Math.min(1.5, Number(cfg.renderScale) || 1.0));
+        const dpr = scale <= 1.0 ? scale : Math.min(window.devicePixelRatio || 1, scale);
+        app.maxRenderPixelRatio = scale;
         app.renderer.setPixelRatio(dpr);
         app.renderer.setSize(window.innerWidth, window.innerHeight);
-        const enableShadows = cfg.preset === 'high' || cfg.preset === 'ultra';
+        const enableShadows = typeof cfg.shadows === 'boolean' ? cfg.shadows : (cfg.preset === 'high' || cfg.preset === 'ultra');
         if (app.renderer.shadowMap) {
           app.renderer.shadowMap.enabled = enableShadows;
           app.renderer.shadowMap.autoUpdate = false;
@@ -425,7 +449,11 @@ export class EngineBridge {
 
     if (app.bloomPass) {
       try {
-        app.bloomPass.strength = cfg.preset === 'ultra' ? 0.22 : (cfg.preset === 'high' ? 0.14 : 0.0);
+        const wantBloom = Boolean(cfg.bloom) || cfg.preset === 'high' || cfg.preset === 'ultra';
+        const val = wantBloom ? (cfg.preset === 'ultra' ? 0.22 : 0.14) : 0.0;
+        if (typeof app.bloomPass.strength === 'object' && app.bloomPass.strength !== null) {
+          app.bloomPass.strength.value = val;
+        }
       } catch {}
     }
     if (app.chromaticAberrationIntensity) {
@@ -488,6 +516,7 @@ export class EngineBridge {
     this.selectedMapId = mapId || 'alpha';
     window.selectedMapId = this.selectedMapId;
     this.setArenaTheme(this.selectedMapId);
+    const isFirstDeploy = !this.hasStartedGame;
     this.isMenuOpen = false;
     this.hasStartedGame = true;
     window.isGameMenuOpen = false;
@@ -504,7 +533,7 @@ export class EngineBridge {
       app.world?.time?.setTimeScale?.(1);
       if (app.controller) app.controller.inputEnabled = true;
       if (app.world?.controller) app.world.controller.inputEnabled = true;
-      if (!this.hasStartedGame) {
+      if (isFirstDeploy) {
         this.resetAmmo();
         window.__wwt?.equipment?.resetForMatch?.();
       }

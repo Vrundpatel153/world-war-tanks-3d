@@ -7,6 +7,61 @@
     <meta http-equiv="Expires" content="0" />
   <script>
     window.__useProMobileHUD = true;
+    (function () {
+      var SKEY = 'world_war_tanks_settings_v2';
+      var PRESETS = {
+        potato: { renderScale: 0.50, antialias: false, shadows: false, bloom: false, anisotropy: 1, chromaticAberration: 0.0, foliageDensity: 'off' },
+        low:    { renderScale: 0.65, antialias: false, shadows: false, bloom: false, anisotropy: 2, chromaticAberration: 0.0, foliageDensity: 'low' },
+        med:    { renderScale: 1.00, antialias: true,  shadows: false, bloom: false, anisotropy: 4, chromaticAberration: 0.0, foliageDensity: 'med' },
+        high:   { renderScale: 1.15, antialias: true,  shadows: true,  bloom: true,  anisotropy: 8, chromaticAberration: 0.0015, foliageDensity: 'high' },
+        ultra:  { renderScale: 1.35, antialias: true,  shadows: true,  bloom: true,  anisotropy: 16, chromaticAberration: 0.0028, foliageDensity: 'high' }
+      };
+      var gpuName = 'Unknown GPU';
+      var tier = 'med';
+      var isInt = false;
+      try {
+        var c = document.createElement('canvas');
+        c.width = 1; c.height = 1;
+        var gl = c.getContext('webgl2') || c.getContext('webgl');
+        if (gl) {
+          var dbg = gl.getExtension('WEBGL_debug_renderer_info');
+          gpuName = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || gpuName) : String(gl.getParameter(gl.RENDERER) || gpuName);
+          gl.getExtension('WEBGL_lose_context')?.loseContext?.();
+        } else {
+          tier = 'potato'; isInt = true;
+        }
+      } catch (e) { tier = 'low'; isInt = true; }
+      var mem = Number(navigator.deviceMemory || 0);
+      var cores = Number(navigator.hardwareConcurrency || 0);
+      if (/swiftshader|llvmpipe|softpipe|microsoft basic|warp/i.test(gpuName) || (mem > 0 && mem <= 2)) {
+        tier = 'potato'; isInt = true;
+      } else if (/intel.*(uhd|hd graphics|iris|gma)|mesa intel|radeon\(tm\) graphics|vega [3-8]|mali|adreno|powervr/i.test(gpuName) || (mem > 0 && mem <= 4) || (cores > 0 && cores <= 4)) {
+        tier = 'low'; isInt = true;
+      }
+      window.__wwtGpuInfo = { renderer: gpuName, tier: tier, isIntegrated: isInt };
+      var cfg = null;
+      try {
+        var raw = localStorage.getItem(SKEY);
+        if (raw) cfg = JSON.parse(raw);
+      } catch (e) {}
+      if (!cfg || typeof cfg !== 'object') {
+        var p = PRESETS[tier] || PRESETS.med;
+        cfg = Object.assign({ preset: tier, shadingStyle: 'realistic', showFps: true }, p);
+      } else {
+        var p2 = PRESETS[cfg.preset] || PRESETS.med;
+        if (typeof cfg.antialias !== 'boolean') cfg.antialias = p2.antialias;
+        if (typeof cfg.shadows !== 'boolean') cfg.shadows = p2.shadows;
+        if (typeof cfg.bloom !== 'boolean') cfg.bloom = p2.bloom;
+      }
+      window.__wwtInitialGpuCfg = cfg;
+      window._gameSettings = cfg;
+      try {
+        var puiRaw = localStorage.getItem('portfolioUiSettings');
+        var pui = puiRaw ? JSON.parse(puiRaw) : { experienceMode: 'game', soundEnabled: true };
+        pui.highQuality = (cfg.preset === 'high' || cfg.preset === 'ultra');
+        localStorage.setItem('portfolioUiSettings', JSON.stringify(pui));
+      } catch (e) {}
+    })();
   </script>
 
   <meta charset="UTF-8" />
@@ -361,18 +416,26 @@
   <script type="importmap">
     {
       "imports": {
-        "/assets/DPqB0RfP.js": "/assets/DPqB0RfP.js?v=14.0.0",
-        "/assets/B1Nq4Kq6.js": "/assets/B1Nq4Kq6.js?v=14.0.0",
-        "/assets/CQl67Veh.js": "/assets/CQl67Veh.js?v=14.0.0",
-        "/src/core/engine-bridge.js": "/src/core/engine-bridge.js?v=14.0.0",
-        "/src/game/equipment-manager.js": "/src/game/equipment-manager.js?v=14.0.0",
-        "/src/net/p2p-network.js": "/src/net/p2p-network.js?v=14.0.0",
-        "/src/net/multiplayer-arena.js": "/src/net/multiplayer-arena.js?v=14.0.0",
-        "/src/ui/hud-controller.js": "/src/ui/hud-controller.js?v=14.0.0"
+        "/assets/DPqB0RfP.js": "/assets/DPqB0RfP.js?v=15.0.0",
+        "/assets/B1Nq4Kq6.js": "/assets/B1Nq4Kq6.js?v=15.0.0",
+        "/assets/CQl67Veh.js": "/assets/CQl67Veh.js?v=15.0.0",
+        "/assets/BlAypStk.js": "/assets/BlAypStk.js?v=15.0.0",
+        "/assets/DzAfcUb9.js": "/assets/DzAfcUb9.js?v=15.0.0",
+        "/src/core/settings-store.js": "/src/core/settings-store.js?v=15.0.0",
+        "/src/core/engine-bridge.js": "/src/core/engine-bridge.js?v=15.0.0",
+        "/src/game/equipment-manager.js": "/src/game/equipment-manager.js?v=15.0.0",
+        "/src/input/mobile-controls.js": "/src/input/mobile-controls.js?v=15.0.0",
+        "/src/net/p2p-network.js": "/src/net/p2p-network.js?v=15.0.0",
+        "/src/net/multiplayer-arena.js": "/src/net/multiplayer-arena.js?v=15.0.0",
+        "/src/ui/hud-controller.js": "/src/ui/hud-controller.js?v=15.0.0",
+        "/src/ui/menu-controller.js": "/src/ui/menu-controller.js?v=15.0.0",
+        "/src/world/vfx-pool.js": "/src/world/vfx-pool.js?v=15.0.0",
+        "/src/world/solo-grassland-patrol.js": "/src/world/solo-grassland-patrol.js?v=15.0.0",
+        "/src/world/stylized-foliage.js": "/src/world/stylized-foliage.js?v=15.0.0"
       }
     }
   </script>
-  <script type="module" crossorigin src="/assets/vYUQZzfX.js?v=5.0.0"></script>
+  <script type="module" crossorigin src="/assets/vYUQZzfX.js?v=6.0.0"></script>
   <link rel="modulepreload" crossorigin href="/assets/C0xwqhbh.js">
   <link rel="modulepreload" crossorigin href="/assets/DrDnj3Lb.js">
   <link rel="modulepreload" crossorigin href="/assets/BW6YWG0R.js">
@@ -384,7 +447,7 @@
   <link rel="stylesheet" crossorigin href="/assets/BcJjgNcx.css">
 
   
-  <link rel="stylesheet" href="/src/ui/game-ui.css?v=8.0.0" />
+  <link rel="stylesheet" href="/src/ui/game-ui.css?v=9.0.0" />
   <style id="tank-game-hud-style">
     /* Hide portfolio banners and promotional artifacts */
     [aria-label*="Skip gameplay"],
@@ -761,6 +824,8 @@
         <div class="ww-boot-bar-track">
           <div id="ww-boot-bar-fill" class="ww-boot-bar-fill"></div>
         </div>
+        <button id="ww-boot-safe-btn" type="button" style="display:none;margin-top:14px;padding:8px 14px;border-radius:4px;background:rgba(245,158,11,0.18);border:1px solid #f59e0b;color:#fde68a;font-family:inherit;font-size:11px;font-weight:800;letter-spacing:0.08em;cursor:pointer;" onclick="try{localStorage.setItem('world_war_tanks_settings_v2',JSON.stringify({preset:'potato',renderScale:0.5,antialias:false,shadows:false,bloom:false,anisotropy:1,chromaticAberration:0,foliageDensity:'off',showFps:true,shadingStyle:'realistic'}));location.reload();}catch(e){}">STUCK? RELOAD IN POTATO FAST MODE</button>
+        <script>setTimeout(function(){var b=document.getElementById('ww-boot-safe-btn');if(b&&!window._hasEngineInitialized)b.style.display='inline-block';},6500);</script>
       </div>
     </div>
   </div>
@@ -842,11 +907,12 @@
 
   <!-- Pro Mobile Landscape Touch Controls -->
   <div id="mobile-controls" aria-label="Mobile Tank Touch Controls">
-    <!-- Top-Center Drive Mode Switcher Pill (1-Tap Live Switch) -->
+    <!-- Top-Center Drive Mode Switcher Pill + Auto-Hull Toggle -->
     <div id="mob-drive-mode-bar" role="group" aria-label="Mobile Drive Mode">
       <button type="button" class="mob-mode-btn active" data-action="set-mob-mode" data-mob-mode="dpad">D-PAD</button>
       <button type="button" class="mob-mode-btn" data-action="set-mob-mode" data-mob-mode="buttons">L / R</button>
       <button type="button" class="mob-mode-btn" data-action="set-mob-mode" data-mob-mode="stick">STICK</button>
+      <button id="mob-btn-autohull" type="button" class="mob-mode-btn is-active" aria-label="Toggle Auto-Hull Follow"><span>HULL: ON</span></button>
     </div>
 
     <!-- MODE 1: 8-Way Tactical WASD Cross D-Pad -->
@@ -929,6 +995,18 @@
     </div>
 
     <div class="mob-actions-cluster">
+      <button id="mob-btn-sniper-mag" class="mob-btn mob-btn--mag" type="button" aria-label="Cycle Sniper Magnification">
+        <span>4× ZOOM</span>
+      </button>
+
+      <button id="mob-btn-reload" class="mob-btn mob-btn--reload" type="button" aria-label="Reload Magazine">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+          <polyline points="21 3 21 9 15 9"/>
+        </svg>
+        <span>RELOAD</span>
+      </button>
+
       <button id="mob-btn-center-turret" class="mob-btn mob-btn--sync" type="button" aria-label="Align Turret Forward">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>
@@ -983,6 +1061,7 @@
       </div>
 
       <div class="lobby-top-actions">
+        <button id="lobby-perf-btn" class="lobby-icon-btn" type="button" data-action="cycle-perf-quick" title="Quick Switch Graphics Quality">PERF: MED</button>
         <button class="lobby-icon-btn" type="button" data-action="open-modal" data-modal="modal-options">SETTINGS</button>
         <button class="lobby-icon-btn" type="button" data-action="open-modal" data-modal="modal-controls">CONTROLS</button>
         <button id="lobby-audio-btn" class="lobby-icon-btn" type="button" data-action="toggle-audio">SFX: ON</button>
@@ -1319,17 +1398,29 @@
 
         <!-- TAB 1: GRAPHICS & VISUALS -->
         <div id="tab-graphics" class="settings-tab-pane active">
+          <!-- Hardware Telemetry -->
+          <div class="setting-row" style="padding:8px 12px;background:rgba(15,23,42,0.7);border:1px solid rgba(56,189,248,0.28);border-radius:4px;">
+            <div class="setting-label-row" style="margin:0;">
+              <span class="setting-title" style="color:#38bdf8;">DETECTED GRAPHICS HARDWARE</span>
+              <span id="txt-gpu-info" class="setting-current-val" style="font-size:11px;color:#e2e8f0;">DETECTING...</span>
+            </div>
+          </div>
+
           <!-- 1-Click Master Presets -->
           <div class="setting-row">
             <div class="setting-label-row">
               <span class="setting-title">GRAPHICS PRESET (OPTIMIZATION)</span>
               <span id="txt-preset-val" class="setting-current-val">MED</span>
             </div>
-            <p class="setting-desc">Configures render resolution scaling, stylized nature density, and optical effects.</p>
-            <div class="preset-card-group">
+            <p class="setting-desc">Pick POTATO / LOW for Intel UHD &amp; office laptops, or HIGH / ULTRA for gaming GPUs.</p>
+            <div class="preset-card-group preset-card-group--5">
+              <div id="preset-potato" class="preset-card" role="button" tabindex="0" data-action="set-preset" data-preset="potato">
+                <span class="preset-name">POTATO</span>
+                <span class="preset-sub">0.5x · Fastest</span>
+              </div>
               <div id="preset-low" class="preset-card" role="button" tabindex="0" data-action="set-preset" data-preset="low">
                 <span class="preset-name">LOW</span>
-                <span class="preset-sub">Max Performance</span>
+                <span class="preset-sub">Intel UHD Safe</span>
               </div>
               <div id="preset-med" class="preset-card active" role="button" tabindex="0" data-action="set-preset" data-preset="med">
                 <span class="preset-name">MEDIUM</span>
@@ -1364,27 +1455,46 @@
               <span class="setting-title">RENDER RESOLUTION SCALE (DPI)</span>
               <span id="txt-scale-val" class="setting-current-val">1.0x</span>
             </div>
-            <p class="setting-desc">Adjusts internal rendering pixel density for crispness vs smooth frame pacing.</p>
+            <p class="setting-desc">Lowering scale boosts FPS up to 4x on Intel UHD and non-gaming PCs.</p>
             <div class="opt-btn-group">
-              <button class="opt-btn" id="btn-scale-75" type="button" data-action="set-scale" data-scale="0.75">0.75x PERFORMANCE</button>
+              <button class="opt-btn" id="btn-scale-50" type="button" data-action="set-scale" data-scale="0.5">0.5x POTATO</button>
+              <button class="opt-btn" id="btn-scale-65" type="button" data-action="set-scale" data-scale="0.65">0.65x FAST</button>
+              <button class="opt-btn" id="btn-scale-75" type="button" data-action="set-scale" data-scale="0.75">0.75x PERF</button>
               <button class="opt-btn active" id="btn-scale-100" type="button" data-action="set-scale" data-scale="1.0">1.0x NATIVE</button>
-              <button class="opt-btn" id="btn-scale-125" type="button" data-action="set-scale" data-scale="1.25">1.25x HIGH RES</button>
+              <button class="opt-btn" id="btn-scale-125" type="button" data-action="set-scale" data-scale="1.25">1.25x HIGH</button>
               <button class="opt-btn" id="btn-scale-150" type="button" data-action="set-scale" data-scale="1.5">1.5x ULTRA</button>
             </div>
           </div>
 
-          <!-- Stylized Terrain Boulders & Meadow Density -->
+          <!-- Stylized Terrain Boulders & Grass Density -->
           <div class="setting-row">
             <div class="setting-label-row">
-              <span class="setting-title">STYLIZED BIOME PROPS (ROCKS &amp; TUFTS)</span>
+              <span class="setting-title">GRASS &amp; BIOME FOLIAGE DENSITY</span>
               <span id="txt-foliage-val" class="setting-current-val">BALANCED (DEFAULT)</span>
             </div>
-            <p class="setting-desc">Controls batched InstancedMesh boulder clusters and meadow grass tufts along flanking terrain.</p>
+            <p class="setting-desc">Setting grass OFF or COMPACT removes tens of thousands of animated blades for massive FPS gains.</p>
             <div class="opt-btn-group">
+              <button class="opt-btn" id="btn-foliage-off" type="button" data-action="set-foliage" data-foliage="off">OFF (MAX FPS)</button>
               <button class="opt-btn" id="btn-foliage-low" type="button" data-action="set-foliage" data-foliage="low">COMPACT</button>
               <button class="opt-btn active" id="btn-foliage-med" type="button" data-action="set-foliage" data-foliage="med">BALANCED</button>
               <button class="opt-btn" id="btn-foliage-high" type="button" data-action="set-foliage" data-foliage="high">RICH BIOME</button>
             </div>
+          </div>
+
+          <!-- Anti-Aliasing (MSAA) & Shadows -->
+          <div class="setting-row">
+            <div class="setting-label-row">
+              <span class="setting-title">ANTI-ALIASING (MSAA) &amp; SHADOWS</span>
+              <span id="txt-aa-val" class="setting-current-val">ON (SMOOTH)</span>
+            </div>
+            <p class="setting-desc">Disabling MSAA &amp; Shadows dramatically accelerates integrated GPUs (reload after toggling MSAA).</p>
+            <div class="opt-btn-group" style="margin-bottom:8px;">
+              <button class="opt-btn" id="btn-aa-off" type="button" data-action="set-aa" data-aa="false">MSAA OFF (FASTEST)</button>
+              <button class="opt-btn active" id="btn-aa-on" type="button" data-action="set-aa" data-aa="true">MSAA ON</button>
+              <button class="opt-btn active" id="btn-shadows-off" type="button" data-action="set-shadows" data-shadows="false">SHADOWS OFF</button>
+              <button class="opt-btn" id="btn-shadows-on" type="button" data-action="set-shadows" data-shadows="true">SHADOWS ON</button>
+            </div>
+            <span id="txt-shadows-val" style="display:none;">OFF</span>
           </div>
 
           <!-- Chromatic Aberration -->
@@ -1591,7 +1701,7 @@
       </div>
     </div>
 
-  <script type="module" src="/src/main.js?v=14.0.0"></script>
+  <script type="module" src="/src/main.js?v=15.0.0"></script>
 </body>
 
 </html>

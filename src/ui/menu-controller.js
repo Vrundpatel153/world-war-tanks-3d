@@ -424,27 +424,46 @@ export class MenuController {
     const txtStyle = document.getElementById('txt-style-val');
     if (txtStyle) txtStyle.textContent = isComic ? 'COMIC BOOK HD (MANGA NOIR)' : 'REALISTIC HD (SMOOTH PBR)';
 
-    ['low', 'med', 'high', 'ultra'].forEach(p => {
+    ['potato', 'low', 'med', 'high', 'ultra'].forEach(p => {
       document.getElementById('preset-' + p)?.classList.toggle('active', s.preset === p);
     });
     const txtPreset = document.getElementById('txt-preset-val');
     if (txtPreset) txtPreset.textContent = s.preset.toUpperCase();
 
-    const scaleMap = { 0.75: 'btn-scale-75', 1.0: 'btn-scale-100', 1.25: 'btn-scale-125', 1.5: 'btn-scale-150' };
+    const lobbyPerf = document.getElementById('lobby-perf-btn');
+    if (lobbyPerf) lobbyPerf.textContent = `PERF: ${s.preset.toUpperCase()}`;
+
+    const gpuEl = document.getElementById('txt-gpu-info');
+    if (gpuEl) {
+      const gi = window.__wwtGpuInfo;
+      gpuEl.textContent = gi ? `${gi.renderer.slice(0, 48)} (${gi.isIntegrated ? 'iGPU Safe' : 'Discrete'})` : 'DETECTING...';
+    }
+
+    const scaleMap = { 0.5: 'btn-scale-50', 0.65: 'btn-scale-65', 0.75: 'btn-scale-75', 1.0: 'btn-scale-100', 1.25: 'btn-scale-125', 1.5: 'btn-scale-150' };
     Object.entries(scaleMap).forEach(([k, id]) => {
-      document.getElementById(id)?.classList.toggle('active', Math.abs(s.renderScale - parseFloat(k)) < 0.08);
+      document.getElementById(id)?.classList.toggle('active', Math.abs(s.renderScale - parseFloat(k)) < 0.05);
     });
     const txtScale = document.getElementById('txt-scale-val');
     if (txtScale) txtScale.textContent = s.renderScale + 'x';
 
-    ['low', 'med', 'high'].forEach(f => {
+    ['off', 'low', 'med', 'high'].forEach(f => {
       document.getElementById('btn-foliage-' + f)?.classList.toggle('active', s.foliageDensity === f);
     });
     const txtFoliage = document.getElementById('txt-foliage-val');
     if (txtFoliage) {
-      const fLabels = { low: 'COMPACT (MAX FPS)', med: 'BALANCED (DEFAULT)', high: 'RICH BIOME' };
+      const fLabels = { off: 'OFF (MAX FPS)', low: 'COMPACT (FAST)', med: 'BALANCED (DEFAULT)', high: 'RICH BIOME' };
       txtFoliage.textContent = fLabels[s.foliageDensity] || s.foliageDensity.toUpperCase();
     }
+
+    document.getElementById('btn-aa-off')?.classList.toggle('active', s.antialias === false);
+    document.getElementById('btn-aa-on')?.classList.toggle('active', s.antialias !== false);
+    const txtAa = document.getElementById('txt-aa-val');
+    if (txtAa) txtAa.textContent = s.antialias === false ? 'OFF (FASTEST)' : 'ON (SMOOTH)';
+
+    document.getElementById('btn-shadows-off')?.classList.toggle('active', !s.shadows);
+    document.getElementById('btn-shadows-on')?.classList.toggle('active', Boolean(s.shadows));
+    const txtSh = document.getElementById('txt-shadows-val');
+    if (txtSh) txtSh.textContent = s.shadows ? 'ON' : 'OFF (FASTEST)';
 
     const chromaMap = { 0.0: 'btn-chroma-off', 0.0015: 'btn-chroma-mild', 0.0028: 'btn-chroma-intense' };
     Object.entries(chromaMap).forEach(([k, id]) => {
@@ -596,8 +615,17 @@ export class MenuController {
           break;
         }
         case 'set-preset': this.settings.applyPreset(actionEl.getAttribute('data-preset')); break;
+        case 'cycle-perf-quick': {
+          const order = ['potato', 'low', 'med', 'high'];
+          const curIdx = order.indexOf(this.settings.state.preset);
+          const next = order[(curIdx + 1) % order.length];
+          this.settings.applyPreset(next);
+          break;
+        }
         case 'set-scale': this.settings.update({ renderScale: parseFloat(actionEl.getAttribute('data-scale')), preset: 'custom' }); break;
         case 'set-foliage': this.settings.update({ foliageDensity: actionEl.getAttribute('data-foliage'), preset: 'custom' }); break;
+        case 'set-aa': this.settings.update({ antialias: actionEl.getAttribute('data-aa') === 'true', preset: 'custom' }); break;
+        case 'set-shadows': this.settings.update({ shadows: actionEl.getAttribute('data-shadows') === 'true', preset: 'custom' }); break;
         case 'set-chroma': this.settings.update({ chromaticAberration: parseFloat(actionEl.getAttribute('data-chroma')), preset: 'custom' }); break;
         case 'set-fps': this.settings.update({ showFps: actionEl.getAttribute('data-fps') === 'true' }); break;
         case 'set-sens': this.settings.update({ mouseSens: parseFloat(actionEl.getAttribute('data-sens')) }); break;

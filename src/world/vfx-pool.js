@@ -2,6 +2,7 @@ import {
   cn as Vector3,
   Et as Group,
   ft as CanvasTexture,
+  gt as CylinderGeometry,
   ht as Color,
   Lt as Mesh,
   Rt as MeshBasicMaterial,
@@ -114,8 +115,9 @@ export class PooledVfxManager {
     this._smokeTex ||= createSoftSmokeTexture();
     this._tracerTex ||= createTracerTexture();
 
-    this._sharedTracerGeom ||= new PlaneGeometry(0.48, 2.35);
-    this._sharedTracerCoreGeom ||= new SphereGeometry(0.18, 8, 8);
+    this._sharedTracerGeom ||= new PlaneGeometry(0.72, 3.1);
+    this._sharedTracerCoreGeom ||= new SphereGeometry(0.28, 10, 8);
+    this._sharedTracerNoseGeom ||= new CylinderGeometry(0.07, 0.25, 1.15, 10);
     this._sharedExplosionGeom ||= new PlaneGeometry(1.5, 1.5);
     this._sharedDustGeom ||= new PlaneGeometry(0.75, 0.75);
 
@@ -125,13 +127,13 @@ export class PooledVfxManager {
           map: this._tracerTex,
           color: new Color('#ff6b2b'),
           transparent: true,
-          opacity: 0.98,
-          blending: 2, // Additive glow streak
+          opacity: 0.94,
+          blending: 1, // Normal blending keeps vibrant livery colors unmistakable in bright daylight
           side: 2,
           depthWrite: false
         });
         const coreMat = new MeshBasicMaterial({
-          color: new Color('#fff3c4'),
+          color: new Color('#fff7d6'),
           transparent: false
         });
         const mesh = new Group();
@@ -139,8 +141,10 @@ export class PooledVfxManager {
         const planeB = new Mesh(this._sharedTracerGeom, mat);
         planeB.rotation.y = Math.PI * 0.5;
         const core = new Mesh(this._sharedTracerCoreGeom, coreMat);
-        core.position.y = 0.55;
-        mesh.add(planeA, planeB, core);
+        core.position.y = 0.62;
+        const nose = new Mesh(this._sharedTracerNoseGeom, coreMat);
+        nose.position.y = 1.05;
+        mesh.add(planeA, planeB, core, nose);
         mesh.visible = false;
         mesh.frustumCulled = false;
         scene.add(mesh);
@@ -219,7 +223,7 @@ export class PooledVfxManager {
     // BulletSystem's pooled additive muzzleFlash handles illumination at zero GPU compile cost.
   }
 
-  spawnTracer(scene, origin, dir, { ownerId = '', team = null, colorHex = '#fbbf24', speed = 34, life = 1.8 } = {}) {
+  spawnTracer(scene, origin, dir, { ownerId = '', team = null, colorHex = '#fbbf24', speed = 64, life = 1.8, scale = 1.0 } = {}) {
     if (!this.ensureScene(scene)) return null;
     let slot = this._tracerPool.pop();
     if (!slot) {
@@ -234,8 +238,9 @@ export class PooledVfxManager {
     slot.team = team;
     slot.life = life;
     slot.active = true;
-    slot.mat.color.set(colorHex);
-    if (slot.coreMat) slot.coreMat.color.set('#fff7d6');
+    slot.mat.color.set(colorHex || '#ff6b2b');
+    if (slot.coreMat) slot.coreMat.color.set('#fffbeb');
+    slot.mesh.scale.setScalar(Math.max(0.7, Math.min(2.0, Number(scale) || 1.0)));
     slot.mesh.position.copy(origin);
     slot.mesh.quaternion.setFromUnitVectors(this._upVec, this._tmpDir);
     slot.mesh.visible = true;
