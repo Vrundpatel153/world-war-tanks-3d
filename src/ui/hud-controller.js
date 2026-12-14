@@ -44,6 +44,7 @@ export class HudController {
       boostBar: document.getElementById('tank-boost-bar'),
       boostTxt: document.getElementById('tank-boost-txt'),
       reload: document.getElementById('tank-reload-status'),
+      weaponName: document.querySelector('.tank-weapon-name'),
       apCount: document.getElementById('tank-ap-count'),
       heCount: document.getElementById('tank-he-count'),
       fpsBadge: document.getElementById('live-fps-badge'),
@@ -89,39 +90,52 @@ export class HudController {
     }
     window.__wwt?.equipment?.step?.(dt, world);
 
-    // Real-time chamber & 6-round magazine reload timer
+    // Real-time chamber, special 6-shot equipment ammo, and infinite normal 6-round reload
     const rem = this.bridge.stepReload(dt);
-    const mag = this.bridge.magAmmo ?? 6;
-    const magSize = this.bridge.magSize ?? 6;
-    const res = this.bridge.reserveAmmo ?? 0;
+    const eq = window.__wwt?.equipment;
+    const activeWep = eq?.activeWeapon || 'normal';
+    const isSpecial = (activeWep === 'sniper' || activeWep === 'shotgun') && (eq?.weaponAmmo || 0) > 0;
+    const mag = isSpecial ? eq.weaponAmmo : (this.bridge.magAmmo ?? 6);
+    const magSize = isSpecial ? 6 : (this.bridge.magSize ?? 6);
+    const resLabel = isSpecial ? '6 LIMIT' : '∞';
+    const wepTitle = activeWep === 'sniper' ? '120MM SNIPER KIT' : (activeWep === 'shotgun' ? 'TWIN DOUBLE SHOTGUN' : '88mm KwK CANNON');
+    const wepColor = activeWep === 'sniper' ? '#a78bfa' : (activeWep === 'shotgun' ? '#f97316' : '#f8fafc');
+
+    if (this._el.weaponName && this._lastWeaponTitle !== wepTitle) {
+      this._lastWeaponTitle = wepTitle;
+      this._el.weaponName.textContent = wepTitle;
+      this._el.weaponName.style.color = wepColor;
+    }
 
     if (mag !== this._lastMagAmmo && this._el.apCount) {
       this._lastMagAmmo = mag;
       this._el.apCount.textContent = `${mag} / ${magSize}`;
-      this._el.apCount.style.color = mag === 0 ? '#f87171' : (mag <= 2 ? '#fbbf24' : '#ffffff');
+      this._el.apCount.style.color = isSpecial ? wepColor : (mag === 0 ? '#f87171' : (mag <= 2 ? '#fbbf24' : '#ffffff'));
     }
-    if (res !== this._lastReserveAmmo && this._el.heCount) {
-      this._lastReserveAmmo = res;
-      this._el.heCount.textContent = String(res);
-      this._el.heCount.style.color = res === 0 ? '#f87171' : '#a3e635';
+    if (resLabel !== this._lastReserveAmmo && this._el.heCount) {
+      this._lastReserveAmmo = resLabel;
+      this._el.heCount.textContent = resLabel;
+      this._el.heCount.style.color = isSpecial ? '#fbbf24' : '#a3e635';
     }
     if (this._el.reload) {
-      if (this.bridge.isReloadingMag) {
+      if (isSpecial) {
+        this._lastReloadReady = rem <= 0;
+        this._el.reload.textContent = rem > 0
+          ? '○ CYCLING...'
+          : (activeWep === 'sniper' ? '● OPTICAL SCOPE · NO FALLOFF' : '● DUAL-BARREL LOADED');
+        this._el.reload.style.color = rem > 0 ? '#fbbf24' : wepColor;
+      } else if (this.bridge.isReloadingMag) {
         this._lastReloadReady = false;
         this._el.reload.textContent = `↻ RELOADING MAG (${this.bridge.magReloadRemaining.toFixed(1)}s)...`;
         this._el.reload.style.color = '#fbbf24';
-      } else if (mag === 0 && res === 0) {
-        this._lastReloadReady = false;
-        this._el.reload.textContent = '✕ OUT OF AMMO';
-        this._el.reload.style.color = '#f87171';
       } else if (rem > 0) {
         this._lastReloadReady = false;
         this._el.reload.textContent = '○ CHAMBERING...';
         this._el.reload.style.color = '#fbbf24';
       } else {
         this._lastReloadReady = true;
-        this._el.reload.textContent = mag <= 2 && res > 0 ? `● LOW (${mag}/${magSize}) [R]` : '● LOADED & READY';
-        this._el.reload.style.color = mag <= 2 && res > 0 ? '#fbbf24' : '#a3e635';
+        this._el.reload.textContent = mag <= 2 ? `● LOW (${mag}/${magSize}) [R]` : '● LOADED & READY';
+        this._el.reload.style.color = mag <= 2 ? '#fbbf24' : '#a3e635';
       }
     }
 

@@ -38,7 +38,7 @@ export class EquipmentManager {
     this._shieldWireMesh = null;
     this._shieldCoreMesh = null;
     this._sniperGroup = null;
-    this._sniperMuzzleTip = null;
+    this._sniperBarrelGroup = null;
     this._shotgunGroup = null;
     this._shotgunBarrelL = null;
     this._shotgunBarrelR = null;
@@ -157,9 +157,11 @@ export class EquipmentManager {
     }
 
     if (kind === 'sniper') {
+      if (this.activeWeapon === 'sniper' && this.weaponAmmo > 0) return false;
       this.counts.sniper--;
       this.activeWeapon = 'sniper';
       this.weaponAmmo = 6;
+      if (this.bridge) this.bridge._reloadSeconds = 0;
       const cam = world?.camera;
       if (cam) cam._sniperFov = 11.0; // Clean crisp ~4x initial zoom; wheel zooms up to 8x
       this._applySniperVisuals();
@@ -170,9 +172,13 @@ export class EquipmentManager {
     }
 
     if (kind === 'shotgun') {
+      if (this.activeWeapon === 'shotgun' && this.weaponAmmo > 0) return false;
       this.counts.shotgun--;
       this.activeWeapon = 'shotgun';
       this.weaponAmmo = 6;
+      if (this.bridge) this.bridge._reloadSeconds = 0;
+      const cam = world?.camera;
+      if (cam) cam._sniperFov = null;
       this._applyShotgunVisuals();
       this._showBanner('DOUBLE-BARREL SHOTGUN EQUIPPED · 6 SHELLS');
       this.bridge._playUiClick?.();
@@ -186,20 +192,30 @@ export class EquipmentManager {
     if (this.activeWeapon === 'normal') return;
     if (this.activeWeapon === 'shotgun') {
       this.triggerShotgunRecoil();
+    } else if (this.activeWeapon === 'sniper') {
+      this.triggerSniperRecoil();
     }
     this.weaponAmmo = Math.max(0, this.weaponAmmo - 1);
     if (this.weaponAmmo <= 0) {
       const prev = this.activeWeapon.toUpperCase();
       this.activeWeapon = 'normal';
       this._detachWeaponVisuals();
-      this._showBanner(`${prev} EMPTY · REVERTED TO 88mm CANNON`);
+      const cam = this.bridge.app?.world?.camera;
+      if (cam) cam._sniperFov = null;
+      document.body.classList.remove('sniper-scope-active');
+      this._showBanner(`${prev} CONSUMED (0/6) · REVERTED TO 88mm CANNON`);
     }
     this._syncDockUI();
   }
 
+  triggerSniperRecoil() {
+    if (!this._sniperBarrelGroup) return;
+    this._sniperBarrelGroup.userData.kick = 0.22;
+  }
+
   triggerShotgunRecoil() {
     if (!this._shotgunGroup) return;
-    this._shotgunGroup.userData.kick = 0.20;
+    this._shotgunGroup.userData.kick = 0.24;
   }
 
   step(dt, world) {
@@ -226,24 +242,28 @@ export class EquipmentManager {
       this._syncDockUI();
     }
 
-    // 2. Sync Double-Barrel Shotgun group seamlessly to the live barrel pivot & pitch
+    // 2. Sync Custom 3D Shotgun / Sniper Barrel Assemblies seamlessly to live barrel pivot & pitch (+X forward)
     const model = world?.robot?.model;
-    if (this._shotgunGroup && this._shotgunGroup.visible && model?.barrel) {
-      const k = this._shotgunGroup.userData.kick || 0;
+    const syncAttach = (grp) => {
+      if (!grp || !grp.visible || !model?.barrel) return;
+      const k = grp.userData.kick || 0;
       let nextKick = 0;
       if (k > 0.002) {
-        nextKick = k * Math.exp(-16 * dt);
-        this._shotgunGroup.userData.kick = nextKick;
+        nextKick = k * Math.exp(-15 * dt);
+        grp.userData.kick = nextKick;
       } else {
-        this._shotgunGroup.userData.kick = 0;
+        grp.userData.kick = 0;
       }
-      this._shotgunGroup.rotation.copy(model.barrel.rotation);
-      this._shotgunGroup.position.set(
-        model.barrel.position.x - this._barrelFwdSign * nextKick,
-        model.barrel.position.y,
-        model.barrel.position.z
+      grp.rotation.copy(model.barrel.rotation);
+      const baseX = this._baseBarrelPosX ?? model.barrel.position.x;
+      grp.position.set(
+        baseX - this._barrelFwdSign * nextKick,
+        this._baseBarrelPosY ?? model.barrel.position.y,
+        this._baseBarrelPosZ ?? model.barrel.position.z
       );
-    }
+    };
+    syncAttach(this._shotgunGroup);
+    syncAttach(this._sniperBarrelGroup);
 
     // 3. Step arena equipment crates & pickup detection
     const rb = world?.physicsWorld?.robotRigidBody;
@@ -349,7 +369,7 @@ export class EquipmentManager {
       }
     }
     if (this._sniperGroup) this._sniperGroup.visible = false;
-    if (this._sniperMuzzleTip) this._sniperMuzzleTip.visible = false;
+    if (this._sniperBarrelGroup) this._sniperBarrelGroup.visible = false;
     if (this._shotgunGroup) this._shotgunGroup.visible = false;
   }
 
@@ -374,122 +394,131 @@ export class EquipmentManager {
       this._baseBarrelPosZ = barrel.position.z || 0;
     }
 
-    if (this._attachedTurret === turret && this._sniperGroup && this._shotgunGroup) {
+    if (this._attachedTurret === turret && this._sniperGroup && this._sniperBarrelGroup && this._shotgunGroup) {
       return { turret, model, barrel };
     }
 
     if (this._sniperGroup?.parent) this._sniperGroup.parent.remove(this._sniperGroup);
-    if (this._sniperMuzzleTip?.parent) this._sniperMuzzleTip.parent.remove(this._sniperMuzzleTip);
+    if (this._sniperBarrelGroup?.parent) this._sniperBarrelGroup.parent.remove(this._sniperBarrelGroup);
     if (this._shotgunGroup?.parent) this._shotgunGroup.parent.remove(this._shotgunGroup);
 
-    // Measure exact turret & barrel local geometry bounds so attachments fit FLUSH with zero gaps
+    // Barrel forward direction in turret space is ALWAYS +X (getGunPosDir uses (1,0,0))
+    this._barrelFwdSign = 1;
+    const cyl = (rTop, rBot, len, segs, mat) => {
+      const m = new Mesh(new CylinderGeometry(rTop, rBot, len, segs), mat);
+      m.rotation.z = Math.PI * 0.5;
+      m.castShadow = true;
+      return m;
+    };
+
+    // High-contrast realistic gunmetal / steel / tactical finishes matching TSL pipeline
+    const gunmetal = this._wrapWorldMat(world, new MeshLambertMaterial({ color: new Color('#1e293b') }));
+    const darkSteel = this._wrapWorldMat(world, new MeshLambertMaterial({ color: new Color('#334155') }));
+    const brushedSteel = this._wrapWorldMat(world, new MeshLambertMaterial({ color: new Color('#64748b') }));
+    const oliveJacket = this._wrapWorldMat(world, new MeshLambertMaterial({ color: new Color('#4d6b2d') }));
+    const shotgunOrange = this._wrapWorldMat(world, new MeshLambertMaterial({ color: new Color('#ea580c') }));
+    const cyanOptic = new MeshBasicMaterial({ color: new Color('#38bdf8') });
+
+    // Measure turret top surface right above mantlet for flush 3D scope & rangefinder pod
     turret.updateMatrixWorld(true);
-    const barrelBox = new Box3();
-    barrel.traverse(o => {
-      if (o.isMesh && o.geometry) {
-        o.geometry.computeBoundingBox();
-        barrelBox.union(o.geometry.boundingBox);
-      }
-    });
-    const hasB = !barrelBox.isEmpty();
-    const minX = hasB ? barrelBox.min.x : -0.5;
-    const maxX = hasB ? barrelBox.max.x : 0.5;
-    const lenX = Math.max(0.4, maxX - minX);
-    // Determine which side (+X or -X) sticks out further from pivot (the muzzle end)
-    this._barrelFwdSign = Math.abs(maxX) >= Math.abs(minX) ? 1 : -1;
-    const muzzleLocalX = this._barrelFwdSign > 0 ? maxX : minX;
-
-    // Stylized WorldMaterial parts matching tank comic/realistic TSL pipeline
-    const armorDark = this._wrapWorldMat(world, new MeshLambertMaterial({ color: new Color('#334155') }));
-    const steelMat = this._wrapWorldMat(world, new MeshLambertMaterial({ color: new Color('#475569') }));
-    const collarMat = this._wrapWorldMat(world, new MeshLambertMaterial({ color: new Color('#64748b') }));
-    const cyanGlass = new MeshBasicMaterial({ color: new Color('#38bdf8') });
-
-    // Measure turret top surface right above mantlet for flush 3D scope placement
     const turretBox = new Box3();
     turret.traverse(o => {
-      if (o !== barrel && o.isMesh && o.geometry) {
+      if (o !== barrel && !o.name?.includes('Barrel') && o.isMesh && o.geometry) {
         o.geometry.computeBoundingBox();
         turretBox.union(o.geometry.boundingBox);
       }
     });
-    const roofY = !turretBox.isEmpty() ? turretBox.max.y : 0.42;
+    const roofY = !turretBox.isEmpty() ? turretBox.max.y : 0.55;
 
-    // 1A. Flush Turret-Roof 3D Sniper Scope
+    // 1A. Prominent Turret-Roof 3D Tactical Sniper Scope + Rangefinder (pointing +X)
     const sg = new Group();
     sg.name = 'SniperAttachment3D';
-    const scopeY = roofY + 0.08;
-    const scopeFwd = this._barrelFwdSign * 0.06;
-    const scopeZ = 0.13;
+    const scopeY = roofY + 0.11;
+    const scopeX = 0.16;
+    const scopeZ = 0.22;
 
-    const rail = new Mesh(new BoxGeometry(0.38, 0.05, 0.09), steelMat);
-    rail.position.set(scopeFwd, roofY + 0.015, scopeZ);
+    const rail = new Mesh(new BoxGeometry(0.46, 0.055, 0.12), darkSteel);
+    rail.position.set(scopeX, roofY + 0.025, scopeZ);
+    const mountF = new Mesh(new BoxGeometry(0.075, 0.12, 0.095), gunmetal);
+    mountF.position.set(scopeX + 0.14, roofY + 0.065, scopeZ);
+    const mountR = new Mesh(new BoxGeometry(0.075, 0.12, 0.095), gunmetal);
+    mountR.position.set(scopeX - 0.14, roofY + 0.065, scopeZ);
 
-    const mountF = new Mesh(new BoxGeometry(0.06, 0.10, 0.07), armorDark);
-    mountF.position.set(scopeFwd + this._barrelFwdSign * 0.12, roofY + 0.045, scopeZ);
+    const tube = cyl(0.075, 0.075, 0.64, 14, gunmetal);
+    tube.position.set(scopeX + 0.04, scopeY, scopeZ);
+    const bell = cyl(0.115, 0.082, 0.20, 14, brushedSteel);
+    bell.position.set(scopeX + 0.38, scopeY, scopeZ);
+    const lens = cyl(0.094, 0.094, 0.03, 14, cyanOptic);
+    lens.position.set(scopeX + 0.48, scopeY, scopeZ);
+    const windage = cyl(0.036, 0.036, 0.08, 10, brushedSteel);
+    windage.rotation.z = 0;
+    windage.position.set(scopeX + 0.02, scopeY + 0.08, scopeZ);
 
-    const mountR = new Mesh(new BoxGeometry(0.06, 0.10, 0.07), armorDark);
-    mountR.position.set(scopeFwd - this._barrelFwdSign * 0.12, roofY + 0.045, scopeZ);
-
-    const tube = new Mesh(new CylinderGeometry(0.065, 0.065, 0.56, 12), armorDark);
-    tube.rotation.z = Math.PI * 0.5;
-    tube.position.set(scopeFwd, scopeY, scopeZ);
-
-    const bell = new Mesh(new CylinderGeometry(0.088, 0.07, 0.16, 12), steelMat);
-    bell.rotation.z = Math.PI * 0.5;
-    bell.position.set(scopeFwd + this._barrelFwdSign * 0.28, scopeY, scopeZ);
-
-    const lens = new Mesh(new CylinderGeometry(0.072, 0.072, 0.03, 12), cyanGlass);
-    lens.rotation.z = Math.PI * 0.5;
-    lens.position.set(scopeFwd + this._barrelFwdSign * 0.36, scopeY, scopeZ);
-
-    sg.add(rail, mountF, mountR, tube, bell, lens);
+    sg.add(rail, mountF, mountR, tube, bell, lens, windage);
     sg.visible = false;
     turret.add(sg);
 
-    // 1B. Sniper Heavy Muzzle Brake attached directly inside `barrel` tip (never floats or clips!)
-    const tip = new Group();
-    tip.name = 'SniperMuzzleTip3D';
-    const brake = new Mesh(new BoxGeometry(0.18, 0.13, 0.17), steelMat);
-    brake.position.set(muzzleLocalX + this._barrelFwdSign * 0.06, 0, 0);
-    const band = new Mesh(new CylinderGeometry(0.09, 0.09, 0.06, 12), collarMat);
-    band.rotation.z = Math.PI * 0.5;
-    band.position.set(muzzleLocalX - this._barrelFwdSign * 0.04, 0, 0);
-    tip.add(brake, band);
-    tip.visible = false;
-    barrel.add(tip);
+    // 1B. Realistic Long-Rod Rh-120 Precision Sniper Cannon (+X forward, seated cleanly at -0.84 to +1.20)
+    const sb = new Group();
+    sb.name = 'SniperLongBarrel3D';
+    const breech = cyl(0.155, 0.165, 0.68, 14, oliveJacket);
+    breech.position.set(-0.52, 0, 0);
+    const collar1 = cyl(0.168, 0.168, 0.09, 14, gunmetal);
+    collar1.position.set(-0.18, 0, 0);
+    const evacuator = cyl(0.138, 0.138, 0.34, 14, brushedSteel);
+    evacuator.position.set(0.08, 0, 0);
+    const longTube = cyl(0.072, 0.082, 0.88, 16, darkSteel);
+    longTube.position.set(0.64, 0, 0);
+    const brakeBody = new Mesh(new BoxGeometry(0.24, 0.16, 0.22), gunmetal);
+    brakeBody.position.set(1.12, 0, 0);
+    const brakeGlow = new Mesh(new BoxGeometry(0.08, 0.05, 0.235), cyanOptic);
+    brakeGlow.position.set(1.11, 0, 0);
+    const brakeCollar = cyl(0.098, 0.098, 0.07, 12, brushedSteel);
+    brakeCollar.position.set(0.98, 0, 0);
 
-    // 2. Real Cloned 3D Double-Barrel Shotgun Assembly (exact same pivot/socket as barrel!)
+    sb.add(breech, collar1, evacuator, longTube, brakeCollar, brakeBody, brakeGlow);
+    sb.position.copy(barrel.position);
+    sb.rotation.copy(barrel.rotation);
+    sb.visible = false;
+    (barrel.parent || turret).add(sb);
+
+    // 2. Realistic Side-by-Side Twin-Barrel Tank Shotgun (clear daylight gap at z = ±0.22, +X forward!)
     const sh = new Group();
     sh.name = 'ShotgunDoubleBarrel3D';
+    const buildShotgunPipe = (zOff, name) => {
+      const pGrp = new Group();
+      pGrp.name = name;
+      const receiver = cyl(0.112, 0.118, 0.52, 14, gunmetal);
+      receiver.position.set(-0.58, 0, 0);
+      const shroud = cyl(0.095, 0.098, 0.48, 14, darkSteel);
+      shroud.position.set(-0.12, 0, 0);
+      const stripe = cyl(0.102, 0.102, 0.08, 14, shotgunOrange);
+      stripe.position.set(0.04, 0, 0);
+      const choke = cyl(0.116, 0.095, 0.15, 14, brushedSteel);
+      choke.position.set(0.19, 0, 0);
+      const underMag = cyl(0.048, 0.048, 0.72, 10, brushedSteel);
+      underMag.position.set(-0.24, -0.115, 0);
+      pGrp.add(receiver, shroud, stripe, choke, underMag);
+      pGrp.position.set(0, 0, zOff);
+      return pGrp;
+    };
 
-    const bL = barrel.clone(true);
-    bL.name = 'ShotgunBarrelL';
-    bL.position.set(0, 0, -0.17);
-    bL.rotation.set(0, 0, 0);
-    bL.scale.set(0.86, 1.10, 0.82);
+    const bL = buildShotgunPipe(-0.22, 'ShotgunBarrelL');
+    const bR = buildShotgunPipe(0.22, 'ShotgunBarrelR');
 
-    const bR = barrel.clone(true);
-    bR.name = 'ShotgunBarrelR';
-    bR.position.set(0, 0, 0.17);
-    bR.rotation.set(0, 0, 0);
-    bR.scale.set(0.86, 1.10, 0.82);
+    const breechClamp = new Mesh(new BoxGeometry(0.24, 0.17, 0.56), gunmetal);
+    breechClamp.position.set(-0.62, -0.02, 0);
+    const frontClamp = new Mesh(new BoxGeometry(0.09, 0.13, 0.54), shotgunOrange);
+    frontClamp.position.set(-0.02, -0.04, 0);
 
-    const yokeX = this._barrelFwdSign * Math.max(0.15, lenX * 0.25);
-    const yoke = new Mesh(new BoxGeometry(lenX * 0.32, 0.20, 0.44), steelMat);
-    yoke.position.set(yokeX, 0, 0);
-
-    const frontBand = new Mesh(new BoxGeometry(0.10, 0.17, 0.44), collarMat);
-    frontBand.position.set(muzzleLocalX * 0.72, 0, 0);
-
-    sh.add(bL, bR, yoke, frontBand);
+    sh.add(bL, bR, breechClamp, frontClamp);
     sh.position.copy(barrel.position);
     sh.rotation.copy(barrel.rotation);
     sh.visible = false;
     (barrel.parent || turret).add(sh);
 
     this._sniperGroup = sg;
-    this._sniperMuzzleTip = tip;
+    this._sniperBarrelGroup = sb;
     this._shotgunGroup = sh;
     this._shotgunBarrelL = bL;
     this._shotgunBarrelR = bR;
@@ -500,17 +529,16 @@ export class EquipmentManager {
   _applySniperVisuals() {
     const res = this._ensureTurretAttachments();
     if (!res) return;
-    res.barrel.visible = true;
-    const extFactor = 1.65;
-    res.barrel.scale.x = (this._baseBarrelScaleX || 1) * extFactor;
-    // Keep rear breach seated inside turret mantlet instead of floating forward
+    res.barrel.visible = false;
+    res.barrel.scale.x = this._baseBarrelScaleX || 1;
     res.barrel.position.x = this._baseBarrelPosX;
-    if (res.barrel.userData?.recoilBasePosition) {
-      res.barrel.userData.recoilBasePosition.x = this._baseBarrelPosX;
-    }
     if (this._shotgunGroup) this._shotgunGroup.visible = false;
     if (this._sniperGroup) this._sniperGroup.visible = true;
-    if (this._sniperMuzzleTip) this._sniperMuzzleTip.visible = true;
+    if (this._sniperBarrelGroup) {
+      this._sniperBarrelGroup.position.copy(res.barrel.position);
+      this._sniperBarrelGroup.rotation.copy(res.barrel.rotation);
+      this._sniperBarrelGroup.visible = true;
+    }
   }
 
   _applyShotgunVisuals() {
@@ -520,7 +548,7 @@ export class EquipmentManager {
     res.barrel.scale.x = this._baseBarrelScaleX || 1;
     res.barrel.position.x = this._baseBarrelPosX;
     if (this._sniperGroup) this._sniperGroup.visible = false;
-    if (this._sniperMuzzleTip) this._sniperMuzzleTip.visible = false;
+    if (this._sniperBarrelGroup) this._sniperBarrelGroup.visible = false;
     if (this._shotgunGroup) {
       this._shotgunGroup.position.copy(res.barrel.position);
       this._shotgunGroup.rotation.copy(res.barrel.rotation);

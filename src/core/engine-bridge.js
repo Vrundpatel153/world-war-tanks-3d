@@ -23,7 +23,7 @@ export class EngineBridge {
     this._reloadSeconds = 0;
     this.magSize = 6;
     this.magAmmo = 6;
-    this.reserveAmmo = 36;
+    this.reserveAmmo = Infinity;
     this.magReloadDuration = 1.65;
     this.magReloadRemaining = 0;
     this.isReloadingMag = false;
@@ -610,19 +610,22 @@ export class EngineBridge {
 
   resetAmmo() {
     this.magAmmo = this.magSize;
-    this.reserveAmmo = 36;
+    this.reserveAmmo = Infinity;
     this.isReloadingMag = false;
     this.magReloadRemaining = 0;
     this._reloadSeconds = 0;
   }
 
   addReserveAmmo(amount = 6) {
+    if (!Number.isFinite(this.reserveAmmo)) return;
     this.reserveAmmo = Math.min(60, this.reserveAmmo + Math.max(0, Number(amount) || 0));
   }
 
   startMagazineReload() {
     if (this.isMenuOpen || this.isReloadingMag) return false;
-    if (this.magAmmo >= this.magSize || this.reserveAmmo <= 0) return false;
+    const eq = window.__wwt?.equipment;
+    if (eq && eq.activeWeapon !== 'normal' && eq.weaponAmmo > 0) return false;
+    if (this.magAmmo >= this.magSize) return false;
     const isOverdrive = performance.now() < this._overdriveUntilMs;
     this.isReloadingMag = true;
     this.magReloadRemaining = isOverdrive ? 0.95 : this.magReloadDuration;
@@ -631,18 +634,29 @@ export class EngineBridge {
   }
 
   consumeShotFromEngine() {
-    if (this.isMenuOpen || this._reloadSeconds > 0 || this.isReloadingMag) return false;
-    if (this.magAmmo <= 0) {
-      if (this.reserveAmmo > 0) this.startMagazineReload();
-      return false;
-    }
-    const isOverdrive = performance.now() < this._overdriveUntilMs;
-    const effectiveReload = isOverdrive ? Math.max(0.11, this._baseReloadSec * 0.5) : this._baseReloadSec;
-    this._reloadSeconds = effectiveReload;
-    this.magAmmo = Math.max(0, this.magAmmo - 1);
+    if (this.isMenuOpen || this._reloadSeconds > 0) return false;
+    const eq = window.__wwt?.equipment;
+    const activeWep = eq?.activeWeapon || 'normal';
+    const isSpecialWeapon = (activeWep === 'sniper' || activeWep === 'shotgun') && (eq?.weaponAmmo || 0) > 0;
 
-    if (this.magAmmo === 0 && this.reserveAmmo > 0) {
-      this.startMagazineReload();
+    if (!isSpecialWeapon) {
+      if (this.isReloadingMag) return false;
+      if (this.magAmmo <= 0) {
+        this.startMagazineReload();
+        return false;
+      }
+    }
+
+    const isOverdrive = performance.now() < this._overdriveUntilMs;
+    const baseSec = activeWep === 'sniper' ? 0.55 : (activeWep === 'shotgun' ? 0.42 : this._baseReloadSec);
+    const effectiveReload = isOverdrive ? Math.max(0.11, baseSec * 0.5) : baseSec;
+    this._reloadSeconds = effectiveReload;
+
+    if (!isSpecialWeapon) {
+      this.magAmmo = Math.max(0, this.magAmmo - 1);
+      if (this.magAmmo === 0) {
+        this.startMagazineReload();
+      }
     }
 
     try {
@@ -662,10 +676,15 @@ export class EngineBridge {
   }
 
   fireCannon() {
-    if (this.isMenuOpen || this._reloadSeconds > 0 || this.isReloadingMag) return false;
-    if (this.magAmmo <= 0) {
-      if (this.reserveAmmo > 0) this.startMagazineReload();
-      return false;
+    if (this.isMenuOpen || this._reloadSeconds > 0) return false;
+    const eq = window.__wwt?.equipment;
+    const isSpecialWeapon = eq && (eq.activeWeapon === 'sniper' || eq.activeWeapon === 'shotgun') && eq.weaponAmmo > 0;
+    if (!isSpecialWeapon) {
+      if (this.isReloadingMag) return false;
+      if (this.magAmmo <= 0) {
+        this.startMagazineReload();
+        return false;
+      }
     }
     try {
       const bm = this.app?.world?.bulletSystem;
@@ -686,9 +705,7 @@ export class EngineBridge {
     if (this.isReloadingMag) {
       this.magReloadRemaining = Math.max(0, this.magReloadRemaining - deltaSec);
       if (this.magReloadRemaining <= 0) {
-        const needed = Math.min(this.magSize - this.magAmmo, this.reserveAmmo);
-        this.magAmmo += needed;
-        this.reserveAmmo -= needed;
+        this.magAmmo = this.magSize;
         this.isReloadingMag = false;
       }
     }
