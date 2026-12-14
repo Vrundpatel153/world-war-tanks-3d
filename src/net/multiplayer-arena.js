@@ -195,8 +195,19 @@ export class MultiplayerArena {
       rt.boosting = Boolean(st.b);
       rt.forwardSpeed = Number(st.spd) || 0;
       rt.yawRate = Number(st.yr) || 0;
-      if (Number.isFinite(st.hp)) rt.hp = st.hp;
-      if (typeof st.alive === 'boolean') rt.alive = st.alive;
+      if (this.net.role !== 'host') {
+        const authProtected = rt._authHpMs && (performance.now() - rt._authHpMs) < 500;
+        if (!authProtected) {
+          if (Number.isFinite(st.hp)) rt.hp = st.hp;
+          if (typeof st.alive === 'boolean') rt.alive = st.alive;
+        }
+      } else {
+        const entry = this.net.roster.get(st.peerId);
+        if (entry) {
+          if (Number.isFinite(entry.hp)) rt.hp = entry.hp;
+          if (typeof entry.alive === 'boolean') rt.alive = entry.alive;
+        }
+      }
       if (st.tm) rt.team = st.tm;
       if (this.net.role !== 'host' && st.c !== undefined && st.c !== rt.colorId) {
         rt.colorId = st.c;
@@ -276,8 +287,7 @@ export class MultiplayerArena {
     this._localHp = maxHp;
     this._localAlive = true;
     this._syncLocalHealthToEngine(maxHp);
-    const apEl = document.getElementById('tank-ap-count');
-    if (apEl) apEl.textContent = '38';
+    this.bridge.resetAmmo?.();
     document.body.classList.add('mp-session-active');
 
     const badge = document.getElementById('mp-hud-room-badge');
@@ -597,17 +607,21 @@ export class MultiplayerArena {
     const npWrap = document.createElement('div');
     npWrap.className = 'mp-nameplate';
     const liv = getLiveryById(visColor);
+    const initHp = Math.max(0, Math.round(rInfo.hp ?? 100));
+    const initPct = Math.max(0, Math.min(100, initHp));
     npWrap.innerHTML = `
       <div class="mp-np-header">
         <span class="mp-np-dot" style="background:${liv.hex};box-shadow:0 0 8px ${liv.hex}"></span>
         <span class="mp-np-name"></span>
+        <span class="mp-np-hp-val">${initHp}</span>
       </div>
       <div class="mp-np-hp-track">
-        <div class="mp-np-hp-fill" style="width:100%"></div>
+        <div class="mp-np-hp-fill" style="width:${initPct}%"></div>
       </div>
     `;
     const nameEl = npWrap.querySelector('.mp-np-name');
     const hpFillEl = npWrap.querySelector('.mp-np-hp-fill');
+    const hpValEl = npWrap.querySelector('.mp-np-hp-val');
     const dotEl = npWrap.querySelector('.mp-np-dot');
     nameEl.textContent = rInfo.callsign || 'TANK';
     this._nameplateRoot?.appendChild(npWrap);
@@ -656,12 +670,14 @@ export class MultiplayerArena {
       npWrap,
       nameEl,
       hpFillEl,
+      hpValEl,
       dotEl,
       _lastName: rInfo.callsign || 'TANK',
-      _lastShown: true,
+      _lastShown: false,
       _lastSx: -9999,
       _lastSy: -9999,
       _lastPct: -1,
+      _authHpMs: 0,
       _lastColorId: visColor
     };
 
@@ -822,6 +838,8 @@ export class MultiplayerArena {
       const rt = this.remoteTanks.get(ev.targetId);
       if (rt) {
         rt.hp = ev.hp;
+        rt._authHpMs = performance.now();
+        rt._lastPct = -1;
         rt.recoilKick = 0.14;
       }
     }
@@ -867,6 +885,8 @@ export class MultiplayerArena {
       if (rt) {
         rt.alive = false;
         rt.hp = 0;
+        rt._authHpMs = performance.now();
+        rt._lastPct = -1;
         rt.root.visible = false;
         if (rt.npWrap) rt.npWrap.style.display = 'none';
         rt._lastShown = false;
@@ -882,8 +902,7 @@ export class MultiplayerArena {
     this._localHp = maxHp;
     this._localAlive = true;
     this._syncLocalHealthToEngine(maxHp);
-    const apEl = document.getElementById('tank-ap-count');
-    if (apEl) apEl.textContent = '38';
+    this.bridge.resetAmmo?.();
     if (this._deathBanner) this._deathBanner.classList.remove('active');
 
     const newSlot = Math.floor(Math.random() * ARENA_SPAWN_SLOTS.length);
@@ -916,6 +935,8 @@ export class MultiplayerArena {
     if (rt) {
       rt.hp = hpVal;
       rt.alive = true;
+      rt._authHpMs = performance.now();
+      rt._lastPct = -1;
       rt.root.visible = true;
     }
     this._renderScoreboard();
@@ -1452,7 +1473,8 @@ export class MultiplayerArena {
       if (pct !== rt._lastPct && rt.hpFillEl) {
         rt._lastPct = pct;
         rt.hpFillEl.style.width = pct + '%';
-        rt.hpFillEl.style.background = pct > 55 ? '#84cc16' : (pct > 25 ? '#fbbf24' : '#ef4444');
+        rt.hpFillEl.style.background = pct > 55 ? '#22c55e' : (pct > 25 ? '#fbbf24' : '#ef4444');
+        if (rt.hpValEl) rt.hpValEl.textContent = String(Math.max(0, Math.round(rt.hp)));
       }
       if (rt.colorId !== rt._lastColorId && rt.dotEl) {
         rt._lastColorId = rt.colorId;

@@ -634,7 +634,10 @@ export class EquipmentManager {
     `).join('');
     dock.addEventListener('click', e => {
       const btn = e.target.closest('[data-equip]');
-      if (btn) this.useSlot(btn.dataset.equip);
+      if (btn) {
+        btn.blur?.();
+        this.useSlot(btn.dataset.equip);
+      }
     });
     hud.appendChild(dock);
     this._dockEl = dock;

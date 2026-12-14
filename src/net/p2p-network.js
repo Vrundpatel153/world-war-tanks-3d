@@ -11,7 +11,9 @@
 const DEFAULT_ICE_SERVERS = [
   { urls: 'stun:stun.l.google.com:19302' },
   { urls: 'stun:stun1.l.google.com:19302' },
-  { urls: 'stun:stun2.l.google.com:19302' }
+  { urls: 'stun:stun2.l.google.com:19302' },
+  { urls: 'stun:stun3.l.google.com:19302' },
+  { urls: 'stun:stun.cloudflare.com:3478' }
 ];
 
 function getIceConfig() {
@@ -173,17 +175,33 @@ export class P2PNetworkManager {
     });
   }
 
-  async _postJson(url, body) {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || data.ok === false) {
-      throw new Error(data.error || `HTTP_${res.status}`);
+  async _postJson(url, body, attempt = 0) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const t = ctrl ? setTimeout(() => ctrl.abort(), 6000) : null;
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: ctrl?.signal
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) {
+        const err = new Error(data.error || `HTTP_${res.status}`);
+        err._httpStatus = res.status;
+        throw err;
+      }
+      return data;
+    } catch (err) {
+      const retryable = !err._httpStatus || err._httpStatus >= 500 || err.name === 'AbortError';
+      if (attempt < 1 && retryable) {
+        await new Promise(r => setTimeout(r, 260));
+        return this._postJson(url, body, attempt + 1);
+      }
+      throw err;
+    } finally {
+      if (t) clearTimeout(t);
     }
-    return data;
   }
 
   _sendSignal(toId, kind, payload) {
@@ -448,41 +466,49 @@ export class P2PNetworkManager {
   _desiredHttpPollMs() {
     if (this.transportMode === 'ws') return 1500;
     const hasPendingConn = Array.from(this.connections.values()).some(c => !c.connected);
-    if (hasPendingConn) return 95;
+    const inSignalBurst = this._lastSignalActivityMs && (Date.now() - this._lastSignalActivityMs) < 10000;
+    if (hasPendingConn || inSignalBurst) return 85;
     if (this.role === 'guest') {
-      return this.connections.get(this.hostPeerId)?.connected ? 1800 : 95;
+      return this.connections.get(this.hostPeerId)?.connected ? 1200 : 85;
     }
     if (this.role === 'host') {
-      return this.matchStarted ? 1200 : 300;
+      return this.matchStarted ? 700 : 250;
     }
     return 95;
   }
 
-  _startHttpPoll(intervalMs = 90) {
+  _startHttpPoll(intervalMs = 85) {
     clearTimeout(this._pollTimer);
     clearInterval(this._pollTimer);
+    this._lastSignalActivityMs = Date.now();
     const gen = (this._pollGen = (this._pollGen || 0) + 1);
     let busy = false;
     const pollOnce = async () => {
       if (gen !== this._pollGen || !this.roomCode) return;
       if (!busy) {
         busy = true;
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const t = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
         try {
           const res = await fetch(
-            `/api/signal/poll?roomCode=${encodeURIComponent(this.roomCode)}&peerId=${encodeURIComponent(this.peerId)}`
+            `/api/signal/poll?roomCode=${encodeURIComponent(this.roomCode)}&peerId=${encodeURIComponent(this.peerId)}`,
+            { signal: ctrl?.signal }
           );
           if (res.ok) {
             const data = await res.json();
             if (data.ok && Array.isArray(data.messages) && data.messages.length > 0) {
+              this._lastSignalActivityMs = Date.now();
               await this._processSignalMessages(data.messages);
             }
           }
         } catch {} finally {
+          if (t) clearTimeout(t);
           busy = false;
         }
       }
       if (gen === this._pollGen && this.roomCode) {
-        const nextDelay = Math.max(intervalMs, this._desiredHttpPollMs());
+        const desired = this._desiredHttpPollMs();
+        const nextDelay = this.transportMode === 'ws' ? Math.max(intervalMs, desired) : desired;
         this._pollTimer = setTimeout(pollOnce, nextDelay);
       }
     };
@@ -657,6 +683,16 @@ export class P2PNetworkManager {
     }
   }
 
+  _clearConnTimers(conn) {
+    if (!conn) return;
+    clearTimeout(conn._disconnectTimer);
+    clearTimeout(conn._dropTimer);
+    clearTimeout(conn._handshakeTimer);
+    conn._disconnectTimer = null;
+    conn._dropTimer = null;
+    conn._handshakeTimer = null;
+  }
+
   _wirePeerConnection(remoteId, pc) {
     const queuedEarly = this._earlyIce?.get(remoteId);
     if (queuedEarly) this._earlyIce.delete(remoteId);
@@ -666,6 +702,11 @@ export class P2PNetworkManager {
       stateCh: null,
       eventCh: null,
       connected: false,
+      _readySent: false,
+      _iceRestartedAt: 0,
+      _disconnectTimer: null,
+      _dropTimer: null,
+      _handshakeTimer: null,
       iceQueue: queuedEarly ? [...queuedEarly] : [],
       pingMs: 0
     };
@@ -673,23 +714,70 @@ export class P2PNetworkManager {
 
     pc.onicecandidate = ev => {
       if (ev.candidate && this.roomCode) {
+        this._lastSignalActivityMs = Date.now();
         this._sendSignal(remoteId, 'ice', ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate).catch(() => {});
       }
     };
 
     pc.oniceconnectionstatechange = () => {
-      if (pc.iceConnectionState === 'disconnected') {
-        try { pc.restartIce?.(); } catch {}
+      const iceSt = pc.iceConnectionState;
+      if (iceSt === 'connected' || iceSt === 'completed') {
+        clearTimeout(conn._disconnectTimer);
+        clearTimeout(conn._dropTimer);
+        conn._disconnectTimer = null;
+        conn._dropTimer = null;
+        return;
+      }
+      if (iceSt === 'disconnected' && !conn._disconnectTimer) {
+        conn._disconnectTimer = setTimeout(() => {
+          conn._disconnectTimer = null;
+          if (!this.roomCode || this.connections.get(remoteId) !== conn) return;
+          if (pc.iceConnectionState === 'disconnected' || pc.iceConnectionState === 'failed') {
+            if (this.role === 'host') {
+              this._hostInitiateOffer(remoteId, { iceRestart: true, reuseExisting: true }).catch(() => {});
+            }
+          }
+        }, 1600);
       }
     };
 
     pc.onconnectionstatechange = () => {
       const st = pc.connectionState;
+      if (st === 'connected') {
+        conn.connected = true;
+        clearTimeout(conn._disconnectTimer);
+        clearTimeout(conn._dropTimer);
+        clearTimeout(conn._handshakeTimer);
+        conn._disconnectTimer = null;
+        conn._dropTimer = null;
+        conn._handshakeTimer = null;
+        return;
+      }
       if (st === 'failed' || st === 'closed') {
         if (this.role === 'host') {
-          this._dropPeer(remoteId);
+          const canTryRestart = st === 'failed' && (!conn._iceRestartedAt || (Date.now() - conn._iceRestartedAt) > 8000);
+          if (canTryRestart) {
+            this._hostInitiateOffer(remoteId, { iceRestart: true, reuseExisting: false }).catch(() => {});
+          }
+          if (!conn._dropTimer) {
+            conn._dropTimer = setTimeout(() => {
+              conn._dropTimer = null;
+              const cur = this.connections.get(remoteId);
+              if (cur && (cur.pc.connectionState === 'failed' || cur.pc.connectionState === 'closed')) {
+                this._dropPeer(remoteId);
+              }
+            }, canTryRestart ? 4200 : 1200);
+          }
         } else if (remoteId === this.hostPeerId) {
-          this._attemptClientSideHostMigration();
+          if (!conn._dropTimer) {
+            conn._dropTimer = setTimeout(() => {
+              conn._dropTimer = null;
+              const cur = this.connections.get(remoteId);
+              if (!cur || cur.pc.connectionState === 'failed' || cur.pc.connectionState === 'closed') {
+                this._attemptClientSideHostMigration();
+              }
+            }, st === 'failed' ? 2400 : 600);
+          }
         }
       }
     };
@@ -700,11 +788,18 @@ export class P2PNetworkManager {
   _setupDataChannels(conn, eventCh, stateCh) {
     conn.eventCh = eventCh;
     conn.stateCh = stateCh;
+    conn._readySent = false;
     try { stateCh.binaryType = 'arraybuffer'; } catch {}
 
     const markReadyIfOpen = () => {
       if (eventCh.readyState === 'open') {
         conn.connected = true;
+        clearTimeout(conn._handshakeTimer);
+        clearTimeout(conn._dropTimer);
+        conn._handshakeTimer = null;
+        conn._dropTimer = null;
+        if (conn._readySent) return;
+        conn._readySent = true;
         if (this.role === 'guest') {
           this._setStatus('connected');
           this.sendEventToHost({
@@ -725,6 +820,7 @@ export class P2PNetworkManager {
 
     eventCh.onopen = markReadyIfOpen;
     stateCh.onopen = markReadyIfOpen;
+    markReadyIfOpen();
 
     eventCh.onmessage = ev => {
       let msg;
@@ -747,42 +843,80 @@ export class P2PNetworkManager {
     };
   }
 
-  async _hostInitiateOffer(guestId) {
-    if (this.connections.has(guestId)) {
-      try { this.connections.get(guestId).pc.close(); } catch {}
-      this.connections.delete(guestId);
+  async _hostInitiateOffer(guestId, { iceRestart = false, reuseExisting = false } = {}) {
+    if (!this.roomCode || this.role !== 'host') return;
+    this._lastSignalActivityMs = Date.now();
+    const existing = this.connections.get(guestId);
+    let conn = null;
+    let pc = null;
+
+    if (reuseExisting && existing?.pc && existing.pc.signalingState !== 'closed' && existing.pc.connectionState !== 'failed') {
+      conn = existing;
+      pc = existing.pc;
+      conn._iceRestartedAt = Date.now();
+      try { pc.restartIce?.(); } catch {}
+    } else {
+      if (existing) {
+        this._clearConnTimers(existing);
+        try { existing.pc.close(); } catch {}
+        this.connections.delete(guestId);
+      }
+      pc = new RTCPeerConnection(getIceConfig());
+      conn = this._wirePeerConnection(guestId, pc);
+      if (iceRestart) conn._iceRestartedAt = Date.now();
+
+      const eventCh = pc.createDataChannel('events', { ordered: true });
+      const stateCh = pc.createDataChannel('state', { ordered: false, maxRetransmits: 0 });
+      this._setupDataChannels(conn, eventCh, stateCh);
     }
-    const pc = new RTCPeerConnection(getIceConfig());
-    const conn = this._wirePeerConnection(guestId, pc);
 
-    const eventCh = pc.createDataChannel('events', { ordered: true });
-    const stateCh = pc.createDataChannel('state', { ordered: false, maxRetransmits: 0 });
-    this._setupDataChannels(conn, eventCh, stateCh);
+    clearTimeout(conn._handshakeTimer);
+    conn._handshakeTimer = setTimeout(() => {
+      conn._handshakeTimer = null;
+      if (!this.roomCode || this.role !== 'host') return;
+      const cur = this.connections.get(guestId);
+      if (cur === conn && !conn.connected && this.roster.has(guestId)) {
+        this._hostInitiateOffer(guestId, { iceRestart: true, reuseExisting: false }).catch(() => {});
+      }
+    }, 4500);
 
-    const offer = await pc.createOffer();
+    const offer = await pc.createOffer(iceRestart ? { iceRestart: true } : undefined);
     await pc.setLocalDescription(offer);
 
     await this._sendSignal(guestId, 'offer', { type: offer.type, sdp: offer.sdp });
   }
 
   async _guestAcceptOffer(hostId, offerSdp) {
-    if (this.connections.has(hostId)) {
-      try { this.connections.get(hostId).pc.close(); } catch {}
-      this.connections.delete(hostId);
-    }
+    this._lastSignalActivityMs = Date.now();
     this.hostPeerId = hostId;
-    const pc = new RTCPeerConnection(getIceConfig());
-    const conn = this._wirePeerConnection(hostId, pc);
+    const existing = this.connections.get(hostId);
+    let conn = null;
+    let pc = null;
 
-    let gotEventCh = null;
-    let gotStateCh = null;
-    pc.ondatachannel = ev => {
-      if (ev.channel.label === 'events') gotEventCh = ev.channel;
-      else if (ev.channel.label === 'state') gotStateCh = ev.channel;
-      if (gotEventCh && gotStateCh) {
-        this._setupDataChannels(conn, gotEventCh, gotStateCh);
+    if (existing?.pc && existing.pc.signalingState !== 'closed' && existing.pc.connectionState !== 'closed' && existing.pc.connectionState !== 'failed') {
+      conn = existing;
+      pc = existing.pc;
+      clearTimeout(conn._dropTimer);
+      conn._dropTimer = null;
+    } else {
+      if (existing) {
+        this._clearConnTimers(existing);
+        try { existing.pc.close(); } catch {}
+        this.connections.delete(hostId);
       }
-    };
+      pc = new RTCPeerConnection(getIceConfig());
+      conn = this._wirePeerConnection(hostId, pc);
+
+      let gotEventCh = null;
+      let gotStateCh = null;
+      pc.ondatachannel = ev => {
+        if (ev.channel.label === 'events') gotEventCh = ev.channel;
+        else if (ev.channel.label === 'state') gotStateCh = ev.channel;
+        if (gotEventCh && gotStateCh) {
+          this._setupDataChannels(conn, gotEventCh, gotStateCh);
+        }
+      };
+    }
 
     await pc.setRemoteDescription(new RTCSessionDescription(offerSdp));
     await this._flushIceQueue(conn);
@@ -796,6 +930,7 @@ export class P2PNetworkManager {
   _dropPeer(peerId) {
     const conn = this.connections.get(peerId);
     if (conn) {
+      this._clearConnTimers(conn);
       try { conn.pc.close(); } catch {}
       this.connections.delete(peerId);
     }
@@ -1027,6 +1162,7 @@ export class P2PNetworkManager {
 
     const prevRoom = this.roomCode;
     this.connections.forEach(conn => {
+      this._clearConnTimers(conn);
       try { conn.pc.close(); } catch {}
     });
     this.connections.clear();
