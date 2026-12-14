@@ -123,6 +123,16 @@ export class EquipmentManager {
     else if (e.code === 'Digit2') this.useSlot('shield');
     else if (e.code === 'Digit3') this.useSlot('sniper');
     else if (e.code === 'Digit4') this.useSlot('shotgun');
+    else if (e.code === 'KeyZ' && this.activeWeapon === 'sniper' && this.weaponAmmo > 0) {
+      const cam = this.bridge.app?.world?.camera;
+      if (cam) {
+        const cur = cam._sniperZoom ?? 4.0;
+        const next = cur >= 8.0 ? 2.0 : Math.min(8.0, cur + 2.0);
+        cam._sniperZoom = next;
+        cam._sniperFov = 35.0 / next;
+        this._showBanner(`SNIPER OPTIC · ${next.toFixed(0)}×`);
+      }
+    }
   }
 
   useSlot(kind) {
@@ -163,9 +173,12 @@ export class EquipmentManager {
       this.weaponAmmo = 6;
       if (this.bridge) this.bridge._reloadSeconds = 0;
       const cam = world?.camera;
-      if (cam) cam._sniperFov = 11.0; // Clean crisp ~4x initial zoom; wheel zooms up to 8x
+      if (cam) {
+        cam._sniperZoom = 4.0;
+        cam._sniperFov = 8.75; // 4.0x initial optical zoom; scroll or [Z] cycles 2x - 8x
+      }
       this._applySniperVisuals();
-      this._showBanner('SNIPER KIT EQUIPPED · 6 ROUNDS · SCROLL FOR 8x ZOOM');
+      this._showBanner('SNIPER KIT EQUIPPED · R-CLICK AIM · SCROLL / [Z] FOR 2×–8×');
       this.bridge._playUiClick?.();
       this._syncDockUI();
       return true;
@@ -178,7 +191,10 @@ export class EquipmentManager {
       this.weaponAmmo = 6;
       if (this.bridge) this.bridge._reloadSeconds = 0;
       const cam = world?.camera;
-      if (cam) cam._sniperFov = null;
+      if (cam) {
+        cam._sniperFov = null;
+        cam._sniperZoom = 4.0;
+      }
       this._applyShotgunVisuals();
       this._showBanner('DOUBLE-BARREL SHOTGUN EQUIPPED · 6 SHELLS');
       this.bridge._playUiClick?.();
@@ -201,7 +217,10 @@ export class EquipmentManager {
       this.activeWeapon = 'normal';
       this._detachWeaponVisuals();
       const cam = this.bridge.app?.world?.camera;
-      if (cam) cam._sniperFov = null;
+      if (cam) {
+        cam._sniperFov = null;
+        cam._sniperZoom = 4.0;
+      }
       document.body.classList.remove('sniper-scope-active');
       this._showBanner(`${prev} CONSUMED (0/6) · REVERTED TO 88mm CANNON`);
     }
@@ -303,12 +322,12 @@ export class EquipmentManager {
       }
     }
 
-    // 4. Sync Sniper Optical Scope HUD vignette & 2x-8x magnification readout
+    // 4. Sync Sniper Optical Scope HUD vignette & 2x-8x optical magnification readout (base FOV 35°)
     const sniperOn = this.activeWeapon === 'sniper' && this.weaponAmmo > 0;
     document.body.classList.toggle('sniper-scope-active', sniperOn);
     if (sniperOn && this._scopeBadgeEl) {
-      const fov = world?.camera?.instance?.fov || 14;
-      const mag = Math.max(2.0, Math.min(8.5, 42.0 / Math.max(5.0, fov)));
+      const fov = world?.camera?.instance?.fov || 8.75;
+      const mag = Math.max(2.0, Math.min(8.0, 35.0 / Math.max(4.0, fov)));
       this._scopeBadgeEl.textContent = `${mag.toFixed(1)}×`;
     }
   }

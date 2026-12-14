@@ -50,9 +50,12 @@ this.instance.position.copy(this.viewAPosition);
 this.instance.lookAt(this.viewAFocus);
 let isAimActive=this.isAiming||this.isAimFixed;
 let isSniper = window.__wwt?.equipment?.activeWeapon === 'sniper';
-let targetFov=isAimActive ? (isSniper ? (this._sniperFov ?? 11.0) : 24) : (document.body.classList.contains("is-boosting")?41:35);
-if(Math.abs(this.instance.fov-targetFov)>0.1){
-    this.instance.fov+=(targetFov-this.instance.fov)*0.18;
+if (isSniper && this._sniperZoom === undefined) this._sniperZoom = 4.0;
+let sniperTarget = 35.0 / Math.max(2.0, Math.min(8.0, this._sniperZoom ?? 4.0));
+let targetFov=isAimActive ? (isSniper ? sniperTarget : 24) : (document.body.classList.contains("is-boosting")?41:35);
+if(Math.abs(this.instance.fov-targetFov)>0.05){
+    this.instance.fov+=(targetFov-this.instance.fov)*0.42;
+    if(Math.abs(this.instance.fov-targetFov)<=0.05) this.instance.fov=targetFov;
     this.instance.updateProjectionMatrix();
 }
 this.instance.updateMatrixWorld(!0),this.updateOptimalArea()})}initZoom(){this.zoom.distance=this.zoom.minDistance+this.zoom.amplitude*this.zoom.value,this.handleWheelZoom=e=>{if(this.introCamera.active){e.cancelable&&e.preventDefault();return}if(i())return;let t=e.target;if(t instanceof Element&&(t.closest(`.about-page`)||t.closest(`.statue-page`)||t.closest(`.case-study-page`)||t.closest(`.hanzii-page`)||t.closest(`.email-popup`)||t.closest(`.submit-item-popup`)||t.closest(`.layout-panel-overlay`)||t.closest(`.layout-popup-overlay`)||t.closest(`[role='dialog']`)||t.closest(`textarea, input, select`)))return;e.cancelable&&e.preventDefault();let n=e.deltaY;e.deltaMode===1?n*=33.33:e.deltaMode===2&&(n*=100);let r=Math.max(-117,Math.min(117,n));this.zoom.targetValue+=r*819e-6,this.zoom.targetValue=Math.min(Math.max(this.zoom.targetValue,0),1)},this.handleTouchPinchZoom=e=>{this.introCamera.active&&e.touches&&e.touches.length>1&&e.cancelable&&e.preventDefault()},document.addEventListener(`wheel`,this.handleWheelZoom,{passive:!1}),document.addEventListener(`touchmove`,this.handleTouchPinchZoom,{passive:!1}),this.onEvent(`animate`,()=>{let e=Math.min(this.time.deltaTime,.05);Math.abs(e-.016667)<.0022?e=.016667:Math.abs(e-.008333)<.0018&&(e=.008333);let t=1-Math.exp(-8.64*e);if(this.aboutProjectSequence.active)return;Math.abs(this.zoom.value-this.zoom.targetValue)<1e-4?this.zoom.value=this.zoom.targetValue:this.zoom.value=a.lerp(this.zoom.value,this.zoom.targetValue,t);let n=1-Math.exp(-3*e);Math.abs(this.bridgeZoom.value-this.bridgeZoom.targetValue)<1e-4?this.bridgeZoom.value=this.bridgeZoom.targetValue:this.bridgeZoom.value=a.lerp(this.bridgeZoom.value,this.bridgeZoom.targetValue,n),Math.abs(this.introCamera.zoomScale-this.introCamera.targetZoomScale)<1e-4?this.introCamera.zoomScale=this.introCamera.targetZoomScale:this.introCamera.zoomScale=a.lerp(this.introCamera.zoomScale,this.introCamera.targetZoomScale,t);let r=this.zoom.minDistance+this.zoom.amplitude*this.zoom.value,i=this.introCamera.active?r/Math.max(.5,this.introCamera.zoomScale):r;this.zoom.distance=a.lerp(i,this.bridgeZoom.targetDistance,this.bridgeZoom.value)})}initPlayerStartMarkers(){if(!this.scene)return;let e=this.scene.getObjectByName(`player_start`),t=this.scene.getObjectByName(`tutor_shoot`);if(e&&(e.updateMatrixWorld(!0),this.playerStartPosition.setFromMatrixPosition(e.matrixWorld)),t&&(t.updateMatrixWorld(!0),this.tutorShootPosition.setFromMatrixPosition(t.matrixWorld)),e&&t){let e=this.playerStartPosition.x-this.tutorShootPosition.x,t=this.playerStartPosition.z-this.tutorShootPosition.z;this.playerStartTransitionDistance=Math.sqrt(e*e+t*t)}}initTourMarkers(){if(!this.scene)return;let e=this.scene.getObjectByName(`camera_start`),t=this.scene.getObjectByName(`camera_ended`);e&&(e.updateMatrixWorld(!0),this.tourSequence.startPoint.setFromMatrixPosition(e.matrixWorld)),t&&(t.updateMatrixWorld(!0),this.tourSequence.endedPoint.setFromMatrixPosition(t.matrixWorld))}getCurrentTargetAngle(e=new c){let t=this.angle.items.default,n=this.angle.items.playerStart;if(this.introCamera.active||!this.robot||!this.robot.model||!this.robot.model.object3D&&!this.robot.model.default)return e.copy(t),e;let r=this.playerStartPosition,i=this.playerStartTransitionDistance;if(!r||i<=.001)return e.copy(t),e;let o=this.robotPos.x-r.x,s=this.robotPos.z-r.z,l=Math.sqrt(o*o+s*s),u=.5;if(l<=u)return e.copy(n),e;let d=a.clamp((l-u)/(i-u),0,1);return e.lerpVectors(n,t,d),e}updatePlayerStartAngle(e){
@@ -164,12 +167,12 @@ this.instance.updateMatrixWorld(!0),this.updateOptimalArea()})}initZoom(){this.z
             if(window.isGameMenuOpen) return;
             if(ev.target && ev.target.closest && ev.target.closest(".about-page, .statue-page, .case-study-page, .hanzii-page, .email-popup, .submit-item-popup, [role='dialog'], textarea, input, select, button")) return;
             const delta = ev.deltaY > 0 ? 0.55 : -0.55;
-            if(this.isAiming || this.isAimFixed){
-                if(window.__wwt?.equipment?.activeWeapon === 'sniper'){
-                    this._sniperFov = Math.max(5.0, Math.min(22.0, (this._sniperFov ?? 11.0) + (ev.deltaY > 0 ? 2.2 : -2.2)));
-                } else {
-                    this._userZoomAim = Math.max(2.0, Math.min(6.2, (this._userZoomAim || 4.2) + delta));
-                }
+            if(window.__wwt?.equipment?.activeWeapon === 'sniper'){
+                const stepZ = ev.deltaY < 0 ? 2.0 : -2.0;
+                this._sniperZoom = Math.max(2.0, Math.min(8.0, (this._sniperZoom ?? 4.0) + stepZ));
+                this._sniperFov = 35.0 / this._sniperZoom;
+            } else if(this.isAiming || this.isAimFixed){
+                this._userZoomAim = Math.max(2.0, Math.min(6.2, (this._userZoomAim || 4.2) + delta));
             } else {
                 this._userZoomDrive = Math.max(4.2, Math.min(10.5, (this._userZoomDrive || 6.8) + delta));
             }
@@ -207,7 +210,8 @@ this.instance.updateMatrixWorld(!0),this.updateOptimalArea()})}initZoom(){this.z
         this._userZoomAim = this._userZoomAim || 4.2;
         this._userZoomDrive = this._userZoomDrive || 6.8;
         let isBoostNow = document.body.classList.contains("is-boosting");
-        let targetDist = isAimNow ? this._userZoomAim : (this._userZoomDrive + (isBoostNow ? 0.85 : 0));
+        let isSniperNow = window.__wwt?.equipment?.activeWeapon === 'sniper';
+        let targetDist = isAimNow ? (isSniperNow ? 1.55 : this._userZoomAim) : (this._userZoomDrive + (isBoostNow ? 0.85 : 0));
         this._targetOrbitDistance += (targetDist - this._targetOrbitDistance) * Math.min(1.0, 10 * e);
 
         // 4-Directional Arrow Key / Mobile Aim D-Pad Slew
