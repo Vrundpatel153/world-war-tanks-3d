@@ -1348,6 +1348,13 @@ export class MultiplayerArena {
       pr.mesh.position.copy(pr.pos);
       if (camPos) pr.mesh.lookAt(camPos);
 
+      const terrHit = world.terrain?.getHeightAt?.(pr.pos.x, pr.pos.z);
+      if (terrHit && Number.isFinite(terrHit.y) && pr.pos.y <= terrHit.y + 0.08) {
+        this.vfxPool.spawnExplosion(world.scene, pr.pos, '#ffae34', 0.85, 0.32);
+        this.vfxPool.recycleTracerAt(i);
+        continue;
+      }
+
       let expired = pr.life <= 0 || pr.pos.y < 0;
       if (!expired && this.craze?.checkProjectileAgainstBarrels?.(pr.pos, false)) {
         expired = true;

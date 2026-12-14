@@ -11,12 +11,12 @@ import { computeBallisticDamage, getProjectileTravelDistance } from './ballistic
  * plus 6 Inner Compound Blitz slots for 12-Tank Solo Arena Blitz mode.
  */
 export const GRASSLAND_PATROL_SPAWNS = [
-  { name: 'PATROL-01', x: -46.0, z: -18.0, yaw: 0.4,  colorId: 1 },
-  { name: 'PATROL-02', x: -48.0, z: 4.0,   yaw: -0.3, colorId: 6 },
-  { name: 'PATROL-03', x: -56.0, z: -6.0,  yaw: 0.1,  colorId: 5 },
-  { name: 'PATROL-04', x: 14.0,  z: 52.0,  yaw: -1.6, colorId: 3 },
-  { name: 'PATROL-05', x: 44.0,  z: 42.0,  yaw: -2.2, colorId: 9 },
-  { name: 'PATROL-06', x: 54.0,  z: 12.0,  yaw: 3.0,  colorId: 11 }
+  { name: 'PATROL-01', x: -53.5, z: -18.0, yaw: 0.4,  colorId: 1 },
+  { name: 'PATROL-02', x: -54.0, z: 4.0,   yaw: -0.3, colorId: 6 },
+  { name: 'PATROL-03', x: -57.0, z: -6.0,  yaw: 0.1,  colorId: 5 },
+  { name: 'PATROL-04', x: 14.0,  z: 58.0,  yaw: -1.6, colorId: 3 },
+  { name: 'PATROL-05', x: 52.0,  z: 44.0,  yaw: -2.2, colorId: 9 },
+  { name: 'PATROL-06', x: 56.0,  z: 12.0,  yaw: 3.0,  colorId: 11 }
 ];
 
 const BLITZ_ARENA_BOT_SLOTS = [
@@ -25,12 +25,12 @@ const BLITZ_ARENA_BOT_SLOTS = [
   { name: 'REAPER-04', x: 15.5,  z: 10.0,   yaw: Math.PI * 0.5,colorId: 3 },
   { name: 'COBRA-05',  x: 4.5,   z: 12.5,   yaw: Math.PI,      colorId: 4 },
   { name: 'HAWK-06',   x: 22.0,  z: -12.37, yaw: Math.PI * 0.5,colorId: 5 },
-  { name: 'FURY-07',   x: -46.0, z: -18.0,  yaw: 0.4,          colorId: 6 },
-  { name: 'FROST-08',  x: -48.0, z: 4.0,    yaw: -0.3,         colorId: 7 },
-  { name: 'GOLD-09',   x: 14.0,  z: 52.0,   yaw: -1.6,         colorId: 8 },
-  { name: 'NOVA-10',   x: 44.0,  z: 42.0,   yaw: -2.2,         colorId: 9 },
-  { name: 'RECON-11',  x: 54.0,  z: 12.0,   yaw: 3.0,          colorId: 10 },
-  { name: 'SPEC-12',   x: -56.0, z: -6.0,   yaw: 0.1,          colorId: 11 }
+  { name: 'FURY-07',   x: -53.5, z: -18.0,  yaw: 0.4,          colorId: 6 },
+  { name: 'FROST-08',  x: -54.0, z: 4.0,    yaw: -0.3,         colorId: 7 },
+  { name: 'GOLD-09',   x: 14.0,  z: 58.0,   yaw: -1.6,         colorId: 8 },
+  { name: 'NOVA-10',   x: 52.0,  z: 44.0,   yaw: -2.2,         colorId: 9 },
+  { name: 'RECON-11',  x: 56.0,  z: 12.0,   yaw: 3.0,          colorId: 10 },
+  { name: 'SPEC-12',   x: -57.0, z: -6.0,   yaw: 0.1,          colorId: 11 }
 ];
 
 const ACTIVATION_RADIUS = 28.5;
@@ -646,9 +646,16 @@ export class SoloGrasslandPatrol {
       const dist = Math.hypot(dx, dz);
 
       if (en.state === 'dormant' && dist <= ACTIVATION_RADIUS) {
-        en.state = 'active';
-        activatedAnyNew = true;
-        this._showBanner(`${en.name} ENGAGED`);
+        const canAggro = playerPos.y < 1.9 || !this.collision || this.collision.hasLineOfSight(
+          world,
+          en.root.position.x, en.root.position.y + 0.85, en.root.position.z,
+          playerPos.x, playerPos.y + 0.72, playerPos.z
+        );
+        if (canAggro) {
+          en.state = 'active';
+          activatedAnyNew = true;
+          this._showBanner(`${en.name} ENGAGED`);
+        }
       }
 
       if (en.recoilKick > 0.002) {
@@ -689,7 +696,8 @@ export class SoloGrasslandPatrol {
         world,
         en.root.position.x, en.root.position.y + 0.72, en.root.position.z,
         Math.cos(en.yaw), 0, -Math.sin(en.yaw),
-        1.5
+        1.5,
+        false
       );
       if (!wallBlocked) {
         const th = world.terrain?.getHeightAt?.(clampedX, clampedZ);
@@ -873,6 +881,13 @@ export class SoloGrasslandPatrol {
 
       s.pos.addScaledVector(s.vel, dt);
       s.mesh.position.copy(s.pos);
+
+      const terrHit = world.terrain?.getHeightAt?.(s.pos.x, s.pos.z);
+      if (terrHit && Number.isFinite(terrHit.y) && s.pos.y <= terrHit.y + 0.08) {
+        this.vfxPool.spawnExplosion(world.scene, s.pos, '#ff8c2a', 0.9, 0.3);
+        this.vfxPool.recycleTracerAt(i);
+        continue;
+      }
 
       let expired = s.life <= 0 || s.pos.y < -0.5;
       if (!expired && this.craze?.checkProjectileAgainstBarrels?.(s.pos, false)) {

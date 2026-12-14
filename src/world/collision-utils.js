@@ -10,14 +10,15 @@ export class CollisionSystem {
     this._ray = null;
     this._rayOrigin = { x: 0, y: 0, z: 0 };
     this._rayDir = { x: 0, y: -1, z: 0 };
-    this._staticFilter = null;
+    this._staticFilterWithTerrain = null;
+    this._staticFilterNoFloor = null;
   }
 
   /**
-   * Zero-alloc Rapier raycast against static non-sensor architecture/walls/props.
+   * Zero-alloc Rapier raycast against static non-sensor architecture/walls/props (and terrain when includeTerrain=true).
    * Returns { toi, point: {x,y,z} } if blocked before `maxDist`, else null.
    */
-  raycastStaticWorld(world, ax, ay, az, dx, dy, dz, maxDist) {
+  raycastStaticWorld(world, ax, ay, az, dx, dy, dz, maxDist, includeTerrain = true) {
     const pw = world?.physicsWorld;
     if (!pw?.isInit || !pw?.world || !pw?.sharedRay || maxDist <= 0.02) return null;
 
@@ -31,11 +32,18 @@ export class CollisionSystem {
     if (!this._ray) {
       const RayCtor = pw.sharedRay.constructor;
       this._ray = new RayCtor(this._rayOrigin, this._rayDir);
-      this._staticFilter = col => {
+      this._staticFilterWithTerrain = col => {
         if (!col || col.isSensor()) return false;
         if (pw.robotCollider && col.handle === pw.robotCollider.handle) return false;
         const meta = pw.colliderMetadata?.get(col.handle);
-        if (meta && meta.isFloor) return false;
+        if (meta && meta.isEnemy) return false;
+        return true;
+      };
+      this._staticFilterNoFloor = col => {
+        if (!col || col.isSensor()) return false;
+        if (pw.robotCollider && col.handle === pw.robotCollider.handle) return false;
+        const meta = pw.colliderMetadata?.get(col.handle);
+        if (meta && (meta.isFloor || meta.isEnemy)) return false;
         return true;
       };
     } else {
@@ -44,6 +52,7 @@ export class CollisionSystem {
     }
 
     try {
+      const filter = includeTerrain ? this._staticFilterWithTerrain : this._staticFilterNoFloor;
       const hit = pw.world.castRayAndGetNormal(
         this._ray,
         maxDist,
@@ -52,10 +61,11 @@ export class CollisionSystem {
         undefined,
         pw.robotCollider || undefined,
         pw.robotRigidBody || undefined,
-        this._staticFilter
+        filter
       );
-      if (!hit || hit.timeOfImpact <= 0.05 || hit.timeOfImpact >= maxDist) return null;
-      const toi = hit.timeOfImpact;
+      if (!hit || hit.timeOfImpact >= maxDist) return null;
+      if (!includeTerrain && hit.timeOfImpact <= 0.05) return null;
+      const toi = Math.max(0, hit.timeOfImpact);
       return {
         toi,
         point: { x: ax + dx * toi, y: ay + dy * toi, z: az + dz * toi }
@@ -66,7 +76,7 @@ export class CollisionSystem {
   }
 
   /**
-   * Checks whether clear line-of-sight exists between two world points (waist height y + 0.7).
+   * Checks whether clear line-of-sight exists between two world points (blocks both static walls and terrain hills).
    */
   hasLineOfSight(world, x1, y1, z1, x2, y2, z2) {
     const vx = x2 - x1;
@@ -74,11 +84,28 @@ export class CollisionSystem {
     const vz = z2 - z1;
     const dist = Math.hypot(vx, vy, vz);
     if (dist < 0.2) return true;
+
+    const terr = world?.terrain;
+    if (terr && typeof terr.getHeightAt === 'function') {
+      const steps = Math.max(6, Math.min(20, Math.ceil(dist / 2.2)));
+      for (let i = 1; i < steps; i++) {
+        const t = i / steps;
+        const sx = x1 + vx * t;
+        const sy = y1 + vy * t;
+        const sz = z1 + vz * t;
+        const th = terr.getHeightAt(sx, sz);
+        if (th && Number.isFinite(th.y) && th.y > sy + 0.08) {
+          return false;
+        }
+      }
+    }
+
     const hit = this.raycastStaticWorld(
       world,
       x1, y1, z1,
       vx / dist, vy / dist, vz / dist,
-      Math.max(0.1, dist - 0.85)
+      Math.max(0.1, dist - 0.75),
+      true
     );
     return !hit;
   }
@@ -195,13 +222,13 @@ export class CollisionSystem {
     // 1. Raycast forward whiskers against static compound walls & props
     const fwdX = Math.cos(botYaw);
     const fwdZ = -Math.sin(botYaw);
-    const frontHit = this.raycastStaticWorld(world, botX, botY + 0.72, botZ, fwdX, 0, fwdZ, 5.2);
+    const frontHit = this.raycastStaticWorld(world, botX, botY + 0.72, botZ, fwdX, 0, fwdZ, 5.2, false);
     if (frontHit) {
       // Probe left & right whiskers at +-35 degrees
       const lYaw = botYaw + 0.62;
       const rYaw = botYaw - 0.62;
-      const lHit = this.raycastStaticWorld(world, botX, botY + 0.72, botZ, Math.cos(lYaw), 0, -Math.sin(lYaw), 6.2);
-      const rHit = this.raycastStaticWorld(world, botX, botY + 0.72, botZ, Math.cos(rYaw), 0, -Math.sin(rYaw), 6.2);
+      const lHit = this.raycastStaticWorld(world, botX, botY + 0.72, botZ, Math.cos(lYaw), 0, -Math.sin(lYaw), 6.2, false);
+      const rHit = this.raycastStaticWorld(world, botX, botY + 0.72, botZ, Math.cos(rYaw), 0, -Math.sin(rYaw), 6.2, false);
       const lDist = lHit ? lHit.toi : 6.5;
       const rDist = rHit ? rHit.toi : 6.5;
       avoidYawBias += (lDist >= rDist ? 1.85 : -1.85);
